@@ -11,7 +11,7 @@ Refinamos una sola historia, justo antes de construirla. Tú propones y yo decid
 ## Pasos
 
 1. **Lee la historia** que te doy. Revisa el código actual, `CLAUDE.md`, los RF que cita en `Movil.txt`
-   y, si toca el servidor, `docs/003-CONTRATO-API-MOVIL.md`.
+   y, si toca el servidor, `routes/api.php` y el controlador del backend (`/home/jtorres/ECUISHARE/Web/ecuishare-web3`).
 2. **Criterios de aceptación.** Propónlos en formato Dado/Cuando/Entonces. Solo describen *qué* ve u
    obtiene el usuario, nunca *cómo* se implementa. Parte de los criterios numerados del RF; no agregues
    otros que el RF no diga.

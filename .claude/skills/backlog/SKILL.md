@@ -20,7 +20,7 @@ tú los ordenas y los cortas.
 ## Fuentes del proyecto
 
 - Los requerimientos están en `Movil.txt` (RF-xx, RN-xx, RNF-xx). Léelos antes de proponer.
-- El contrato con el backend está en `docs/003-CONTRATO-API-MOVIL.md`: úsalo solo para saber si algo
+- La fuente de verdad del backend es su `routes/api.php` (`/home/jtorres/ECUISHARE/Web/ecuishare-web3`): úsala solo para saber si algo
   **ya es posible** hoy o depende del equipo web, nunca para hablar de endpoints en las historias.
 - La app es solo para el **usuario final** (el solicitante). El encargado de área y el administrador
   no son actores de este backlog.
