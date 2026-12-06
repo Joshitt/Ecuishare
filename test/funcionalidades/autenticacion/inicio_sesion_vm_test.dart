@@ -18,6 +18,9 @@ class _RepositorioFalso implements RepositorioAutenticacion {
   String? contrasenaRecibida;
 
   @override
+  Future<Sesion?> recuperarSesion() async => null;
+
+  @override
   Future<Sesion> iniciarSesion({required String correo, required String contrasena}) async {
     correoRecibido = correo;
     contrasenaRecibida = contrasena;
@@ -30,6 +33,9 @@ class _RepositorioFalso implements RepositorioAutenticacion {
 /// Repositorio que responde cuando la prueba lo decide, para ver el estado "cargando".
 class _RepositorioPendiente implements RepositorioAutenticacion {
   late Completer<Sesion> respuesta;
+
+  @override
+  Future<Sesion?> recuperarSesion() async => null;
 
   @override
   Future<Sesion> iniciarSesion({required String correo, required String contrasena}) {

@@ -15,8 +15,19 @@ const _login = '{"data":{"access_token":"35|acceso","refresh_token":"36|renovaci
 const _perfil = '{"usuario":{"usuario_id":4,"nombre":"Usuario","apellidos":"Alfa","telefono":"","nivel":2}}';
 
 class _AlmacenFalso implements AlmacenTokens {
+  _AlmacenFalso({this.renovacion});
+
   String? acceso;
   String? renovacion;
+
+  @override
+  Future<String?> leerRenovacion() async => renovacion;
+
+  @override
+  Future<void> borrar() async {
+    acceso = null;
+    renovacion = null;
+  }
 
   @override
   Future<void> guardar({required String acceso, required String renovacion}) async {
@@ -66,6 +77,99 @@ void main() {
       throwsA(isA<DemasiadosIntentos>().having((e) => e.espera, 'espera', const Duration(seconds: 47))),
     );
     expect(almacen.acceso, isNull);
+  });
+
+  // RF-09: recuperar la sesión al abrir la app.
+  test('sin token guardado no hay sesión y no se llama al servidor', () async {
+    var llamadas = 0;
+    final repo = RepositorioAutenticacionApi(
+      ServicioAutenticacion(ClienteApi(cliente: MockClient((_) async {
+        llamadas++;
+        return http.Response('', 500);
+      }))),
+      _AlmacenFalso(),
+    );
+
+    expect(await repo.recuperarSesion(), isNull);
+    expect(llamadas, 0);
+  });
+
+  test('con token válido renueva, guarda el par nuevo y devuelve la sesión con el nombre', () async {
+    final almacen = _AlmacenFalso(renovacion: '36|renovacion');
+    final repo = RepositorioAutenticacionApi(
+      ServicioAutenticacion(ClienteApi(cliente: MockClient((peticion) async {
+        final autorizacion = peticion.headers['Authorization'];
+        if (peticion.url.path.endsWith('/auth/refresh') && autorizacion == 'Bearer 36|renovacion') {
+          return http.Response('{"data":{"access_token":"37|nuevo","refresh_token":"38|nuevo"}}', 200);
+        }
+        if (peticion.url.path.endsWith('/auth/perfil') && autorizacion == 'Bearer 37|nuevo') {
+          return http.Response(_perfil, 200);
+        }
+        return http.Response('', 500);
+      }))),
+      almacen,
+    );
+
+    final sesion = await repo.recuperarSesion();
+
+    expect(sesion?.nombre, 'Usuario');
+    expect(almacen.acceso, '37|nuevo');
+    expect(almacen.renovacion, '38|nuevo');
+  });
+
+  test('el par nuevo queda guardado aunque después falle el perfil', () async {
+    final almacen = _AlmacenFalso(renovacion: '36|renovacion');
+    final repo = RepositorioAutenticacionApi(
+      ServicioAutenticacion(ClienteApi(cliente: MockClient((peticion) async {
+        if (peticion.url.path.endsWith('/auth/refresh')) {
+          return http.Response('{"data":{"access_token":"37|nuevo","refresh_token":"38|nuevo"}}', 200);
+        }
+        throw http.ClientException('sin red');
+      }))),
+      almacen,
+    );
+
+    await expectLater(repo.recuperarSesion(), throwsA(isA<http.ClientException>()));
+    expect(almacen.renovacion, '38|nuevo');
+  });
+
+  group('si el servidor rechaza la renovación se borran los tokens y no hay sesión', () {
+    // 401: token vencido, usado o revocado. 403: institución sin servicio activo.
+    for (final codigo in [401, 403]) {
+      test('HTTP $codigo', () async {
+        final almacen = _AlmacenFalso(renovacion: '36|renovacion');
+        final repo = RepositorioAutenticacionApi(
+          ServicioAutenticacion(ClienteApi(cliente: MockClient((_) async => http.Response(
+                '{"error":{"codigo":"NO_AUTENTICADO","mensaje":"x","detalles":{}}}',
+                codigo,
+              )))),
+          almacen,
+        );
+
+        expect(await repo.recuperarSesion(), isNull);
+        expect(almacen.renovacion, isNull);
+      });
+    }
+  });
+
+  group('sin red o con el servidor caído se conservan los tokens y se avisa del fallo', () {
+    final fallos = <String, Future<http.Response> Function()>{
+      'sin red': () async => throw http.ClientException('sin red'),
+      'HTTP 500': () async => http.Response('{"message":"Server Error"}', 500),
+    };
+
+    fallos.forEach((caso, responder) {
+      test(caso, () async {
+        final almacen = _AlmacenFalso(renovacion: '36|renovacion');
+        final repo = RepositorioAutenticacionApi(
+          ServicioAutenticacion(ClienteApi(cliente: MockClient((_) => responder()))),
+          almacen,
+        );
+
+        await expectLater(repo.recuperarSesion(), throwsA(anything));
+        expect(almacen.renovacion, '36|renovacion');
+      });
+    });
   });
 
   // El servidor solo lo dice con la contraseña correcta (403), así que no revela qué cuentas existen.

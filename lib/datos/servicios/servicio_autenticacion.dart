@@ -41,6 +41,15 @@ class ServicioAutenticacion {
   Map<String, dynamic>? _error(http.Response respuesta) =>
       (jsonDecode(respuesta.body) as Map<String, dynamic>)['error'] as Map<String, dynamic>?;
 
+  /// `POST /auth/refresh`: el token de renovación va como Bearer y sirve una sola vez.
+  /// Responde igual que el login, con un par nuevo. Devuelve `null` si el servidor
+  /// rechaza la sesión: 401 (vencida o usada) o 403 (institución sin servicio).
+  Future<Map<String, dynamic>?> renovar(String tokenRenovacion) async {
+    final respuesta = await _api.post('/auth/refresh', token: tokenRenovacion);
+    if (respuesta.statusCode == 401 || respuesta.statusCode == 403) return null;
+    return jsonDecode(respuesta.body) as Map<String, dynamic>;
+  }
+
   /// `GET /auth/perfil`: el login no trae el nombre, por eso se pide aparte.
   Future<Map<String, dynamic>> perfil(String tokenAcceso) async {
     final respuesta = await _api.get('/auth/perfil', token: tokenAcceso);
