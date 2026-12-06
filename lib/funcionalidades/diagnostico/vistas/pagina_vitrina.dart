@@ -5,12 +5,12 @@ import '../../../compartido/widgets/aviso_linea.dart';
 import '../../../compartido/widgets/boton_app.dart';
 import '../../../compartido/widgets/campo_texto_app.dart';
 import '../../../compartido/widgets/estado_vacio.dart';
-import '../../../compartido/widgets/etiqueta_entorno.dart';
 import '../../../compartido/widgets/tarjeta_app.dart';
 import '../../../nucleo/iconos.dart';
 import '../../../nucleo/tema/colores.dart';
 import '../../../nucleo/tema/dimensiones.dart';
 import '../../../nucleo/textos.dart';
+import 'tarjeta_conexion.dart';
 
 /// Pantalla de desarrollo (Fase 0): muestra todos los componentes estándar
 /// con el tema actual. Si cambias `colores.dart`, aquí ves el efecto en todo.
@@ -35,7 +35,7 @@ class PaginaVitrina extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(Dimensiones.espacioM),
         children: [
-          const EtiquetaEntorno(),
+          const TarjetaConexion(),
           separacion,
 
           Text('Tipografía', style: textos.headlineSmall),
