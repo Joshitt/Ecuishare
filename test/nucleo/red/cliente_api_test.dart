@@ -22,6 +22,21 @@ void main() {
     expect(jsonDecode(enviada.body), {'email': 'a@b.test', 'password': 'x'});
   });
 
+  // La renovación de sesión manda el token de refresco como Bearer y nada más (RF-09).
+  test('post con token envía Authorization Bearer y no lleva cuerpo', () async {
+    late http.Request enviada;
+    final api = ClienteApi(cliente: MockClient((peticion) async {
+      enviada = peticion;
+      return http.Response('{}', 200);
+    }));
+
+    await api.post('/auth/refresh', token: '36|renovacion');
+
+    expect(enviada.method, 'POST');
+    expect(enviada.headers['Authorization'], 'Bearer 36|renovacion');
+    expect(enviada.body, isEmpty);
+  });
+
   test('get con token envía el encabezado Authorization Bearer', () async {
     late http.Request enviada;
     final api = ClienteApi(cliente: MockClient((peticion) async {

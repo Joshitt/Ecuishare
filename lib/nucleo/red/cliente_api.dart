@@ -27,18 +27,21 @@ class ClienteApi {
     return _cliente.get(_url(ruta), headers: cabeceras).timeout(espera);
   }
 
-  /// POST con [cuerpo] como JSON a `<servidor>/api/v1<ruta>`.
+  /// POST a `<servidor>/api/v1<ruta>`. [cuerpo] se envía como JSON; con [token]
+  /// agrega `Authorization: Bearer`.
   Future<http.Response> post(
     String ruta, {
-    required Map<String, dynamic> cuerpo,
+    Map<String, dynamic>? cuerpo,
+    String? token,
     Duration espera = const Duration(seconds: 5),
   }) {
+    final cabeceras = {
+      'Accept': 'application/json',
+      if (cuerpo != null) 'Content-Type': 'application/json',
+      if (token != null) 'Authorization': 'Bearer $token',
+    };
     return _cliente
-        .post(
-          _url(ruta),
-          headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
-          body: jsonEncode(cuerpo),
-        )
+        .post(_url(ruta), headers: cabeceras, body: cuerpo == null ? null : jsonEncode(cuerpo))
         .timeout(espera);
   }
 }

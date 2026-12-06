@@ -16,4 +16,13 @@ class AlmacenTokensCifrado implements AlmacenTokens {
     await _almacen.write(key: _claveAcceso, value: acceso);
     await _almacen.write(key: _claveRenovacion, value: renovacion);
   }
+
+  @override
+  Future<String?> leerRenovacion() => _almacen.read(key: _claveRenovacion);
+
+  @override
+  Future<void> borrar() async {
+    await _almacen.delete(key: _claveAcceso);
+    await _almacen.delete(key: _claveRenovacion);
+  }
 }
