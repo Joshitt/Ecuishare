@@ -10,6 +10,18 @@ abstract final class TextosApp {
   static const cargando = 'Cargando…';
   static const entorno = 'Entorno';
 
+  // Prueba de conexión (pantalla de desarrollo)
+  static const probarConexion = 'Probar conexión con el servidor';
+  static const conectado = 'Conectado al servidor';
+  static const sinConexionServidor = 'No se pudo conectar al servidor';
+  static const ayudaConexionLocal =
+      'En local: levanta el backend y ejecuta "adb reverse tcp:8086 tcp:8086".';
+
+  // Inicio de sesión (RF-04: un solo mensaje, sin revelar qué dato falló)
+  static const credencialesIncorrectas = 'Correo o contraseña incorrectos';
+  static const demasiadosIntentos = 'Demasiados intentos. Inténtalo de nuevo en un momento.';
+  static const errorConexion = 'No se pudo conectar. Revisa tu conexión e inténtalo de nuevo';
+
   // Navegación inferior
   static const misEventos = 'Mis eventos';
   static const recursos = 'Recursos';
