@@ -73,7 +73,7 @@ void main() {
     const mensajes = {
       'CORREO_NO_VERIFICADO': 'Confirma tu correo: abre el enlace que te enviamos. Si no lo encuentras, revisa «Spam».',
       'CUENTA_EN_REVISION':
-          'Tu cuenta está en revisión: tu encargado de área debe asignarte tu nivel. Te avisaremos cuando esté lista.',
+          'Tu cuenta está en revisión: el administrador de tu institución debe asignarte tu nivel. Te avisaremos cuando esté lista.',
     };
 
     mensajes.forEach((codigo, mensaje) {

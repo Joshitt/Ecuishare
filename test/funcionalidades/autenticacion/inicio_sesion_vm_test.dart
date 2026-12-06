@@ -85,7 +85,7 @@ void main() {
   });
 
   test('con cuenta pendiente muestra el mensaje del servidor y no abre sesión', () async {
-    const mensaje = 'Tu cuenta está en revisión: tu encargado de área debe asignarte tu nivel. Te avisaremos cuando esté lista.';
+    const mensaje = 'Tu cuenta está en revisión: el administrador de tu institución debe asignarte tu nivel. Te avisaremos cuando esté lista.';
     final vm = InicioSesionVm(_RepositorioFalso(fallo: const CuentaNoActiva(mensaje)));
     vm.cambiarCorreo('pendiente@alfa.ecuishare-demo.test');
     vm.cambiarContrasena('12345678');
