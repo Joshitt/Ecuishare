@@ -1,0 +1,868 @@
+Pantalla: Mis eventos (estado vacío)
+
+Estructura general: Scaffold con fondo fondo (#F7F9FB), AppBar superior, cuerpo con scroll y barra de navegación inferior.
+
+Barra superior (AppBar)
+Fondo y estilo: franja de color primario (#132B4B), sin elevación pronunciada (elevation: 0), con título centrado.
+Título central: texto "Ecuishare" en sobreColor (blanco), semibold/bold, tamaño de título de barra superior.
+Lado derecho: ícono de campana de notificaciones en sobreColor. Si hay notificaciones sin leer, lleva un punto indicador pequeño en acento (#1DA39E) en la esquina superior derecha.
+Encabezado de contenido
+Sobretítulo: "TU ESPACIO" en mayúsculas, tamaño pequeño, semibold, con espaciado entre letras, color secundario (#2464AC).
+Título de sección: "Mis eventos" en tamaño grande (~32 px), bold, color texto (#1C1C1C).
+Subtítulo: "Tus próximos planes empiezan aquí." en tamaño normal, color textoSecundario (#5A6573).
+Tarjeta de estado vacío
+Contenedor: tarjeta de ancho completo (con margen lateral de 16–24 px) en color superficie (blanco), con esquinas muy redondeadas (~24 px) y sombra muy suave o borde fino borde (#D5DCE3).
+Ilustración: recuadro redondeado (~20 px) de unos 88 px, con fondo fondoSuave (#EDF1F4). Dentro, un ícono de calendario en secundario. En la esquina inferior derecha hay una insignia circular en acento con un "+" blanco.
+Título: "Tu agenda está por empezar", centrado, bold, tamaño ~20 px, color texto.
+Botón principal: "Añadir evento" con ícono "+" a la izquierda. Es un botón relleno de ancho completo, con fondo primario, texto e ícono en sobreColor, altura ~52 px, esquinas redondeadas (~16 px) y texto semibold. Abre el flujo para ingresar el código de invitación.
+Tarjeta de acceso rápido a QR
+Contenedor: tarjeta de ancho completo, fondo fondoSuave, esquinas ~16 px y sin sombra. Es tocable y lleva a la pestaña QR.
+Izquierda: ícono de escaneo QR en secundario.
+Barra de navegación inferior
+Fondo: superficie (blanco), con línea superior fina en borde.
+Orden de las pestañas (3): Mis eventos, QR y Perfil. 
+Pestaña	Ícono	Estado en esta pantalla
+Mis eventos	calendario	Activa
+QR	escáner QR	Inactiva
+Perfil	persona	Inactiva
+Pestaña activa: ícono y etiqueta en primario y semibold. El ícono va dentro de un indicador en forma de píldora con secundario al ~12 % de opacidad.
+Pestañas inactivas: ícono y etiqueta en textoSecundario, sin indicador.
+Etiquetas: siempre visibles, tamaño pequeño  
+================================================================
+# Pantalla: Mis eventos (con eventos)
+
+**Estructura general:** `Scaffold` con fondo `fondo` (#F7F9FB), AppBar superior, cuerpo con scroll y barra de navegación inferior.
+
+## Barra superior (AppBar)
+
+- **Fondo y estilo:** franja de color `primario` (#132B4B), sin elevación pronunciada y con título centrado.
+- **Lado izquierdo:** vacío. 
+- **Título central:** "Ecuishare" en `sobreColor` (blanco), semibold/bold.
+- **Lado derecho:** ícono de campana en `sobreColor`, con un punto indicador en `acento` (#1DA39E) si hay notificaciones sin leer.
+
+## Encabezado de contenido
+
+- **Saludo:** "¡HOLA, LUCÍA!" en mayúsculas, tamaño pequeño, semibold, con espaciado entre letras, color `secundario` (#2464AC). El nombre sale del perfil del usuario.
+- **Título:** "Mis eventos" en tamaño grande (~32 px), bold, color `texto` (#1C1C1C).
+- **Subtítulo:** "Tu agenda, a un vistazo." en color `textoSecundario` (#5A6573).
+- **Botón "+" (derecha del título):** botón cuadrado de ~48 px, esquinas redondeadas (~16 px), fondo `primario` e ícono "+" en `sobreColor`. Abre el flujo para añadir un evento con código de invitación o QR.
+
+## Pestañas (TabBar)
+
+- **Opciones:** "Próximos (3)" y "Pasados". El número entre paréntesis es el total de eventos próximos.
+- **Pestaña activa:** texto en `secundario`, semibold, con una línea indicadora (~3 px, esquinas redondeadas) debajo, en `secundario`.
+- **Pestaña inactiva:** texto en `textoSecundario`, peso normal.
+- **Separador:** línea fina `borde` (#D5DCE3) a todo lo ancho, bajo las pestañas.
+
+## Tarjeta del próximo evento (destacada)
+
+Primera tarjeta de la lista. Muestra el evento más cercano.
+
+- **Contenedor:** ancho completo, fondo `primario` (#132B4B), esquinas ~24 px y padding ~20 px.
+- **Chip de estado (arriba a la izquierda):**
+  - Texto "CONFIRMADO" en mayúsculas, tamaño muy pequeño, bold, color `sobreColor`, el estado de confirmacion es tomado por el back si lo acepto el encargado de area.
+  - Píldora con fondo `acento` (#1DA39E).
+  - Colores según el estado:
+    - Confirmado: `exito` (#2E7D52)
+    - Pendiente: `advertencia` (#EDBA4D)
+    - Cancelado: `error` (#B23A34)
+- **Bloque de fecha (arriba a la derecha):**
+  - Recuadro de ~56 px, esquinas ~14 px, fondo `sobreColor` al ~12 % de opacidad.
+  - Día en grande ("26"), bold, `sobreColor`.
+  - Mes en mayúsculas pequeñas ("NOV"), `sobreColor` al ~70 %.
+- **Etiqueta:** "Tu próximo evento", tamaño pequeño, `sobreColor` al ~70 %.
+- **Nombre del evento:** "Encuentro de innovación", ~26 px, bold, `sobreColor`, hasta 2 líneas.
+- **Datos (con ícono a la izquierda):**
+  - Reloj: "Jue, 26 nov · 10:00–14:00"
+  - Ubicación: "Espacio Central · Sala 01", se saca del espacio que se haya solicitado por el mismo
+  - Textos pequeños en `sobreColor`, íconos en `sobreColor` al ~80 %.
+- **Chevron (abajo
+=========================================================
+
+# Pantalla: Catálogo de recursos (paso del flujo "Añadir evento")
+
+**Cuándo aparece:** se abre después de que el usuario llena los campos solicitados del evento, incluido el espacio. Es una pantalla apilada (push) sobre el formulario, no una pestaña.
+
+**Estructura general:** `Scaffold` con fondo `fondo` (#F7F9FB), AppBar superior y cuerpo con scroll.
+
+## Barra superior (AppBar)
+
+- **Fondo y estilo:** franja de color `primario` (#132B4B), sin elevación pronunciada y con título centrado.
+- **Lado izquierdo:** flecha de regreso en `sobreColor` (blanco), que vuelve al formulario. No hay ícono de hamburguesa.
+- **Título central:** "Ecuishare" en `sobreColor`, semibold/bold.
+- **Lado derecho:** ícono de campana en `sobreColor`, con un punto indicador en `acento` (#1DA39E) si hay notificaciones sin leer.
+
+## Encabezado de contenido
+
+- **Sobretítulo:** "TODO A TU ALCANCE" en mayúsculas, tamaño pequeño, semibold, con espaciado entre letras, color `secundario` (#2464AC).
+- **Título:** "Catálogo de recursos" en tamaño grande (~28–32 px), bold, color `texto` (#1C1C1C).
+- **Subtítulo:** "Encuentra lo que necesita tu evento." en color `textoSecundario` (#5A6573).
+
+## Buscador y filtros
+
+- **Campo de búsqueda:**
+  - Ocupa el ancho disponible.
+  - Fondo `superficie` (#FFFFFF), borde fino `borde` (#D5DCE3), esquinas ~16 px, altura ~52 px.
+  - Ícono de lupa a la izquierda en `textoSecundario`.
+  - Placeholder "Buscar recursos" en `textoSecundario`.
+- **Botón de filtros (derecha del buscador):**
+  - Cuadrado de ~52 px, mismo estilo que el campo (fondo `superficie`, borde `borde`, esquinas ~16 px).
+
+## Chips de categoría
+
+- **Contenedor:** fila horizontal con scroll, con ~8 px de separación entre chips.
+- **Opciones:** "Todos", "Equipos", "Espacios" y "Material".
+- **Chip activo ("Todos" por defecto):**
+  - Fondo `primario`, texto en `sobreColor`, semibold.
+  - Forma de píldora.
+- **Chip inactivo:**
+  - Fondo `superficie`, borde fino `borde`, texto en `texto`.
+  - Forma de píldora.
+- **Comportamiento:** al tocar un chip se filtra la lista. Solo uno puede estar activo a la vez.
+
+## Sección "Recursos destacados"
+
+- **Encabezado de sección:**
+  - Izquierda: "Recursos destacados" en bold, ~18 px, color `texto`.
+  - Derecha: enlace "Ver todo" en `secundario`, semibold, tamaño pequeño. Muestra el catálogo completo.
+
+### Tarjeta de recurso
+
+Una tarjeta por recurso, con ~12 px de separación entre ellas.
+
+- **Contenedor:** ancho completo, fondo `superficie`, esquinas ~20 px, borde fino `borde` o sombra muy suave, padding ~14 px.
+- **Ícono (izquierda):**
+  - Recuadro de ~56 px, esquinas ~14 px, fondo `fondoSuave` (#EDF1F4).
+  - Ícono en `secundario`.
+- **Centro (de arriba abajo):**
+  - Categoría: "EQUIPO" o "ESPACIO" en mayúsculas, tamaño muy pequeño, bold, con espaciado entre letras, color `secundario`.
+  - Nombre: semibold, ~16 px, color `texto`.
+  - Descripción: tamaño pequeño, color `textoSecundario`, máximo 2 líneas.
+- **Derecha:** si el recurso es de lote (muchos objetos )chevron "- " `textoSecundario`cantidad 0,1,2 que se esta solicitando en `texto`  " + en `texto`.
+		check box si solo son equipos o espacios 
+- **Interacción:** toda la tarjeta es tocable y abre el detalle del recurso.
+
+
+## Reglas de comportamiento
+
+1. Esta pantalla se abre solo después de completar los campos obligatorios del formulario, incluido el espacio.
+2. La flecha de regreso vuelve al formulario sin perder los datos ya escritos.
+3. El buscador filtra por nombre y descripción mientras el usuario escribe.
+4. Los chips y el buscador se combinan: se aplica la categoría activa y el texto buscado al mismo tiempo.
+5. Si no hay resultados, se muestra un estado vacío con el mensaje "No encontramos recursos con esos filtros".
+6. "Catálogo de recursos" ya no forma parte de la barra inferior. La barra de la app queda como Mis eventos, QR y Perfil.
+====================================================
+
+# Pantalla: Escanear QR (pestaña QR)
+
+**Estructura general:** `Scaffold` con fondo `fondo` (#F7F9FB), AppBar superior, cuerpo y barra de navegación inferior. Es la segunda pestaña de la barra inferior.
+
+## Barra superior (AppBar)
+
+- **Fondo y estilo:** franja de color `primario` (#132B4B), sin elevación pronunciada y con título centrado.
+- **Lado izquierdo:** vacío. 
+- **Título central:** "Ecuishare" en `sobreColor` (blanco), semibold/bold.
+- **Lado derecho:** ícono de campana en `sobreColor`, con un punto indicador en `acento` (#1DA39E) si hay notificaciones sin leer.
+
+## Encabezado de contenido
+
+- **Sobretítulo:** "ACCESO RÁPIDO" en mayúsculas, tamaño pequeño, semibold, con espaciado entre letras, color `secundario` (#2464AC).
+- **Título:** "Escanear QR" en tamaño grande (~32 px), bold, color `texto` (#1C1C1C).
+
+## Visor de cámara
+
+- **Contenedor:**
+  - Ancho completo, formato casi cuadrado (~1:1).
+  - Esquinas muy redondeadas (~28 px).
+  - Fondo `primario` (#132B4B) mientras la cámara carga. Después muestra la vista de la cámara recortada con las mismas esquinas.
+- **Mensaje superior (chip):**
+  - Centrado, cerca del borde superior del visor.
+  - Píldora con fondo `sobreColor` al ~15 % de opacidad.
+  - Punto de ~8 px en `acento` a la izquierda y el texto "Coloca el QR dentro del marco" en `sobreColor`, tamaño pequeño.
+- **Marco de escaneo:**
+  - Cuadrado centrado de ~65 % del ancho del visor.
+  - Solo se dibujan las cuatro esquinas, en forma de "L", con trazo grueso (~4 px), puntas redondeadas y color `acento`.
+  - No hay borde continuo entre las esquinas.
+- **Línea de escaneo:**
+  - Línea horizontal fina en `acento`, centrada en el marco, con una pequeña cruz (+) en el centro.
+  - Puede animarse subiendo y bajando dentro del marco.
+- **Botón de linterna:**
+  - Centrado, cerca del borde inferior del visor.
+  - Círculo de ~44 px con fondo `sobreColor` al ~15 % de opacidad e ícono de rayo (flash) en `sobreColor`.
+  - Al activarse, el fondo pasa a `acento` y el ícono se rellena.
+
+## Texto de ayuda
+
+- **Título:** "Apunta al QR de tus equipos", centrado, bold, ~18 px, color `texto`.
+- **Descripción:** "Lo reconoceremos automáticamente para mostrarte la información 
+
+- **Fondo:** `superficie` (#FFFFFF), con línea superior fina `borde`.
+- **Orden de las pestañas:**
+  1. **Mis eventos**: ícono de calendario. Inactiva.
+  2. **QR**: ícono de escáner QR. **Activa** en esta pantalla.
+  3. **Perfil**: ícono de persona. Inactiva.
+- **Pestaña activa:** ícono y etiqueta en `primario`, semibold, con el ícono dentro de una píldora de `secundario` al ~12 % de opacidad.
+- **Pestañas inactivas:** ícono y etiqueta en `textoSecundario`.
+
+## Reglas de comportamiento
+
+1. Al entrar a la pestaña se solicita el permiso de cámara si aún no se ha concedido. La cámara solo está activa mientras la pestaña está visible.
+2. El escaneo es automático. No hay botón de captura: al detectar un QR válido, el marco cambia a `exito` (#2E7D52) con una vibración breve y se abre el evento correspondiente.
+3. Si el QR no es válido, se muestra un aviso en `error` (#B23A34) con el mensaje "Este código no es válido" y el escaneo continúa.
+4. Si el permiso de cámara está denegado, el visor muestra un mensaje explicativo con un botón "Abrir ajustes". 
+5. La linterna solo se muestra si el dispositivo la tiene.
+==================================================================
+
+# Pantalla: Notificaciones
+
+**Cuándo aparece:** se abre al tocar la campana de la barra superior desde cualquier pantalla principal. Es una pantalla apilada (push), no una pestaña, y no muestra barra de navegación inferior.
+
+**Estructura general:** `Scaffold` con fondo `fondo` (#F7F9FB), AppBar superior y cuerpo con scroll.
+
+## Barra superior (AppBar)
+
+- **Fondo y estilo:** franja de color `primario` (#132B4B), sin elevación pronunciada y con título centrado.
+- **Lado izquierdo:** flecha de regreso en `sobreColor` (blanco), que vuelve a la pantalla anterior.
+- **Título central:** "Ecuishare" en `sobreColor`, semibold/bold.
+- **Lado derecho:** ícono de campana en `sobreColor`, con un punto indicador en `acento` (#1DA39E) mientras haya notificaciones sin leer.
+
+## Encabezado de contenido
+
+- **Sobretítulo:** "NO TE PIERDAS NADA" en mayúsculas, tamaño pequeño, semibold, con espaciado entre letras, color `secundario` (#2464AC).
+- **Título:** "Notificaciones" en tamaño grande (~32 px), bold, color `texto` (#1C1C1C).
+
+## Barra de resumen
+
+Fila con dos elementos, uno a cada extremo.
+
+- **Izquierda, contador:**
+  - Píldora con fondo `fondoSuave` (#EDF1F4).
+  - Texto "2 nuevas" en `secundario`, semibold, tamaño pequeño.
+  - El número refleja el total de notificaciones sin leer. Si no hay ninguna, la píldora se oculta.
+- **Derecha, acción:** enlace "Marcar como leídas" en `secundario`, semibold, tamaño pequeño.
+
+## Grupos por fecha
+
+Las notificaciones se agrupan por día, de la más reciente a la más antigua.
+
+- **Encabezado de grupo:** "Hoy", "Ayer" y después la fecha completa (ej. "21 nov"). Semibold, ~18 px, color `texto`.
+- **Separación:** ~12 px entre tarjetas y ~24 px entre grupos.
+
+## Tarjeta de notificación
+
+- **Contenedor:** ancho completo, fondo `superficie` (#FFFFFF), esquinas ~20 px, borde fino `borde` (#D5DCE3) o sombra muy suave, padding ~16 px.
+- **Ícono (izquierda):** recuadro de ~40 px, esquinas ~12 px, con el ícono centrado. El color depende del tipo:
+  - Confirmación (ícono de check): fondo `secundario` al ~12 % de opacidad, ícono en `secundario`.
+  - Recordatorio (ícono de reloj): fondo `secundario` al ~12 % de opacidad, ícono en `secundario`.
+  - Novedad (ícono de cuadrícula): fondo `acento` al ~12 % de opacidad, ícono en `acento`.
+- **Contenido (centro, de arriba abajo):**
+  - Título: semibold, ~15 px, color `texto`.
+  - Descripción: tamaño pequeño, color `textoSecundario`, hasta 3 líneas. Puede incluir fecha y lugar en una segunda línea.
+  - Hora o fecha: tamaño muy pequeño, color `textoSecundario`, con ~12 px de espacio sobre ella.
+- **Indicador de no leída (arriba a la derecha):** punto de ~8 px en `secundario`. Si la notificación ya fue leída, no se muestra el punto.
+
+### Notificaciones de ejemplo
+
+**Grupo "Hoy"**
+
+1. **Confirmación, no leída**
+   - Título: "Tu inscripción está confirmada"
+   - Descripción: "Ya formas parte del Encuentro de innovación. ¡Nos vemos el jueves!"
+   - Hora: "Hace 10 min"
+2. **Recordatorio, no leída**
+   - Título: "Tu próximo encuentro se acerca"
+   - Descripción: "Encuentro de innovación" y, en una segunda línea, "Jue, 26 nov · 10:00 h · Sala 01"
+   - Hora: "Hace 1 h"
+
+**Grupo "Ayer"**
+
+3. **Novedad, leída**
+   - Título: "Más recursos para tus eventos"
+   - Descripción: "Descubre las novedades del catálogo."
+   - Hora: "23 nov · 16:30 h"
+
+## Formato de la hora
+
+- Menos de 1 hora: "Hace X min".
+- Menos de 24 horas: "Hace X h".
+- De ayer en adelante: "día mes · hora" (ej. "23 nov · 16:30 h").
+
+## Reglas de comportamiento
+
+1. Al tocar una notificación se marca como leída 
+   - Confirmación y recordatorio: abren el detalle del evento.
+   - Novedad: abre la pantalla relacionada (ej. el catálogo de recursos).
+2. "Marcar como leídas" quita todos los puntos, oculta la píldora del contador y apaga el punto de la campana en la barra superior.
+3. La flecha de regreso vuelve a la pantalla desde la que se abrió.
+4. Al hacer scroll hacia abajo se cargan notificaciones más antiguas de forma progresiva.
+5. Estado vacío: si no hay notificaciones, se muestra un ícono de campana en `textoSecundario`, el título "Todo al día" y el texto "Aquí verás los avisos de tus eventos."
+==================================================
+
+# Pantalla: Perfil (pestaña Perfil)
+
+**Estructura general:** `Scaffold` con fondo `fondo` (#F7F9FB), AppBar superior, cuerpo y barra de navegación inferior. Es la tercera pestaña de la barra inferior.
+
+## Barra superior (AppBar)
+
+- **Fondo y estilo:** franja de color `primario` (#132B4B), sin elevación pronunciada y con título centrado.
+- **Título central:** "Ecuishare" en `sobreColor` (blanco), semibold/bold.
+- **Lado derecho:** ícono de campana en `sobreColor`, con un punto indicador en `acento` (#1DA39E) si hay notificaciones sin leer. Abre la pantalla Notificaciones.
+
+## Encabezado de contenido
+
+- **Sobretítulo:** "TU CUENTA" en mayúsculas, tamaño pequeño, semibold, con espaciado entre letras, color `secundario` (#2464AC).
+- **Título:** "Perfil" en tamaño grande (~32 px), bold, color `texto` (#1C1C1C).
+- **Subtítulo:** "Gestiona tu información y preferencias." en color `textoSecundario` (#5A6573).
+
+## Tarjeta de cuenta
+
+- **Contenedor:** ancho completo, fondo `superficie` (#FFFFFF), borde fino `borde` (#D5DCE3), esquinas ~24 px y padding ~16 px.
+- **Fila superior:**
+  - **Avatar (izquierda):** círculo de ~64 px con fondo `primario` y las iniciales del usuario (ej. "LR") en `sobreColor`, bold, ~22 px. Si el usuario tiene foto, se muestra la foto recortada en círculo.
+  - **Centro:**
+    - Nombre completo en bold, ~18 px, color `texto` (ej. "Lucía Ramírez").
+    - Correo electrónico en tamaño pequeño, color `textoSecundario` (ej. "lucia@correo.com").
+  
+- **Separador:** línea fina `fondoSuave` entre la fila superior y los datos.
+- **Fila de datos (dos columnas con una línea divisoria vertical `borde` entre ellas):**
+  - Izquierda: "3" en bold, ~16 px, color `primario`, seguido de "eventos próximos" en tamaño pequeño, color `textoSecundario`.
+  - Derecha: "2" en bold, ~16 px, color `primario`, seguido de "avisos nuevos" en tamaño pequeño, color `textoSecundario`.
+  - Los números se actualizan con los eventos próximos y las notificaciones sin leer del usuario.
+
+## Lista de opciones
+
+- **Contenedor:** tarjeta de ancho completo, fondo `superficie`, borde fino `borde`, esquinas ~20 px. Las filas se separan con una línea fina `fondoSuave`.
+- **Estructura de cada fila:**
+  - Altura ~56 px y padding horizontal ~16 px. Toda la fila es tocable.
+  - **Ícono (izquierda):** recuadro de ~36 px, esquinas ~10 px, fondo `fondoSuave`, ícono en `secundario`.
+  - **Texto:** etiqueta en semibold, ~15 px, color `texto`.
+  - **Derecha:** chevron ">" en `textoSecundario`.
+- **Filas:**
+  1. **Información personal**: ícono de persona. Abre los datos del usuario (nombre, correo, teléfono).
+  2. **Notificaciones**: ícono de campana, con una insignia a la derecha que muestra el número de avisos sin leer.
+     - Insignia: píldora de ~20 px de alto, fondo `secundario`, número en `sobreColor`, bold y pequeño.
+     - La insignia se oculta si no hay avisos nuevos.
+     - Abre la pantalla Notificaciones.
+  3. **Seguridad y contraseña**: ícono de candado. Abre el cambio de contraseña.
+  4. **Ayuda y soporte**: ícono de signo de interrogación. Abre las preguntas frecuentes y el contacto.
+
+## Botón de cierre de sesión
+
+- **Texto:** "Cerrar sesión", con ícono de salida a la izquierda.
+- **Estilo:**
+  - Botón de ancho completo, altura ~52 px, esquinas ~16 px.
+  - Fondo `superficie`, borde fino `borde`.
+  - Texto e ícono en `error` (#B23A34), semibold.
+- **Acción:** muestra un cuadro de confirmación antes de cerrar la sesión.
+
+## Barra de navegación inferior
+
+- **Fondo:** `superficie` (#FFFFFF), con línea superior fina `borde`.
+- **Orden de las pestañas:**
+  1. **Mis eventos**: ícono de calendario. Inactiva.
+  2. **QR**: ícono de escáner QR. Inactiva.
+  3. **Perfil**: ícono de persona. **Activa** en esta pantalla.
+- **Pestaña activa:** ícono y etiqueta en `primario`, etiqueta en bold, con el ícono dentro de una píldora de `secundario` al ~12 % de opacidad.
+- **Pestañas inactivas:** ícono y etiqueta en `textoSecundario`.
+- **Etiquetas:** siempre visibles, ~12 px.
+
+## Reglas de comportamiento
+
+1. El nombre, el correo y las iniciales salen de la cuenta del usuario. Las iniciales se usan solo cuando no hay foto.
+2. Los números de la tarjeta ("eventos próximos" y "avisos nuevos") y la insignia de Notificaciones usan el mismo conteo que el resto de la app.
+3. El lápiz de la tarjeta y la fila "Información personal" llevan a la edición de datos.
+4. "Cerrar sesión" pide confirmación con el mensaje "¿Seguro que quieres cerrar sesión?" y los botones "Cancelar" y "Cerrar sesión". Al confirmar, vuelve a la pantalla de inicio de sesión.
+5. Las opciones del menú son una propuesta y pueden ampliarse. Algunas opciones posibles son idioma, términos y privacidad, o tema oscuro.
+
+===============================
+
+
+# Flujo de acceso en dos pasos
+
+**Resumen:** al abrir la app sin sesión, el usuario pasa por dos pantallas. Primero indica el código de su institución (paso 1). Después inicia sesión con su correo y contraseña (paso 2). Ninguna de las dos lleva AppBar ni barra de navegación inferior.
+
+1. **Paso 1: Código de institución.** Asocia el dispositivo con la entidad. No identifica a la persona.
+2. **Paso 2: Inicio de sesión.** El correo y la contraseña son los identificadores únicos de cada usuario.
+
+**Estructura común:** `Scaffold` con fondo `fondo` (#F7F9FB) y un bloque con scroll, para que el teclado no tape el botón. El contenido va alineado a la izquierda, con margen lateral de ~20 px.
+
+---
+
+# Paso 1: Código de institución
+
+## Marca (parte superior)
+
+- **Logotipo de texto:** "Ecuishare" en bold, ~28 px, color `primario` (#132B4B).
+- **Lema:** "EVENTOS & RECURSOS" en mayúsculas, tamaño muy pequeño, semibold, con espaciado entre letras, color `textoSecundario` (#5A6573), debajo del logotipo.
+
+## Tarjeta de bienvenida
+
+- **Contenedor:** ancho completo, esquinas ~24 px, padding ~20 px, fondo `secundario` (#2464AC) al ~12 % de opacidad, sin borde ni sombra.
+- **Texto:** "Todo lo que necesitas, en un mismo lugar." en dos líneas, bold, ~22 px, color `secundario`.
+
+## Encabezado del formulario
+
+- **Sobretítulo:** "PRIMER PASO" en mayúsculas, tamaño pequeño, semibold, con espaciado entre letras, color `secundario`.
+- **Título:** "Encuentra tu institución" en tamaño grande (~32 px), bold, color `texto` (#1C1C1C).
+- **Subtítulo:** "Ingresa el código que te dio tu institución para continuar." en color `textoSecundario`.
+
+## Campo de código
+
+- **Etiqueta:** "Código de institución" sobre el campo, semibold, tamaño pequeño, color `texto`.
+- **Campo:**
+  - Ancho completo, altura ~56 px, esquinas ~16 px, fondo `superficie` (#FFFFFF), borde fino `borde` (#D5DCE3).
+  - Ícono de edificio a la izquierda, en `textoSecundario`.
+  - Placeholder "Ej. ABC-1234" en `textoSecundario`.
+  - El texto escrito se muestra en mayúsculas, semibold, con espaciado entre letras.
+  - Teclado alfanumérico, sin autocorrección ni sugerencias.
+  - Al enfocarse, el borde pasa a `secundario` y se engrosa a 2 px.
+- **Texto de ayuda:** "Te lo proporciona tu institución." en tamaño pequeño, color `textoSecundario`.
+
+## Botón principal
+
+- **Texto:** "Continuar", con flecha a la derecha.
+- **Estilo:** botón relleno de ancho completo, altura ~52 px, esquinas ~16 px, fondo `primario`, texto e ícono en `sobreColor` (blanco), semibold.
+- **Deshabilitado** mientras el campo está vacío: fondo `fondoSuave` (#EDF1F4) y texto en `textoSecundario`.
+
+## Pie
+
+- "¿No tienes un código?" en `textoSecundario`, seguido del enlace "Pídelo a tu institución" en `secundario`, semibold. Los dos van en una línea, centrados, tamaño pequeño.
+
+## Estados
+
+- **Cargando:** el botón muestra un indicador circular en `sobreColor` y el campo queda bloqueado.
+- **Error:**
+  - Borde del campo en `error` (#B23A34) y mensaje debajo, en `error`, con un ícono de alerta.
+  - Mensajes: "Este código de institución no es válido" o "Este código de institución ya no está activo".
+  - El mensaje desaparece cuando el usuario vuelve a escribir.
+- **Éxito:** el borde pasa a `exito` (#2E7D52) un instante y se abre el paso 2.
+
+## Reglas de comportamiento
+
+1. El botón "Continuar" se activa solo cuando el campo tiene la longitud que exige el formato del código.
+2. Se permite pegar el código. Los espacios al inicio y al final se descartan, y las minúsculas se convierten a mayúsculas.
+3. Al validarse el código, la app guarda la institución en el dispositivo. En los siguientes inicios, esta pantalla se omite y se abre directamente el paso 2.
+4. Después de varios intentos fallidos seguidos, se bloquea el envío unos segundos con el mensaje "Demasiados intentos. Inténtalo de nuevo en un momento."
+
+---
+
+# Paso 2: Inicio de sesión
+
+## Marca y bienvenida
+
+- Igual que en el paso 1: logotipo "Ecuishare", lema "EVENTOS & RECURSOS" y la tarjeta "Todo lo que necesitas, en un mismo lugar.".
+
+## Institución asociada
+
+- **Chip de institución:**
+  - Píldora alineada a la izquierda, con fondo `fondoSuave` (#EDF1F4).
+  - Ícono de edificio en `secundario` y el nombre de la institución en semibold, tamaño pequeño, color `texto`.
+  - A la derecha, el enlace "Cambiar" en `secundario`, semibold, tamaño pequeño.
+- **Acción de "Cambiar":** borra la institución guardada y vuelve al paso 1.
+
+## Encabezado del formulario
+
+- **Título:** "Hola de nuevo" en tamaño grande (~32 px), bold, color `texto`.
+- **Subtítulo:** "Inicia sesión para acceder a tus eventos y encontrar los recursos que necesitas." en dos líneas, color `textoSecundario`.
+
+## Campos del formulario
+
+Los dos campos comparten el mismo estilo que en el paso 1: etiqueta encima en semibold, campo de ~56 px de alto, esquinas ~16 px, fondo `superficie`, borde fino `borde`, ícono a la izquierda en `textoSecundario`. Al enfocarse, el borde pasa a `secundario` y se engrosa a 2 px. Separación de ~16 px entre campos.
+
+1. **Correo electrónico**
+   - Ícono: sobre.
+   - Placeholder: "tu@correo.com".
+   - Teclado de correo, sin mayúsculas automáticas.
+2. **Contraseña**
+   - Ícono: candado.
+   - Placeholder: "Introduce tu contraseña".
+   - Texto oculto por defecto. A la derecha lleva un ícono de ojo, en `textoSecundario`, que muestra u oculta la contraseña.
+
+## Enlace de recuperación
+
+- "¿Olvidaste tu contraseña?" alineado a la derecha, debajo del campo de contraseña, en `secundario`, semibold, tamaño pequeño.
+
+## Botón principal
+
+- **Texto:** "Iniciar sesión".
+- **Estilo:** botón relleno de ancho completo, altura ~52 px, esquinas ~16 px, fondo `primario`, texto en `sobreColor`, semibold.
+- **Deshabilitado** mientras falte el correo o la contraseña: fondo `fondoSuave` y texto en `textoSecundario`.
+
+## Pie
+
+- "¿Aún no tienes cuenta?" en `textoSecundario`, seguido del enlace "Crear cuenta" en `secundario`, semibold. Los dos van en una línea, centrados, tamaño pequeño.
+- "Crear cuenta" abre el registro, que queda asociado a la institución del chip.
+
+## Estados
+
+- **Cargando:** el botón muestra un indicador circular en `sobreColor` y los campos quedan bloqueados.
+- **Error en las credenciales:**
+  - Mensaje bajo el campo de contraseña, en `error`: "Correo o contraseña incorrectos".
+  - Los bordes de correo y contraseña pasan a `error`.
+  - No se indica cuál de los dos falló.
+- **Error de institución:** si la cuenta no pertenece a la institución asociada, se muestra "Esta cuenta no pertenece a tu institución" con el enlace "Cambiar institución".
+- **Éxito:** se abre la pantalla Mis eventos.
+
+## Reglas de comportamiento
+
+1. El botón "Iniciar sesión" se activa solo cuando el correo tiene formato válido y la contraseña no está vacía.
+2. La cuenta del usuario debe pertenecer a la institución asociada en el paso 1.
+3. Si el usuario ya tiene una sesión iniciada, ninguna de las dos pantallas se muestra y la app abre directamente Mis eventos.
+4. Desde el paso 2, el botón de atrás del sistema vuelve al paso 1 solo si el usuario toca "Cambiar".
+5. El teclado no debe tapar los campos ni el botón: al abrirse, la pantalla se desplaza hasta mostrarlos.
+6. Después de varios intentos fallidos seguidos, se bloquea el envío unos segundos con el mensaje "Demasiados intentos. Inténtalo de nuevo en un momento."
+
+
+================================
+
+# Pantalla: Crear cuenta
+
+**Cuándo aparece:** se abre al tocar "Crear cuenta" en el paso 2 del acceso (inicio de sesión). El registro queda asociado a la institución que el usuario indicó en el paso 1. No lleva barra de navegación inferior.
+
+**Estructura general:** `Scaffold` con fondo `fondo` (#F7F9FB) y un bloque con scroll, para que el teclado no tape el botón. El contenido va alineado a la izquierda, con margen lateral de ~20 px.
+
+## Barra superior
+
+- **Flecha de regreso:** ícono de flecha a la izquierda, en `primario` (#132B4B), dentro de un botón cuadrado de ~44 px con esquinas ~14 px y fondo `superficie` (#FFFFFF) con borde fino `borde` (#D5DCE3). Vuelve al inicio de sesión.
+- **Logotipo de texto:** "Ecuishare" en bold, ~28 px, color `primario`, alineado a la izquierda bajo la flecha.
+- **Lema:** "EVENTOS & RECURSOS" en mayúsculas, tamaño muy pequeño, semibold, con espaciado entre letras, color `textoSecundario` (#5A6573).
+
+## Institución asociada
+
+- **Chip de institución:**
+  - Píldora alineada a la izquierda, con fondo `fondoSuave` (#EDF1F4).
+  - Ícono de edificio en `secundario` (#2464AC) y el nombre de la institución en semibold, tamaño pequeño, color `texto` (#1C1C1C).
+  - Es solo informativo: no se puede cambiar desde esta pantalla.
+
+## Encabezado del formulario
+
+- **Sobretítulo:** "NUEVA CUENTA" en mayúsculas, tamaño pequeño, semibold, con espaciado entre letras, color `secundario`.
+- **Título:** "Crea tu cuenta" en tamaño grande (~32 px), bold, color `texto`.
+- **Subtítulo:** "Regístrate para gestionar tus eventos y reservar los recursos que necesitas." en color `textoSecundario`.
+
+## Campos del formulario
+
+Todos los campos comparten el mismo estilo: etiqueta encima en semibold, tamaño pequeño, color `texto`. Campo de ancho completo, altura ~56 px, esquinas ~16 px, fondo `superficie`, borde fino `borde`, ícono a la izquierda en `textoSecundario` y placeholder en `textoSecundario`. Al enfocarse, el borde pasa a `secundario` y se engrosa a 2 px. Separación de ~16 px entre campos.
+
+1. **Nombre completo**
+   - Ícono: persona.
+   - Placeholder: "Tu nombre y apellidos".
+   - Teclado de texto, con mayúscula al inicio de cada palabra.
+2. **Correo electrónico**
+   - Ícono: sobre.
+   - Placeholder: "tu@correo.com".
+   - Teclado de correo, sin mayúsculas automáticas.
+   - Será el identificador único de la cuenta.
+3. **Contraseña**
+   - Ícono: candado.
+   - Placeholder: "Crea una contraseña".
+   - Texto oculto por defecto, con ícono de ojo a la derecha para mostrarlo u ocultarlo.
+   - Texto de ayuda debajo, tamaño pequeño, color `textoSecundario`: "Mínimo 8 caracteres, con una letra y un número."
+4. **Confirmar contraseña**
+   - Ícono: candado.
+   - Placeholder: "Repite tu contraseña".
+   - Texto oculto por defecto, con ícono de ojo a la derecha.
+
+## Indicador de seguridad de la contraseña
+
+- Barra delgada de ~4 px bajo el campo de contraseña, dividida en tres segmentos.
+- Débil: un segmento en `error` (#B23A34). Media: dos segmentos en `advertencia` (#EDBA4D). Fuerte: tres segmentos en `exito` (#2E7D52). Los segmentos sin llenar van en `borde`.
+- A la derecha de la barra, una etiqueta pequeña con el nivel: "Débil", "Media" o "Fuerte".
+- Aparece solo cuando el usuario empieza a escribir.
+
+## Aceptación de términos
+
+- **Casilla:** casilla de ~24 px con esquinas ~6 px y borde `borde`. Al marcarse se rellena de `primario` con una palomita en `sobreColor` (blanco).
+- **Texto:** "Acepto los Términos y condiciones y el Aviso de privacidad" en tamaño pequeño, color `textoSecundario`. "Términos y condiciones" y "Aviso de privacidad" son enlaces en `secundario`, semibold, que abren cada documento.
+
+## Botón principal
+
+- **Texto:** "Crear cuenta".
+- **Estilo:** botón relleno de ancho completo, altura ~52 px, esquinas ~16 px, fondo `primario`, texto en `sobreColor`, semibold.
+- **Deshabilitado** mientras falte un campo, las contraseñas no coincidan o la casilla no esté marcada: fondo `fondoSuave` y texto en `textoSecundario`.
+
+## Pie
+
+- "¿Ya tienes cuenta?" en `textoSecundario`, seguido del enlace "Iniciar sesión" en `secundario`, semibold. Los dos van en una línea, centrados, tamaño pequeño. Vuelve al inicio de sesión.
+
+## Estados
+
+- **Cargando:** al tocar "Crear cuenta", el botón muestra un indicador circular en `sobreColor` y los campos quedan bloqueados.
+- **Errores por campo:** se muestran bajo el campo, en `error`, con un ícono de alerta, y el borde del campo pasa a `error`:
+  - Nombre vacío: "Escribe tu nombre completo".
+  - Correo con formato inválido: "Escribe un correo válido".
+  - Correo ya registrado: "Este correo ya tiene una cuenta" con el enlace "Iniciar sesión".
+  - Contraseña que no cumple el mínimo: "Usa al menos 8 caracteres, con una letra y un número".
+  - Contraseñas distintas: "Las contraseñas no coinciden".
+- **Éxito:** se muestra un mensaje breve, "Cuenta creada. ¡Bienvenido!", y se abre la pantalla Mis eventos con la sesión iniciada.
+
+## Reglas de comportamiento
+
+1. La cuenta queda asociada a la institución indicada en el paso 1. Si el correo no pertenece a esa institución, se muestra "Este correo no pertenece a tu institución".
+2. Los errores de cada campo se validan al salir del campo, no mientras el usuario escribe. El error de "Las contraseñas no coinciden" se actualiza al escribir en el campo de confirmación.
+3. El correo y la contraseña serán los datos de acceso a partir de ese momento.
+4. El teclado no debe tapar los campos ni el botón: al abrirse, la pantalla se desplaza hasta mostrarlos.
+5. La flecha de regreso y el enlace "Iniciar sesión" vuelven al paso 2 del acceso, sin borrar el correo ya escrito.
+6. Después de crear la cuenta correctamente, la institución sigue guardada en el dispositivo.
+
+===================================================
+RF-01 
+
+El sistema debe proporcionar una interfaz de inicio de sesión accesible desde la plataforma web y desde la aplicación móvil. 
+
+1. La pantalla solicita correo institucional y contraseña. 
+
+2. Está disponible en ambas plataformas. 
+
+3. Ofrece acceso a la recuperación de contraseña. 
+
+
+RF-02 
+
+El sistema debe autenticar a los usuarios mediante correo electrónico institucional y contraseña. 
+
+1. Con credenciales válidas se concede el acceso. 
+
+2. Con credenciales inválidas se deniega. 
+
+3. Se verifica que el correo corresponda a un patrón autorizado (RN-04). 
+
+RF-03 
+
+El sistema debe generar un token de sesión con tiempo de expiración tras una autenticación exitosa. 
+
+1. El token se genera solo tras la autenticación exitosa (RF-02). 
+
+2. El token tiene expiración declarada. 
+
+3. Todo token queda asociado al usuario y a la institución. 
+
+RF-04 
+
+El sistema debe denegar el acceso mostrando un mensaje genérico cuando el correo no exista o la contraseña no coincida. 
+
+1. El mensaje es idéntico en ambos casos. 
+
+2. No revela si el correo existe. 
+
+3. Tras 5 intentos fallidos se bloquea el acceso por 15 minutos. 
+
+RF-05 
+
+El sistema debe permitir restablecer la contraseña mediante un enlace seguro con expiración enviado al correo institucional. 
+
+1. El enlace expira a los 15 minutos. 
+
+2. Es de un solo uso. 
+
+3. La nueva contraseña cumple la política de complejidad. 
+
+4. Se invalidan las sesiones activas del usuario. 
+
+
+RF-06 
+
+El sistema debe dirigir al usuario autenticado al panel correspondiente a su rol. 
+
+1. Cada uno de los cuatro roles llega a su panel. 
+
+2. El usuario no puede acceder a paneles de otros roles por URL directa. 
+
+3. En la aplicación móvil, el Encargado de Área accede a las funciones de solicitante (RF-37). 
+
+
+RF-07 
+
+El sistema debe permitir al Usuario Final consultar su perfil en la aplicación móvil, mostrando nombre completo, área, correo institucional y nivel de jerarquía. 
+
+1. Se muestran los cuatro datos. 
+
+2. El usuario puede editar únicamente su teléfono de contacto. 
+
+3. No puede modificar su nivel de jerarquía ni su área de adscripción. 
+
+RF-08 
+
+El sistema debe permitir al usuario cerrar su sesión de forma segura, invalidando el token en el servidor. 
+
+1. Tras el cierre, el token deja de ser válido. 
+
+2. Un intento posterior con ese token responde con código 401. 
+
+RF-09 
+
+El sistema debe aplicar una política de sesión diferenciada por plataforma. 
+
+1. En web, 30 minutos sin actividad cierran la sesión, con aviso previo de 2 minutos. 
+
+2. En móvil, la sesión persiste entre aperturas de la aplicación mediante un token de refresco con vigencia de 30 días. 
+
+3. El token de refresco se resguarda en el almacén cifrado del dispositivo. 
+
+
+RF-56 
+
+El sistema debe permitir al Usuario Final autorregistrarse desde la aplicación móvil. 
+
+1. Se solicita nombre completo, correo y contraseña; el área de adscripción no se captura (RF-85). 
+
+2. Se rechaza el registro si el correo no cumple ningún patrón autorizado (RN-04). 
+
+3. Se envía correo de verificación; la cuenta permanece inactiva hasta verificarse. 
+
+4. El nivel y el tipo de usuario se asignan automáticamente según el patrón coincidente. 
+
+
+RF-37 
+
+El sistema debe permitir al solicitante crear, desde la aplicación móvil, un evento para solicitar equipo o espacios. 
+
+1. Se capturan nombre, objetivo, justificación, lugar, fecha y hora de inicio y de fin del evento, fecha y hora de recogida y fecha y hora de devolución; todos son obligatorios. 
+
+2. La fecha de inicio es posterior a la actual (RN-09). 
+
+3. El fin del evento es posterior a su inicio. 
+
+4. La recogida no es posterior al inicio del evento y la devolución no es anterior a su fin. 
+
+5. La recogida y la devolución aplican a todos los artículos del evento. 
+
+6. Pueden crearlo el Usuario Final y el Encargado de Área. 
+
+7. La funcionalidad no está disponible en la plataforma web. 
+
+
+RF-38 
+
+El sistema debe proveer un buscador de catálogo que muestre al solicitante los artículos que puede solicitar para el intervalo entre la recogida y la devolución. 
+
+1. Excluye los artículos cuyo estado operativo no sea Disponible (RN-08). 
+
+2. Excluye los que tengan una ocupación traslapada con el intervalo, salvo lo previsto en RF-64. 
+
+3. Considera la holgura configurada entre préstamos (RN-11). 
+
+4. Permite filtrar por categoría y por área. 
+
+RF-39 
+
+El sistema debe fragmentar automáticamente la solicitud entre varias áreas cuando una sola no cubra la cantidad pedida. 
+
+1. El carrito muestra la procedencia por área de cada artículo. 
+
+2. La fragmentación es automática. 
+
+3. Se prioriza concentrar en la menor cantidad de áreas posible. 
+
+RF-67 
+
+El sistema debe calcular y presentar de forma explícita la cantidad no cubierta cuando la disponibilidad sea parcial, permitiendo al solicitante continuar con lo disponible o cancelar. 
+
+1. Se muestra la cantidad cubierta sobre la solicitada, por ejemplo Mesas: 4 de 5. 
+
+2. Se ofrecen ambas opciones de forma excluyente. 
+
+3. Si el solicitante continúa, la solicitud registra el faltante. 
+
+RF-59 
+
+Al confirmar la solicitud, el sistema debe retener provisionalmente las unidades seleccionadas, en espera de la aprobación del Encargado de Área. 
+
+1. Las unidades retenidas no aparecen disponibles para otros solicitantes en ese intervalo, salvo lo previsto en RF-64. 
+
+2. La solicitud queda en estado Pendiente de aprobación. 
+
+3. La retención registra su fecha de expiración. 
+
+4. La retención no transfiere responsabilidad material (RN-10). 
+
+RF-40 
+
+El sistema debe convertir la retención en reserva en firme al aprobarse la solicitud. 
+
+1. La conversión ocurre solo tras la aprobación. 
+
+2. La verificación de traslape y la creación de la reserva se ejecutan en una sola transacción con bloqueo (RNF-10). 
+
+3. La ocupación de la unidad pasa a Reservada en el intervalo; su estado operativo no cambia. 
+
+
+El sistema debe generar un archivo en formato iCalendar (.ics) por cada préstamo asignado. 
+
+1. El archivo es válido conforme al estándar iCalendar. 
+
+2. Incluye nombre, lugar, recogida, devolución, responsable y listado de equipo. 
+
+3. Se adjunta a la alerta de nueva solicitud del Encargado de Área (RF-91). 
+
+4. Se ofrece al solicitante al confirmar su solicitud. 
+
+5. Se importa correctamente en Google Calendar y en Outlook. 
+
+
+RF-42 
+
+El sistema debe enviar recordatorios automáticos al solicitante y a los Encargados de Área involucrados, 48 y 24 horas antes de la recogida. 
+
+1. Se envían ambos recordatorios. 
+
+2. Se entregan por correo y por notificación push. 
+
+3. Indican fecha, lugar, listado de equipo y el responsable del evento. 
+
+4. Una solicitud creada con menos de 48 horas de anticipación recibe solo los recordatorios aún aplicables. 
+
+RF-43 
+
+El sistema debe permitir al solicitante consultar en la aplicación móvil sus solicitudes y el estado de cada una. 
+
+1. Muestra los estados de la Tabla 8. 
+
+2. Permite filtrar por estado y por rango de fechas. 
+
+3. Cada registro permite ver su detalle completo. 
+
+
+RF-13 
+
+El sistema debe mostrar al solicitante, en la aplicación móvil, la lista consolidada del equipo que está por recibir, destacando los artículos excluidos por el Encargado. 
+
+1. El solicitante elige primero el área de la que recibe. 
+
+2. Se distinguen visualmente los entregados de los excluidos. 
+
+3. Se muestra el motivo de cada exclusión. 
+
+4. El solicitante confirma haber revisado la lista antes de escanear. 
+
+
+RF-15 
+
+El sistema debe cambiar automáticamente a En préstamo la ocupación de las unidades entregadas una vez escaneado el código. 
+
+1. El cambio es automático e inmediato. 
+
+2. Abarca únicamente las unidades efectivamente entregadas. 
+
+3. Se completa en un máximo de 2 segundos (RNF-05). 
+
+
+RF-94 
+
+El sistema debe enviar al solicitante un comprobante digital de la entrega. 
+
+1. Se entrega por correo y por notificación push. 
+
+2. Detalla artículos entregados, artículos excluidos, fecha, hora y Encargado que entregó. 
+
+3. Se emite dentro de los 5 minutos posteriores al escaneo. 
+
+Los requerimientos de este módulo se detallan en la Tabla 18. Se aplican por igual al equipo y a los espacios (RN-12). La entrega y la devolución siguen el mismo flujo: la web del área muestra el QR y el solicitante lo escanea con el móvil 
+
+La aplicación móvil debe acceder a la cámara del dispositivo para el escaneo de códigos QR. 
+
+Métrica: lectura exitosa en ≤ 3 segundos con iluminación de al menos 100 lux. 
+
+Verificación: prueba en dispositivos físicos Android e iOS. 
+
+

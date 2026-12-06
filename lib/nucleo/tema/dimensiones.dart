@@ -1,0 +1,27 @@
+/// Espacios, radios y tamaños estándar. Usa estos valores en lugar de números
+/// sueltos para que toda la app tenga el mismo ritmo visual.
+abstract final class Dimensiones {
+  // Espaciado (márgenes y separaciones)
+  static const espacioXs = 4.0;
+  static const espacioS = 8.0;
+  static const espacioM = 16.0;
+  static const espacioL = 24.0;
+  static const espacioXl = 32.0;
+
+  // Bordes redondeados
+  static const radioS = 8.0;
+  static const radioM = 12.0;
+
+  // Controles
+  static const alturaBoton = 48.0;
+  static const grosorBorde = 1.0;
+
+  // Iconos
+  static const iconoS = 16.0;
+  static const iconoM = 20.0;
+  static const iconoL = 24.0;
+  static const iconoIlustracion = 64.0;
+
+  /// Ancho máximo del contenido en tabletas.
+  static const anchoMaximo = 600.0;
+}
