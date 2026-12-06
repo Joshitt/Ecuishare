@@ -56,6 +56,3 @@ config/entornos/produccion.json
 *.keystore
 android/key.properties
 .env
-
-# Planes temporales de cada historia (se borran al terminarla)
-/plan_h*.md

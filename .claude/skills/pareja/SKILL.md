@@ -90,5 +90,14 @@ Cuando toda la lista está en verde:
 (pruebas en verde, una unidad lógica), avísame y dame los comandos exactos con el mensaje sugerido,
 separando funcionalidad y refactor en commits distintos. El commit lo hago yo.
 
+## 6. Cierre del plan
+
+Cuando yo apruebe la historia terminada (lista en verde y verificación manual revisada), **pregúntame si
+elimino su plan** (`plan_hN.md`, N = número de la historia en el backlog).
+
+- Solo si digo que sí, borra ese archivo (`rm`, no `git rm`). No toques los planes de otras historias.
+- Si el plan estaba versionado, dame los comandos para registrar el borrado; el commit lo hago yo.
+- Si queda algo sin verificar o sin aprobar, no preguntes todavía.
+
 ---
 Adaptado de `pair` de hola-ai (Hola Mundo · Nicolas Schurmann, licencia MIT).
