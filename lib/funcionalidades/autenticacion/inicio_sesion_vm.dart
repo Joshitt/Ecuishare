@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../datos/modelos/credenciales_incorrectas.dart';
+import '../../datos/modelos/cuenta_no_activa.dart';
 import '../../datos/modelos/demasiados_intentos.dart';
 import '../../datos/modelos/sesion.dart';
 import '../../datos/repositorios/repositorio_autenticacion.dart';
@@ -75,6 +76,8 @@ class InicioSesionVm extends ChangeNotifier {
       _sesion = await _repositorio.iniciarSesion(correo: _correo, contrasena: _contrasena);
     } on CredencialesIncorrectas {
       _mensajeError = TextosApp.credencialesIncorrectas;
+    } on CuentaNoActiva catch (e) {
+      _mensajeError = e.mensaje;
     } on DemasiadosIntentos catch (e) {
       _mensajeError = TextosApp.demasiadosIntentos;
       _bloquear(e.espera ?? _esperaPorOmision);

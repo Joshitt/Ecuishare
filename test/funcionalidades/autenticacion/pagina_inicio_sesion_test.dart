@@ -1,4 +1,5 @@
 import 'package:app/datos/modelos/credenciales_incorrectas.dart';
+import 'package:app/datos/modelos/demasiados_intentos.dart';
 import 'package:app/datos/modelos/sesion.dart';
 import 'package:app/datos/repositorios/repositorio_autenticacion.dart';
 import 'package:app/funcionalidades/autenticacion/inicio_sesion_vm.dart';
@@ -80,6 +81,24 @@ void main() {
 
     expect(find.text(TextosApp.credencialesIncorrectas), findsOneWidget); // criterio 2
     expect(find.text(TextosApp.iniciarSesion), findsOneWidget);
+  });
+
+  testWidgets('con demasiados intentos avisa y deja el botón deshabilitado hasta que pasa el tiempo', (tester) async {
+    await tester.pumpWidget(_pantalla(fallo: const DemasiadosIntentos(espera: Duration(seconds: 47))));
+    FilledButton boton() =>
+        tester.widget<FilledButton>(find.widgetWithText(FilledButton, TextosApp.iniciarSesion));
+
+    await tester.enterText(find.widgetWithText(TextFormField, TextosApp.correo), 'usuario@alfa.ecuishare-demo.test');
+    await tester.enterText(find.widgetWithText(TextFormField, TextosApp.contrasena), '12345678');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, TextosApp.iniciarSesion));
+    await tester.pump();
+
+    expect(find.text(TextosApp.demasiadosIntentos), findsOneWidget); // criterio 3
+    expect(boton().onPressed, isNull);
+
+    await tester.pump(const Duration(seconds: 47));
+    expect(boton().onPressed, isNotNull);
   });
 
   testWidgets('muestra correo, contraseña con ojo y el botón deshabilitado', (tester) async {

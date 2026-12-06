@@ -1,4 +1,5 @@
 import 'package:app/datos/modelos/credenciales_incorrectas.dart';
+import 'package:app/datos/modelos/cuenta_no_activa.dart';
 import 'package:app/datos/modelos/demasiados_intentos.dart';
 import 'package:app/datos/repositorios/repositorio_autenticacion.dart';
 import 'package:app/datos/servicios/servicio_autenticacion.dart';
@@ -65,6 +66,32 @@ void main() {
       throwsA(isA<DemasiadosIntentos>().having((e) => e.espera, 'espera', const Duration(seconds: 47))),
     );
     expect(almacen.acceso, isNull);
+  });
+
+  // El servidor solo lo dice con la contraseña correcta (403), así que no revela qué cuentas existen.
+  group('cuenta que existe pero todavía no puede entrar', () {
+    const mensajes = {
+      'CORREO_NO_VERIFICADO': 'Confirma tu correo: abre el enlace que te enviamos. Si no lo encuentras, revisa «Spam».',
+      'CUENTA_EN_REVISION':
+          'Tu cuenta está en revisión: tu encargado de área debe asignarte tu nivel. Te avisaremos cuando esté lista.',
+    };
+
+    mensajes.forEach((codigo, mensaje) {
+      test(codigo, () async {
+        final almacen = _AlmacenFalso();
+        final cuerpo = '{"error":{"codigo":"$codigo","mensaje":"$mensaje","detalles":{}}}';
+        final repo = RepositorioAutenticacionApi(
+          ServicioAutenticacion(ClienteApi(cliente: MockClient((_) async => http.Response(cuerpo, 403)))),
+          almacen,
+        );
+
+        await expectLater(
+          repo.iniciarSesion(correo: 'pendiente@alfa.ecuishare-demo.test', contrasena: '12345678'),
+          throwsA(isA<CuentaNoActiva>().having((e) => e.mensaje, 'mensaje', mensaje)),
+        );
+        expect(almacen.acceso, isNull);
+      });
+    });
   });
 
   // RF-04: contraseña errónea, correo inexistente y dominio no registrado dan el mismo resultado.

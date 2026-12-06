@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app/datos/modelos/credenciales_incorrectas.dart';
+import 'package:app/datos/modelos/cuenta_no_activa.dart';
 import 'package:app/datos/modelos/demasiados_intentos.dart';
 import 'package:app/datos/modelos/sesion.dart';
 import 'package:app/datos/repositorios/repositorio_autenticacion.dart';
@@ -81,6 +82,34 @@ void main() {
 
     expect(vm.mensajeError, TextosApp.credencialesIncorrectas);
     expect(vm.sesion, isNull);
+  });
+
+  test('con cuenta pendiente muestra el mensaje del servidor y no abre sesión', () async {
+    const mensaje = 'Tu cuenta está en revisión: tu encargado de área debe asignarte tu nivel. Te avisaremos cuando esté lista.';
+    final vm = InicioSesionVm(_RepositorioFalso(fallo: const CuentaNoActiva(mensaje)));
+    vm.cambiarCorreo('pendiente@alfa.ecuishare-demo.test');
+    vm.cambiarContrasena('12345678');
+
+    await vm.enviar();
+
+    expect(vm.mensajeError, mensaje);
+    expect(vm.sesion, isNull);
+    expect(vm.cargando, isFalse);
+  });
+
+  testWidgets('con 429 sin Retry-After el bloqueo dura un minuto', (tester) async {
+    final vm = InicioSesionVm(_RepositorioFalso(fallo: const DemasiadosIntentos()));
+    vm.cambiarCorreo('usuario@alfa.ecuishare-demo.test');
+    vm.cambiarContrasena('12345678');
+
+    await vm.enviar();
+    expect(vm.puedeEnviar, isFalse);
+
+    await tester.pump(const Duration(seconds: 59));
+    expect(vm.puedeEnviar, isFalse);
+
+    await tester.pump(const Duration(seconds: 1));
+    expect(vm.puedeEnviar, isTrue);
   });
 
   test('si no hay red muestra el mensaje de conexión, no abre sesión y libera la pantalla', () async {
