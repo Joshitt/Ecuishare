@@ -19,7 +19,7 @@ abstract final class Configuracion {
     defaultValue: 'http://127.0.0.1:8086',
   );
 
-  /// Prefijo de todos los endpoints (ver 003-CONTRATO-API-MOVIL.md).
+  /// Prefijo de todos los endpoints (ver `routes/api.php` del backend).
   static const rutaApi = '/api/v1';
 
   static bool get esProduccion => entorno == 'produccion';

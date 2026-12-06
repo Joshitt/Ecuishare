@@ -85,7 +85,7 @@ Antes de cada commit comprueba `git status` y que no entren llaves (`*.jks`, `.e
 El backend (`ecuishare-web3`) hoy despliega desde `feature/web-3-despliegue`. La app móvil es otro repositorio.
 Conviene mantener el mismo esquema (`main` / `pruebas`) en ambos y acordar con el equipo del backend cuándo
 su `pruebas` está en el VPS, porque la app de `pruebas` debe apuntar a esa versión.
-Cuando el backend agregue endpoints, anótalo en `docs/003-CONTRATO-API-MOVIL.md` en la misma rama de la app.
+Cuando el backend agregue endpoints, la fuente de verdad es su `routes/api.php` y sus controladores (no hay documento de contrato en la app).
 
 ## 6. Buenas prácticas rápidas
 - Un commit = un cambio con sentido, con el RF en el mensaje (`RF-37: validar fechas`).

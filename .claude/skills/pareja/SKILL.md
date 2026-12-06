@@ -82,7 +82,7 @@ Cuando toda la lista está en verde:
 - Si algo se repite o se ve desordenado, **sugiere** el refactor; yo decido. Refactoriza solo con las
   pruebas en verde y nunca mezclado con funcionalidad nueva.
 - Si tomamos una decisión que aplica a todo el proyecto, propón una línea para `CLAUDE.md`.
-- Si la historia cambió lo que se espera del backend, propón la actualización de `docs/003-CONTRATO-API-MOVIL.md`.
+- Si la historia depende de un cambio en el backend, avísalo (la fuente de verdad es su `routes/api.php`).
 
 ## 5. Commit
 

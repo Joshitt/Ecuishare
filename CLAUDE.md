@@ -128,13 +128,13 @@ Flujo obligatorio: **Vista → VistaModelo → Repositorio → Servicio → Clie
 - Las pruebas automáticas nunca llaman al servidor real: repositorios falsos o `MockClient`.
 - `test/` replica la estructura de `lib/`.
 - Toda VistaModelo nueva lleva pruebas con un repositorio falso (sin red).
-- Todo servicio/repositorio que lea JSON lleva pruebas de conversión con respuestas de ejemplo del contrato.
+- Todo servicio/repositorio que lea JSON lleva pruebas de conversión con respuestas de ejemplo del backend.
 - Toda pantalla nueva lleva al menos una prueba de widget que la dibuje con `TemaApp.claro`.
 
 ## API y backend
 
-- Contrato: `docs/003-CONTRATO-API-MOVIL.md`. Si un endpoint no existe (404/405/501/503), la app muestra
-  "no disponible" y no se rompe. Si el backend cambia, actualiza ese documento en la misma rama.
+- Fuente de verdad: el backend (`routes/api.php` y sus controladores en `/home/jtorres/ECUISHARE/Web/ecuishare-web3`). No hay documento de contrato; cada endpoint se verifica contra el
+  controlador al tomar su historia. Si no existe (404/405/501/503), la app muestra "no disponible" y no se rompe.
 - Base `/api/v1`, `Authorization: Bearer <token>`, errores `{"error":{"codigo","mensaje","detalles"}}`
   o validaciones de Laravel (`errors`). Escrituras con `Idempotency-Key`.
 - RF-04: el login muestra siempre el mismo mensaje para correo inexistente o contraseña errónea.
