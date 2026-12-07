@@ -25,6 +25,34 @@ abstract final class TextosApp {
   static const demasiadosIntentos = 'Demasiados intentos. Inténtalo de nuevo en un momento.';
   static const errorConexion = 'No se pudo conectar. Revisa tu conexión e inténtalo de nuevo';
 
+  // Crear cuenta (RF-56; mensajes de Movil.txt)
+  static const crearCuenta = 'Crear cuenta';
+  static const volver = 'Volver';
+  static const lema = 'EVENTOS & RECURSOS';
+  static const nuevaCuenta = 'NUEVA CUENTA';
+  static const creaTuCuenta = 'Crea tu cuenta';
+  static const subtituloRegistro = 'Regístrate para gestionar tus eventos y reservar los recursos que necesitas.';
+  static const yaTienesCuenta = '¿Ya tienes cuenta?';
+  static const sugerenciaNombre = 'Tu nombre';
+  static const sugerenciaApellidos = 'Tus apellidos';
+  static const sugerenciaCorreo = 'tu@correo.com';
+  static const sugerenciaContrasena = 'Crea una contraseña';
+  static const sugerenciaConfirmacion = 'Repite tu contraseña';
+  static const cuentaCreada =
+      'Te enviamos un correo para confirmar tu cuenta. Después, el administrador de tu institución te asignará tu nivel.';
+  static const nombre = 'Nombre';
+  static const apellidos = 'Apellidos';
+  static const telefonoOpcional = 'Teléfono (opcional)';
+  static const confirmarContrasena = 'Confirmar contraseña';
+  static const ayudaContrasena = 'De 8 a 20 caracteres, con una letra y un número.';
+  static const aceptoTerminos = 'Acepto los Términos y condiciones y el Aviso de privacidad';
+  static const errorNombre = 'Escribe tu nombre completo';
+  static const errorCorreo = 'Escribe un correo válido';
+  static const errorContrasena = 'Usa al menos 8 caracteres, con una letra y un número';
+  static const errorConfirmacion = 'Las contraseñas no coinciden';
+  static const correoNoDeInstitucion = 'Este correo no pertenece a tu institución';
+  static const correoYaRegistrado = 'Este correo ya tiene una cuenta';
+
   // Navegación inferior
   static const misEventos = 'Mis eventos';
   static const recursos = 'Recursos';

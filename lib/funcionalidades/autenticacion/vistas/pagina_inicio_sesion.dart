@@ -60,6 +60,13 @@ class PaginaInicioSesion extends StatelessWidget {
                     texto: TextosApp.iniciarSesion,
                     alPresionar: vm.puedeEnviar ? () => _enviar(context, vm) : null,
                   ),
+                  const SizedBox(height: Dimensiones.espacioS),
+                  // `push` y no `go`: al volver se conserva lo escrito aquí (RF-56).
+                  BotonApp(
+                    texto: TextosApp.crearCuenta,
+                    tipo: TipoBoton.texto,
+                    alPresionar: () => context.push(Rutas.crearCuenta),
+                  ),
                 ],
               ),
             ),

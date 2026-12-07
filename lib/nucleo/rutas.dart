@@ -4,11 +4,15 @@ import 'package:provider/provider.dart';
 import '../compartido/widgets/marco_navegacion.dart';
 import '../datos/repositorios/repositorio_autenticacion.dart';
 import '../datos/repositorios/repositorio_conexion.dart';
+import '../datos/repositorios/repositorio_registro.dart';
 import '../datos/servicios/servicio_autenticacion.dart';
 import '../datos/servicios/servicio_conexion.dart';
+import '../datos/servicios/servicio_registro.dart';
 import '../funcionalidades/autenticacion/arranque_vm.dart';
+import '../funcionalidades/autenticacion/crear_cuenta_vm.dart';
 import '../funcionalidades/autenticacion/inicio_sesion_vm.dart';
 import '../funcionalidades/autenticacion/vistas/pagina_arranque.dart';
+import '../funcionalidades/autenticacion/vistas/pagina_crear_cuenta.dart';
 import '../funcionalidades/autenticacion/vistas/pagina_inicio_sesion.dart';
 import '../funcionalidades/diagnostico/diagnostico_vm.dart';
 import '../funcionalidades/diagnostico/vistas/pagina_vitrina.dart';
@@ -25,6 +29,7 @@ abstract final class Rutas {
   /// Primera pantalla: decide si hay sesión guardada (RF-09).
   static const arranque = '/arranque';
 
+  static const crearCuenta = '/crear-cuenta';
   static const misEventos = '/mis-eventos';
   static const perfil = '/perfil';
 
@@ -36,8 +41,8 @@ RepositorioAutenticacion _repositorioAutenticacion() =>
     RepositorioAutenticacionApi(ServicioAutenticacion(ClienteApi()), const AlmacenTokensCifrado());
 
 /// Mapa de navegación de la app (go_router).
-/// [autenticacion] permite a las pruebas usar un repositorio falso.
-GoRouter crearEnrutador({RepositorioAutenticacion? autenticacion}) {
+/// [autenticacion] y [registro] permiten a las pruebas usar repositorios falsos.
+GoRouter crearEnrutador({RepositorioAutenticacion? autenticacion, RepositorioRegistro? registro}) {
   RepositorioAutenticacion repositorio() => autenticacion ?? _repositorioAutenticacion();
 
   return GoRouter(
@@ -55,6 +60,13 @@ GoRouter crearEnrutador({RepositorioAutenticacion? autenticacion}) {
         builder: (context, state) => ChangeNotifierProvider(
           create: (_) => InicioSesionVm(repositorio()),
           child: const PaginaInicioSesion(),
+        ),
+      ),
+      GoRoute(
+        path: Rutas.crearCuenta,
+        builder: (context, state) => ChangeNotifierProvider(
+          create: (_) => CrearCuentaVm(registro ?? RepositorioRegistroApi(ServicioRegistro(ClienteApi()))),
+          child: const PaginaCrearCuenta(),
         ),
       ),
       // Pantallas con sesión: comparten la barra inferior y cada pestaña conserva su estado.

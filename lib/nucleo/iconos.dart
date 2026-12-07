@@ -13,9 +13,11 @@ abstract final class IconosApp {
   static const escanearQr = FontAwesomeIcons.qrcode;
   static const notificaciones = FontAwesomeIcons.bell;
   static const perfil = FontAwesomeIcons.user;
+  static const telefono = FontAwesomeIcons.phone;
   static const cerrarSesion = FontAwesomeIcons.arrowRightFromBracket;
 
   // Acciones
+  static const volver = FontAwesomeIcons.arrowLeft;
   static const agregar = FontAwesomeIcons.plus;
   static const nuevoEvento = FontAwesomeIcons.calendarPlus;
   static const buscar = FontAwesomeIcons.magnifyingGlass;

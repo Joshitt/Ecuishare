@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../nucleo/iconos.dart';
@@ -19,6 +20,11 @@ class CampoTextoApp extends StatefulWidget {
     this.validador,
     this.alCambiar,
     this.habilitado = true,
+    this.error,
+    this.alSalir,
+    this.maximo,
+    this.sugerencia,
+    this.capitalizacion = TextCapitalization.none,
   });
 
   final String etiqueta;
@@ -32,6 +38,19 @@ class CampoTextoApp extends StatefulWidget {
   final ValueChanged<String>? alCambiar;
   final bool habilitado;
 
+  /// Mensaje que se muestra bajo el campo, con icono de alerta.
+  final String? error;
+
+  /// Se llama cuando el campo pierde el foco.
+  final VoidCallback? alSalir;
+
+  /// Máximo de caracteres que se pueden escribir.
+  final int? maximo;
+
+  /// Texto de ejemplo dentro del campo vacío.
+  final String? sugerencia;
+  final TextCapitalization capitalizacion;
+
   @override
   State<CampoTextoApp> createState() => _CampoTextoAppState();
 }
@@ -41,17 +60,21 @@ class _CampoTextoAppState extends State<CampoTextoApp> {
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
+    final campo = TextFormField(
       controller: widget.controlador,
       obscureText: _oculto,
       keyboardType: widget.teclado,
       textInputAction: widget.accionTeclado,
       validator: widget.validador,
       onChanged: widget.alCambiar,
+      textCapitalization: widget.capitalizacion,
+      inputFormatters: [if (widget.maximo != null) LengthLimitingTextInputFormatter(widget.maximo)],
       enabled: widget.habilitado,
       decoration: InputDecoration(
         labelText: widget.etiqueta,
+        hintText: widget.sugerencia,
         helperText: widget.ayuda,
+        error: widget.error == null ? null : _Error(widget.error!),
         prefixIcon: widget.icono == null
             ? null
             : Padding(
@@ -68,6 +91,32 @@ class _CampoTextoAppState extends State<CampoTextoApp> {
               )
             : null,
       ),
+    );
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onFocusChange: (conFoco) {
+        if (!conFoco) widget.alSalir?.call();
+      },
+      child: campo,
+    );
+  }
+}
+
+class _Error extends StatelessWidget {
+  const _Error(this.mensaje);
+
+  final String mensaje;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return Row(
+      children: [
+        FaIcon(IconosApp.error, size: Dimensiones.iconoS, color: tema.colorScheme.error),
+        const SizedBox(width: Dimensiones.espacioXs),
+        Expanded(child: Text(mensaje, style: tema.textTheme.bodySmall?.copyWith(color: tema.colorScheme.error))),
+      ],
     );
   }
 }
