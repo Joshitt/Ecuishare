@@ -72,6 +72,16 @@ bool _continuarHabilitado(WidgetTester tester) =>
     tester.widget<FilledButton>(find.widgetWithText(FilledButton, TextosApp.continuar)).onPressed != null;
 
 void main() {
+  testWidgets('al tocar una fecha se suelta el campo de texto y no vuelve el teclado', (tester) async {
+    await _abrir(tester, _CatalogoFalso());
+    await tester.showKeyboard(find.widgetWithText(TextField, TextosApp.justificacion));
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    await _fecha(tester, TextosApp.inicioEvento, _dia10(10));
+
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
   testWidgets('el espacio se elige de la lista y entonces "Continuar" se habilita', (tester) async {
     await _abrir(tester, _CatalogoFalso());
     await _llenar(tester);

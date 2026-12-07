@@ -24,11 +24,26 @@ class PaginaMisEventos extends StatefulWidget {
 }
 
 class _PaginaMisEventosState extends State<PaginaMisEventos> {
+  /// El área resuelve desde la web: al volver a la app se piden los estados otra vez.
+  late final AppLifecycleListener _alVolver;
+
   @override
   void initState() {
     super.initState();
+    _alVolver = AppLifecycleListener(onResume: _cargar);
     // Tras el primer dibujo: la VistaModelo avisa cambios y no puede hacerlo mientras se construye.
     WidgetsBinding.instance.addPostFrameCallback((_) => _cargar());
+  }
+
+  @override
+  void dispose() {
+    _alVolver.dispose();
+    super.dispose();
+  }
+
+  Future<void> _abrirDetalle(int id) async {
+    await context.push(Rutas.detalleDe(id));
+    if (mounted) await _cargar();
   }
 
   Future<void> _cargar() async {
@@ -51,42 +66,46 @@ class _PaginaMisEventosState extends State<PaginaMisEventos> {
     final vm = context.watch<MisEventosVm>();
     return Scaffold(
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(Dimensiones.espacioL),
-          children: [
-            Text(
-              TextosApp.saludo(widget.nombre),
-              style: textos.labelMedium?.copyWith(color: ColoresApp.secundario, letterSpacing: 1.5),
-            ),
-            Row(
-              children: [
-                Expanded(child: Text(TextosApp.misEventos, style: textos.headlineLarge)),
-                IconButton.filled(
-                  tooltip: TextosApp.anadirEvento,
-                  style: IconButton.styleFrom(
-                    fixedSize: const Size.square(Dimensiones.alturaBoton),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensiones.radioL)),
+        child: RefreshIndicator(
+          onRefresh: _cargar,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(Dimensiones.espacioL),
+            children: [
+              Text(
+                TextosApp.saludo(widget.nombre),
+                style: textos.labelMedium?.copyWith(color: ColoresApp.secundario, letterSpacing: 1.5),
+              ),
+              Row(
+                children: [
+                  Expanded(child: Text(TextosApp.misEventos, style: textos.headlineLarge)),
+                  IconButton.filled(
+                    tooltip: TextosApp.anadirEvento,
+                    style: IconButton.styleFrom(
+                      fixedSize: const Size.square(Dimensiones.alturaBoton),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensiones.radioL)),
+                    ),
+                    icon: const FaIcon(IconosApp.agregar, size: Dimensiones.iconoM),
+                    onPressed: _anadirEvento,
                   ),
-                  icon: const FaIcon(IconosApp.agregar, size: Dimensiones.iconoM),
-                  onPressed: _anadirEvento,
-                ),
-              ],
-            ),
-            Text(
-              TextosApp.subtituloMisEventos,
-              style: textos.bodyMedium?.copyWith(color: ColoresApp.textoSecundario),
-            ),
-            const SizedBox(height: Dimensiones.espacioM),
-            switch (vm.estado) {
-              EstadoMisEventos.listo when vm.proximos.isEmpty && vm.pasados.isEmpty => const _SinProximos(),
-              EstadoMisEventos.listo => const _Pestanas(),
-              EstadoMisEventos.error => _Fallo(TextosApp.errorConexion, alReintentar: _cargar),
-              EstadoMisEventos.noDisponible => _Fallo(TextosApp.funcionNoDisponible, alReintentar: _cargar),
-              // Con la sesión vencida se está saliendo hacia el inicio de sesión.
-              EstadoMisEventos.cargando ||
-              EstadoMisEventos.sesionVencida => const Center(child: CircularProgressIndicator()),
-            },
-          ],
+                ],
+              ),
+              Text(
+                TextosApp.subtituloMisEventos,
+                style: textos.bodyMedium?.copyWith(color: ColoresApp.textoSecundario),
+              ),
+              const SizedBox(height: Dimensiones.espacioM),
+              switch (vm.estado) {
+                EstadoMisEventos.listo when vm.proximos.isEmpty && vm.pasados.isEmpty => const _SinProximos(),
+                EstadoMisEventos.listo => _Pestanas(alAbrir: _abrirDetalle),
+                EstadoMisEventos.error => _Fallo(TextosApp.errorConexion, alReintentar: _cargar),
+                EstadoMisEventos.noDisponible => _Fallo(TextosApp.funcionNoDisponible, alReintentar: _cargar),
+                // Con la sesión vencida se está saliendo hacia el inicio de sesión.
+                EstadoMisEventos.cargando ||
+                EstadoMisEventos.sesionVencida => const Center(child: CircularProgressIndicator()),
+              },
+            ],
+          ),
         ),
       ),
     );
@@ -94,49 +113,58 @@ class _PaginaMisEventosState extends State<PaginaMisEventos> {
 }
 
 class _Pestanas extends StatelessWidget {
-  const _Pestanas();
+  const _Pestanas({required this.alAbrir});
+
+  final ValueChanged<int> alAbrir;
 
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<MisEventosVm>();
     return DefaultTabController(
       length: 2,
-      child: Builder(builder: (context) {
-        final pestana = DefaultTabController.of(context);
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TabBar(tabs: [Tab(text: TextosApp.proximos(vm.proximos.length)), const Tab(text: TextosApp.pasados)]),
-            const SizedBox(height: Dimensiones.espacioM),
-            ListenableBuilder(
-              listenable: pestana,
-              builder: (context, _) {
-                final enProximos = pestana.index == 0;
-                final eventos = enProximos ? vm.proximos : vm.pasados;
-                if (eventos.isEmpty) {
-                  return enProximos
-                      ? const _SinProximos()
-                      : const EstadoVacio(icono: IconosApp.misEventos, titulo: TextosApp.sinEventosPasados);
-                }
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final (i, evento) in eventos.indexed) ...[
-                      TarjetaEvento(
-                        evento,
-                        key: ValueKey(evento.id),
-                        destacada: enProximos && i == 0,
-                        alTocar: () => context.push(Rutas.detalleDe(evento.id)),
-                      ),
-                      const SizedBox(height: Dimensiones.espacioM),
+      child: Builder(
+        builder: (context) {
+          final pestana = DefaultTabController.of(context);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TabBar(
+                tabs: [
+                  Tab(text: TextosApp.proximos(vm.proximos.length)),
+                  const Tab(text: TextosApp.pasados),
+                ],
+              ),
+              const SizedBox(height: Dimensiones.espacioM),
+              ListenableBuilder(
+                listenable: pestana,
+                builder: (context, _) {
+                  final enProximos = pestana.index == 0;
+                  final eventos = enProximos ? vm.proximos : vm.pasados;
+                  if (eventos.isEmpty) {
+                    return enProximos
+                        ? const _SinProximos()
+                        : const EstadoVacio(icono: IconosApp.misEventos, titulo: TextosApp.sinEventosPasados);
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, evento) in eventos.indexed) ...[
+                        TarjetaEvento(
+                          evento,
+                          key: ValueKey(evento.id),
+                          destacada: enProximos && i == 0,
+                          alTocar: () => alAbrir(evento.id),
+                        ),
+                        const SizedBox(height: Dimensiones.espacioM),
+                      ],
                     ],
-                  ],
-                );
-              },
-            ),
-          ],
-        );
-      }),
+                  );
+                },
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
@@ -157,8 +185,8 @@ class _Fallo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => EstadoVacio(
-        icono: IconosApp.sinConexion,
-        titulo: mensaje,
-        accion: BotonApp(texto: TextosApp.reintentar, alPresionar: alReintentar),
-      );
+    icono: IconosApp.sinConexion,
+    titulo: mensaje,
+    accion: BotonApp(texto: TextosApp.reintentar, alPresionar: alReintentar),
+  );
 }

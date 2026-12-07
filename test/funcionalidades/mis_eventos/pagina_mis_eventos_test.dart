@@ -208,4 +208,62 @@ void main() {
 
     expect(find.byKey(marcaLogin), findsOneWidget);
   });
+
+  testWidgets('al deslizar hacia abajo trae el estado nuevo y conserva la pestaña', (tester) async {
+    final repositorio = _RepositorioFalso(
+      () async => [_evento('Taller', DateTime(2026, 11, 1), estado: EstadoEvento.devuelto)],
+    );
+    await _abrir(tester, repositorio);
+    await tester.tap(find.text(TextosApp.pasados));
+    await tester.pumpAndSettle();
+
+    repositorio.alPedir = () async => [_evento('Taller', DateTime(2026, 11, 1), estado: EstadoEvento.rechazado)];
+    await tester.fling(find.text('Taller'), const Offset(0, 900), 1000);
+    await tester.pumpAndSettle();
+
+    expect(_enTarjeta('Taller', TextosApp.estadoRechazado.toUpperCase()), findsOneWidget);
+  });
+
+  testWidgets('al volver a la app se actualiza el estado; si falla, la lista se queda', (tester) async {
+    final repositorio = _RepositorioFalso(
+      () async => [_evento('Feria', DateTime(2026, 12, 1), estado: EstadoEvento.pendiente)],
+    );
+    await _abrir(tester, repositorio);
+
+    Future<void> volver() async {
+      for (final estado in [AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+        tester.binding.handleAppLifecycleStateChanged(estado);
+      }
+      await tester.pumpAndSettle();
+    }
+
+    repositorio.alPedir = () async => [_evento('Feria', DateTime(2026, 12, 1))];
+    await volver();
+    expect(_enTarjeta('Feria', TextosApp.estadoConfirmado.toUpperCase()), findsOneWidget);
+
+    repositorio.alPedir = () async => throw Exception('sin red');
+    await volver();
+    expect(find.text('Feria'), findsOneWidget);
+    expect(find.text(TextosApp.errorConexion), findsNothing);
+  });
+
+  testWidgets('al regresar del detalle se actualiza el estado', (tester) async {
+    final repositorio = _RepositorioFalso(
+      () async => [_evento('Feria', DateTime(2026, 12, 1), estado: EstadoEvento.pendiente)],
+    );
+    final enrutador = GoRouter(initialLocation: Rutas.misEventos, routes: [
+      GoRoute(path: Rutas.misEventos, builder: (context, state) => _conVm(repositorio)),
+      GoRoute(path: Rutas.detalleEvento, builder: (context, state) => Scaffold(appBar: AppBar())),
+    ]);
+    await tester.pumpWidget(MaterialApp.router(theme: TemaApp.claro, routerConfig: enrutador));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Feria'));
+    await tester.pumpAndSettle();
+    repositorio.alPedir = () async => [_evento('Feria', DateTime(2026, 12, 1))];
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(_enTarjeta('Feria', TextosApp.estadoConfirmado.toUpperCase()), findsOneWidget);
+  });
 }

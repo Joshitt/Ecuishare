@@ -26,7 +26,13 @@ class CampoSeleccion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: alTocar,
+      // Se suelta el campo de texto: si no, al cerrar el selector vuelve a él con el teclado.
+      onTap: alTocar == null
+          ? null
+          : () {
+              FocusManager.instance.primaryFocus?.unfocus();
+              alTocar!();
+            },
       borderRadius: BorderRadius.circular(Dimensiones.radioM),
       child: InputDecorator(
         isEmpty: valor == null,

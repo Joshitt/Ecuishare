@@ -30,19 +30,23 @@ class MisEventosVm extends ChangeNotifier {
   List<Evento> get proximos => _proximos;
   List<Evento> get pasados => _pasados;
 
-  /// También sirve para "Reintentar".
+  /// También sirve para "Reintentar" y para actualizar una lista ya visible: en ese caso
+  /// no se borra mientras llega la respuesta ni si falla la red.
   Future<void> cargar() async {
-    _estado = EstadoMisEventos.cargando;
-    notifyListeners();
+    final actualizando = _estado == EstadoMisEventos.listo;
+    if (!actualizando) {
+      _estado = EstadoMisEventos.cargando;
+      notifyListeners();
+    }
     try {
       _separar(await _repositorio.misEventos());
       _estado = EstadoMisEventos.listo;
     } on SesionVencida {
       _estado = EstadoMisEventos.sesionVencida;
     } on FuncionNoDisponible {
-      _estado = EstadoMisEventos.noDisponible;
+      if (!actualizando) _estado = EstadoMisEventos.noDisponible;
     } on Object {
-      _estado = EstadoMisEventos.error;
+      if (!actualizando) _estado = EstadoMisEventos.error;
     }
     notifyListeners();
   }
