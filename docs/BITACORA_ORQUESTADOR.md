@@ -34,7 +34,7 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 | 7a datos del evento | hecha (159 app, 471 backend) | `feat(eventos)` 7a | `43d0cc2` |
 | 7b recursos y confirmar | hecha (178 app, 473 backend) | `feat(eventos)` 7b | `RF-38` agrupa el catálogo |
 | 7c buscar y filtrar | hecha (194 app, 497 backend con la falla conocida) | `feat(eventos)` 7c | `RF-38` inventarios del agrupado |
-| 8 área de procedencia | detenida por el desarrollador; solo pruebas sin commit en `SolicitudesApiTest.php` (web) | | |
+| 8 área de procedencia | en curso (rama `feature/historias-8-en-adelante`) | | |
 | 9 cobertura parcial | pendiente | | |
 | 10 prioridad | pendiente | | |
 | 12 cancelar | pendiente | | |
@@ -135,3 +135,4 @@ Avisar en la solicitud de integración: el `CLAUDE.md` del backend reserva las m
   pospuesta).
 - `DominiosMultiplesModeloTresTest::test_movil_resuelve_un_alias...` falla solo en este equipo: la clave de
   `.local-definitiva/pruebas` es de solo números y el registro exige una letra. Con una clave válida pasa.
+- 07/12: se retoma desde la 8 hasta la 15 (sin la 11) en `feature/historias-8-en-adelante`, sin push.
