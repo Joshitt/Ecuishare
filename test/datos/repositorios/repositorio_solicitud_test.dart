@@ -103,6 +103,19 @@ void main() {
     expect(recursos.last.areas.map((a) => (a.id, a.nombre, a.libres)), [(3, 'Logística', 10)]);
   });
 
+  test('el recurso agrupado trae los números de inventario de sus artículos', () async {
+    final catalogo = _catalogo((_) async => _json({
+          'data': [
+            _fila(4, 'Silla', tipo: 'homogenea', libres: 10)..['numeros_inventario'] = ['INV-4', 'INV-8'],
+          ],
+          'meta': {'last_page': 1},
+        }));
+
+    final recursos = await catalogo.recursosDisponibles(DateTime(2026), DateTime(2027));
+
+    expect(recursos.single.numerosInventario, ['INV-4', 'INV-8']);
+  });
+
   test('un servidor que no agrupa deja la función como no disponible', () async {
     final catalogo = _catalogo((_) async => _json({
           'data': [_fila(1, 'Cámara')..remove('areas')],

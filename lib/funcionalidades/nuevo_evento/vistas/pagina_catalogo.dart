@@ -12,6 +12,7 @@ import '../../../nucleo/tema/colores.dart';
 import '../../../nucleo/tema/dimensiones.dart';
 import '../../../nucleo/textos.dart';
 import '../solicitud_vm.dart';
+import 'buscador_catalogo.dart';
 import 'tarjeta_recurso.dart';
 
 /// Catálogo de recursos: el equipo y el material libres para el evento (RF-38, RF-68).
@@ -38,6 +39,8 @@ class _PaginaCatalogoState extends State<PaginaCatalogo> {
   }
 
   Future<void> _continuar() async {
+    // Sin esto, al regresar del resumen se reabre el teclado del buscador.
+    FocusManager.instance.primaryFocus?.unfocus();
     final vm = context.read<SolicitudVm>();
     final enviada = await context.push<bool>(Rutas.resumen, extra: vm);
     if (!mounted) return;
@@ -53,6 +56,7 @@ class _PaginaCatalogoState extends State<PaginaCatalogo> {
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
     final vm = context.watch<SolicitudVm>();
+    final visibles = vm.recursosVisibles;
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -75,13 +79,17 @@ class _PaginaCatalogoState extends State<PaginaCatalogo> {
             const SizedBox(height: Dimensiones.espacioM),
             ...switch (vm.estadoCatalogo) {
               EstadoCatalogo.listo => [
+                  const BuscadorCatalogo(),
+                  const SizedBox(height: Dimensiones.espacioM),
                   if (vm.seleccionAjustada) ...const [
                     AvisoLinea(mensaje: TextosApp.seleccionAjustada, tipo: TipoAviso.advertencia),
                     SizedBox(height: Dimensiones.espacioM),
                   ],
                   if (vm.recursos.isEmpty)
-                    const EstadoVacio(icono: IconosApp.catalogo, titulo: TextosApp.sinRecursos),
-                  for (final recurso in vm.recursos) ...[
+                    const EstadoVacio(icono: IconosApp.catalogo, titulo: TextosApp.sinRecursos)
+                  else if (visibles.isEmpty)
+                    const EstadoVacio(icono: IconosApp.buscar, titulo: TextosApp.sinResultados),
+                  for (final recurso in visibles) ...[
                     TarjetaRecurso(
                       recurso,
                       key: ValueKey(recurso.clave),

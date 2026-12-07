@@ -33,8 +33,8 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 | 6b detalle | hecha (138 app, 469 backend) | `feat(eventos)` 6b | `d6c42dc` |
 | 7a datos del evento | hecha (159 app, 471 backend) | `feat(eventos)` 7a | `43d0cc2` |
 | 7b recursos y confirmar | hecha (178 app, 473 backend) | `feat(eventos)` 7b | `RF-38` agrupa el catálogo |
-| 7c buscar y filtrar | detenida por el desarrollador; quedan 5 líneas de prueba sin commit en `CatalogoApiTest.php` (web), que fallan | | |
-| 8 área de procedencia | pendiente | | |
+| 7c buscar y filtrar | hecha (194 app, 497 backend con la falla conocida) | `feat(eventos)` 7c | `RF-38` inventarios del agrupado |
+| 8 área de procedencia | detenida por el desarrollador; solo pruebas sin commit en `SolicitudesApiTest.php` (web) | | |
 | 9 cobertura parcial | pendiente | | |
 | 10 prioridad | pendiente | | |
 | 12 cancelar | pendiente | | |
@@ -49,7 +49,7 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 | 6b | `app/Http/Controllers/Api/SolicitudesController.php` | cargar área y artículo en el detalle del usuario final |
 | 6b | `app/Http/Resources/Api/ParteSolicitudResource.php` | campos `area`, `articulo`, `es_espacio`, `cantidad_entregada`, `sustituye_a_id` |
 | 6b | `tests/Definitiva/SolicitudesApiTest.php` | una prueba nueva |
-| 7a | migración `2026_12_07_000032_tipo_material_categorias.php` | columna `categorias.es_material` |
+| 7a | migración `2026_12_04_000033_tipo_material_categorias.php` | columna `categorias.es_material` (renumerada al integrar `pruebas`) |
 | 7a | `Categoria.php`, `CategoriaDefinitivaService.php`, `GuardarCategoriaRequest.php` | guardar y listar el tipo |
 | 7a | `categorias.blade.php` (Encargado de Área) | selector de tipo en lugar de la casilla de espacio |
 | 7a | `CatalogoDefinitivoService.php` | entrega `tipo_categoria` |
@@ -64,6 +64,7 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 | arreglos | `inventario/v3/index.blade.php`, `ArticuloController.php` | sin categorías no se crean artículos |
 | arreglos | cuentas por activar: `menus.php`, `routes/panel/area.php`, `CuentasPorActivar*`, `PanelAreaDefinitivoService.php`, `AutorregistroService.php` | solo el Administrador de Institución |
 | arreglos | `layouts/app.blade.php`, `routes/web.php`, `BandejaController.php` | la campana consulta sola cada 10 s |
+| 7c | `CatalogoDefinitivoService.php`, `CatalogoApiTest.php` | `numeros_inventario` en el recurso agrupado |
 
 ## Decisiones
 
@@ -83,12 +84,14 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
   (`BandejaNotificacionesWebTest`). Avisarlo en la solicitud de integración.
 - La web consulta avisos cada 10 s con la pestaña visible y se detiene a los 15 min sin actividad, para que la
   sesión siga caducando. No es push: eso sigue pendiente (RF-83).
+- 7c: la búsqueda ignora mayúsculas y acentos (la ñ no es n); "Limpiar filtros" quita solo área y categoría; en un
+  recurso agrupado solo se buscan las primeras características no vacías.
 
 ## Migraciones
 
 | Migración | Local | VPS |
 |---|---|---|
-| `2026_12_07_000032_tipo_material_categorias` | aplicada (respaldo `bd-local-antes-migracion-32.sql.gz`) | pendiente (no se aplica sola) |
+| `2026_12_04_000033_tipo_material_categorias` | aplicada (respaldo `bd-local-antes-migracion-32.sql.gz`) | pendiente (no se aplica sola) |
 
 Avisar en la solicitud de integración: el `CLAUDE.md` del backend reserva las migraciones al Arquitecto.
 
@@ -107,6 +110,7 @@ Avisar en la solicitud de integración: el `CLAUDE.md` del backend reserva las m
 - 7b: probar contra el VPS exige desplegar antes el backend; capturar características de las unidades; tarjeta en
   teléfono angosto; confirmar de verdad; reintento con corte de red; atrás de Android; los espacios deben estar en
   categorías "por unidad".
+- 7c: buscador, filtros y panel en teléfono (nombres largos, teclado); buscar por inventario de un recurso por cantidad.
 
 ## Incidentes
 
@@ -123,3 +127,10 @@ Avisar en la solicitud de integración: el `CLAUDE.md` del backend reserva las m
   desarrollador escribió. Después se auditaron las llamadas de ese subagente: sin hallazgos.
 - 07/12: a pedido del desarrollador se borraron de la base local los 5 eventos de `10jos@alfa.ecuishare-demo.test`
   (respaldo `bd-local-antes-borrar-eventos-10jos.sql.gz`).
+- 07/12: merge de `origin/pruebas` en `feature/historias-6-a-7b` (web), con permiso del desarrollador. Conflicto en
+  `BandejaController.php`; la migración de categorías pasó a `2026_12_04_000033` para quedar antes de las 31 y 32. La
+  base local tiene aplicada la 32 de reportes (respaldo `bd-local-antes-merge-pruebas.sql.gz`).
+- Desde la 7c se trabaja en `feature/historia-7c` (antes `feature/historias-7c-a-12`) en ambos repositorios. Alcance: 7c, 8, 9, 10 y 12 (la 11 sigue
+  pospuesta).
+- `DominiosMultiplesModeloTresTest::test_movil_resuelve_un_alias...` falla solo en este equipo: la clave de
+  `.local-definitiva/pruebas` es de solo números y el registro exige una letra. Con una clave válida pasa.

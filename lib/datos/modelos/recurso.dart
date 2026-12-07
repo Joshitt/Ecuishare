@@ -24,6 +24,7 @@ class Recurso {
     this.categoria = '',
     this.tipo = TipoRecurso.equipo,
     this.numeroInventario = '',
+    this.numerosInventario = const [],
     this.caracteristicas = '',
     this.areas = const [],
   });
@@ -38,6 +39,7 @@ class Recurso {
         porCantidad: json['tipo'] == 'homogenea',
         libres: json['libres'] as int,
         numeroInventario: json['numero_inventario'] as String? ?? '',
+        numerosInventario: List.unmodifiable((json['numeros_inventario'] as List? ?? const []).cast<String>()),
         caracteristicas: json['caracteristicas'] as String? ?? '',
         areas: List.unmodifiable((json['areas'] as List).cast<Map<String, dynamic>>().map(AreaRecurso.fromJson)),
       );
@@ -53,6 +55,10 @@ class Recurso {
   final int libres;
 
   final String numeroInventario;
+
+  /// Los de los artículos de un recurso por cantidad; no se muestran, sirven para buscar (RF-38.4).
+  final List<String> numerosInventario;
+
   final String caracteristicas;
   final List<AreaRecurso> areas;
 

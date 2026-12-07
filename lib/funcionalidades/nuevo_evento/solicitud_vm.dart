@@ -35,6 +35,10 @@ class SolicitudVm extends ChangeNotifier {
   String? _avisoRechazo;
   String? _clave;
   String? _contenidoEnviado;
+  String _busqueda = '';
+  TipoRecurso? _tipo;
+  int? _areaId;
+  int? _categoriaId;
 
   /// Número de la consulta vigente: las respuestas anteriores se descartan.
   int _consulta = 0;
@@ -42,6 +46,67 @@ class SolicitudVm extends ChangeNotifier {
   EstadoCatalogo get estadoCatalogo => _estadoCatalogo;
   EstadoEnvio get estadoEnvio => _estadoEnvio;
   List<Recurso> get recursos => _recursos;
+
+  /// Lo escrito en el buscador.
+  String get busqueda => _busqueda;
+
+  /// Equipos o material; `null` son todos.
+  TipoRecurso? get tipo => _tipo;
+  int? get areaId => _areaId;
+  int? get categoriaId => _categoriaId;
+
+  /// Hay un área o una categoría elegida en el panel de filtros.
+  bool get hayFiltros => _areaId != null || _categoriaId != null;
+
+  /// Los que cumplen a la vez todo lo activo (RF-38.4). Lo elegido no depende de esto.
+  List<Recurso> get recursosVisibles {
+    final texto = _normalizado(_busqueda);
+    return [
+      for (final recurso in _recursos)
+        if ((_tipo == null || recurso.tipo == _tipo) &&
+            (_areaId == null || recurso.areas.any((area) => area.id == _areaId)) &&
+            (_categoriaId == null || recurso.categoriaId == _categoriaId) &&
+            [recurso.nombre, recurso.caracteristicas, recurso.numeroInventario, ...recurso.numerosInventario]
+                .any((dato) => _normalizado(dato).contains(texto)))
+          recurso,
+    ];
+  }
+
+  /// Áreas con unidades en el catálogo cargado (id y nombre), por orden alfabético.
+  Map<int, String> get areas => _porNombre({
+        for (final recurso in _recursos)
+          for (final area in recurso.areas) area.id: area.nombre,
+      });
+
+  /// Categorías presentes en el catálogo cargado.
+  Map<int, String> get categorias =>
+      _porNombre({for (final recurso in _recursos) recurso.categoriaId: recurso.categoria});
+
+  void buscar(String texto) {
+    _busqueda = texto;
+    notifyListeners();
+  }
+
+  void elegirTipo(TipoRecurso? tipo) {
+    _tipo = tipo;
+    notifyListeners();
+  }
+
+  void filtrarPorArea(int? id) {
+    _areaId = id;
+    notifyListeners();
+  }
+
+  void filtrarPorCategoria(int? id) {
+    _categoriaId = id;
+    notifyListeners();
+  }
+
+  void limpiarFiltros() {
+    _areaId = null;
+    _categoriaId = null;
+    notifyListeners();
+  }
   List<Eleccion> get elegidos => List.unmodifiable(_elegidos.values);
 
   /// Se quitó o redujo algo porque ya no está disponible.
@@ -87,7 +152,10 @@ class SolicitudVm extends ChangeNotifier {
     if (consulta != _consulta) return;
     _recursos = List.unmodifiable(recursos);
     _estadoCatalogo = estado;
-    if (estado == EstadoCatalogo.listo) _ajustarSeleccion();
+    if (estado == EstadoCatalogo.listo) {
+      _ajustarSeleccion();
+      _ajustarFiltros();
+    }
     notifyListeners();
   }
 
@@ -104,6 +172,12 @@ class SolicitudVm extends ChangeNotifier {
         _elegidos[clave] = Eleccion(recurso, cantidad);
       }
     }
+  }
+
+  /// Un filtro que ya no existe en el catálogo dejaría la lista vacía sin poder verlo en el panel.
+  void _ajustarFiltros() {
+    if (!areas.containsKey(_areaId)) _areaId = null;
+    if (!categorias.containsKey(_categoriaId)) _categoriaId = null;
   }
 
   Future<void> confirmar() async {
@@ -151,3 +225,25 @@ class SolicitudVm extends ChangeNotifier {
     _clave = 'app-${List.generate(16, (_) => azar.nextInt(256).toRadixString(16).padLeft(2, '0')).join()}';
   }
 }
+
+/// Para comparar sin distinguir mayúsculas ni acentos ("camara" encuentra "Cámara").
+String _normalizado(String texto) {
+  var limpio = texto.trim().toLowerCase();
+  for (final MapEntry(key: sinAcento, value: acentuadas) in _acentos.entries) {
+    limpio = limpio.replaceAll(acentuadas, sinAcento);
+  }
+  return limpio;
+}
+
+/// La ñ es otra letra, no una n acentuada.
+final _acentos = {
+  'a': RegExp('[áàäâ]'),
+  'e': RegExp('[éèëê]'),
+  'i': RegExp('[íìïî]'),
+  'o': RegExp('[óòöô]'),
+  'u': RegExp('[úùüû]'),
+};
+
+Map<int, String> _porNombre(Map<int, String> opciones) => Map.fromEntries(
+      opciones.entries.toList()..sort((a, b) => _normalizado(a.value).compareTo(_normalizado(b.value))),
+    );
