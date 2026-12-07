@@ -35,8 +35,8 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 | 7b recursos y confirmar | hecha (178 app, 473 backend) | `feat(eventos)` 7b | `RF-38` agrupa el catálogo |
 | 7c buscar y filtrar | hecha (194 app, 497 backend con la falla conocida) | `feat(eventos)` 7c | `RF-38` inventarios del agrupado |
 | 8 área de procedencia | hecha (207 app, 500 backend con la falla conocida) | `feat(eventos)` 8 | `RF-39` |
-| 9 cobertura parcial | en curso | | |
-| 10 prioridad | pendiente | | |
+| 9 cobertura parcial | hecha (220 app, 504 backend con la falla conocida) | `feat(eventos)` 9 | `RF-67` |
+| 10 prioridad | en curso | | |
 | 12 cancelar | pendiente | | |
 | 13 sustituto / desplazados | pendiente (sin plan) | | |
 | 14 entrega por QR | pendiente (sin plan) | | |
@@ -67,6 +67,7 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 | 7c | `CatalogoDefinitivoService.php`, `CatalogoApiTest.php` | `numeros_inventario` en el recurso agrupado |
 | arreglos | `categorias.blade.php`, `GuardarCategoriaRequest.php` | tipo antes que clasificación; un espacio solo por unidad |
 | 8 | `SolicitudDefinitivaService.php`, `SolicitudesController.php`, `RepartoSolicitudRequest.php`, `routes/api.php` | `POST /solicitudes/reparto` y reparto en las menos áreas |
+| 9 | `SolicitudDefinitivaService.php`, `PrioridadDefinitivaService.php` | `parcial` y `cantidad_aceptada` |
 
 ## Decisiones
 
@@ -90,6 +91,9 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
   recurso agrupado solo se buscan las primeras características no vacías.
 - 8: sin el backend nuevo, un pedido con recursos no se puede confirmar (lo pide el plan): desplegar el backend antes
   de repartir la app. El área se muestra bajo equipo y material, no bajo el espacio.
+- 9: desplegar el backend antes que la app (sin él, el resumen no deja confirmar). El faltante queda por categoría.
+  Se actualizaron pruebas de la 7b/8 porque el plan lo exige (ya no se reduce sola la selección). Límite: si se pierde
+  la respuesta al confirmar y se reabre el resumen, se podría crear una segunda solicitud.
 
 ## Migraciones
 
@@ -117,6 +121,7 @@ Avisar en la solicitud de integración: el `CLAUDE.md` del backend reserva las m
 - 7c: buscador, filtros y panel en teléfono (nombres largos, teclado); buscar por inventario de un recurso por cantidad.
 - 8: un mismo recurso por cantidad en dos áreas, pedir más de lo que tiene una y revisar resumen y partes en la web;
   sin red, "Reintentar".
+- 9: con dos cuentas, apartar unidades o el espacio entre elegir y confirmar; aprobar y entregar con faltante en la web.
 
 ## Incidentes
 
