@@ -62,6 +62,21 @@ class Recurso {
   final String caracteristicas;
   final List<AreaRecurso> areas;
 
+  /// El mismo recurso cuando ya no le queda ninguna unidad libre.
+  Recurso sinLibres() => Recurso(
+        id: id,
+        nombre: nombre,
+        categoriaId: categoriaId,
+        categoria: categoria,
+        tipo: tipo,
+        porCantidad: porCantidad,
+        libres: 0,
+        numeroInventario: numeroInventario,
+        numerosInventario: numerosInventario,
+        caracteristicas: caracteristicas,
+        areas: areas,
+      );
+
   /// Identifica al recurso entre una consulta del catálogo y otra.
   String get clave => porCantidad ? '$categoriaId|${nombre.toLowerCase()}' : '#$id';
 }

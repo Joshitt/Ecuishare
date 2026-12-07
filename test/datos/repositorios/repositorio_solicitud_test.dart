@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:app/datos/modelos/espacio.dart';
+import 'package:app/datos/modelos/espacio_no_disponible.dart';
 import 'package:app/datos/modelos/funcion_no_disponible.dart';
 import 'package:app/datos/modelos/nueva_solicitud.dart';
 import 'package:app/datos/modelos/recurso.dart';
@@ -227,6 +228,8 @@ void main() {
         {'categoria_id': 9, 'nombre': 'Silla', 'cantidad': 4},
         {'categoria_id': 7, 'articulo_id': 5, 'cantidad': 1},
       ],
+      // RF-67: que informe el faltante en lugar de rechazar.
+      'parcial': true,
     });
     expect([
       for (final areas in reparto) [for (final area in areas) (area.nombre, area.cantidad)],
@@ -234,6 +237,21 @@ void main() {
       [('Logística', 3), ('Sistemas', 1)],
       [('Sistemas', 1)],
     ]);
+  });
+
+  test('un reparto sin unidades para el espacio avisa que ya no está disponible (RF-67)', () async {
+    final eventos = _eventos((_) async => _json({
+          'data': [
+            {'areas': <Object>[]},
+          ],
+        }));
+
+    await expectLater(eventos.reparto(_solicitud), throwsA(isA<EspacioNoDisponible>()));
+  });
+
+  test('con faltante se envía lo pedido y lo aceptado (RF-67)', () {
+    expect(const Eleccion(_silla, 5, aceptada: 4).toJson(),
+        {'categoria_id': 9, 'nombre': 'Silla', 'cantidad': 5, 'cantidad_aceptada': 4});
   });
 
   test('un reparto que no alcanza trae el aviso del servidor; sin la ruta es función no disponible', () async {

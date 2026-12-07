@@ -4,16 +4,20 @@ import 'recurso.dart';
 
 /// Un recurso elegido y cuántas unidades se piden.
 class Eleccion {
-  const Eleccion(this.recurso, this.cantidad);
+  const Eleccion(this.recurso, this.cantidad, {this.aceptada});
 
   final Recurso recurso;
   final int cantidad;
+
+  /// Con cuántas se continúa cuando no alcanza (RF-67); `null` es todo lo pedido.
+  final int? aceptada;
 
   /// Por cantidad se pide por nombre y el servidor reparte entre áreas.
   Map<String, dynamic> toJson() => {
         'categoria_id': recurso.categoriaId,
         if (recurso.porCantidad) 'nombre': recurso.nombre else 'articulo_id': recurso.id,
         'cantidad': cantidad,
+        'cantidad_aceptada': ?aceptada,
       };
 }
 

@@ -157,7 +157,7 @@ abstract final class TextosApp {
   static const pedirUnaMas = 'Pedir una más';
   static const pedirUnaMenos = 'Pedir una menos';
   static const sinRecursos = 'No hay equipo ni material disponible entre la recogida y la devolución';
-  static const seleccionAjustada = 'Ajustamos lo que elegiste a lo que está disponible.';
+  static String pidesYHay(int pides, int hay) => 'Pides $pides, hay $hay';
 
   // Búsqueda y filtros del catálogo (RF-38.4; Movil.txt)
   static const buscarRecursos = 'Buscar recursos';
@@ -184,6 +184,14 @@ abstract final class TextosApp {
       cantidad == null ? 'Área: $area' : 'Área: $area · ${cantidadUnidades(cantidad)}';
   static const repartoPuedeCambiar = 'El reparto puede cambiar si alguien aparta unidades antes de que confirmes.';
   static const solicitudEnviada = 'Tu solicitud quedó pendiente de aprobación';
+
+  // Cobertura parcial (RF-67)
+  static String cubierto(String recurso, int cubiertas, int pedidas) => '$recurso: $cubiertas de $pedidas';
+  static const continuarConDisponible = 'Continuar con lo disponible';
+  static const cancelarSolicitud = 'Cancelar solicitud';
+  static const confirmarCancelacion = '¿Seguro que quieres cancelar? Se borrará lo que capturaste.';
+  static const espacioNoDisponible = 'El espacio ya no está disponible. Elige otro para continuar.';
+  static const elegirOtroEspacio = 'Elegir otro espacio';
 
   // Perfil (RF-08)
   static const perfil = 'Perfil';

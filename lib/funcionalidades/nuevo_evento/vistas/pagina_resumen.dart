@@ -7,6 +7,7 @@ import '../../../compartido/widgets/aviso_linea.dart';
 import '../../../compartido/widgets/boton_app.dart';
 import '../../../compartido/widgets/tarjeta_app.dart';
 import '../../../datos/modelos/area_asignada.dart';
+import '../../../datos/modelos/nueva_solicitud.dart';
 import '../../../datos/modelos/recurso.dart';
 import '../../../nucleo/iconos.dart';
 import '../../../nucleo/rutas.dart';
@@ -14,6 +15,7 @@ import '../../../nucleo/tema/colores.dart';
 import '../../../nucleo/tema/dimensiones.dart';
 import '../../../nucleo/textos.dart';
 import '../solicitud_vm.dart';
+import 'hoja_espacios.dart';
 
 /// Lo que se va a pedir, antes de enviarlo a aprobación (RF-59).
 class PaginaResumen extends StatefulWidget {
@@ -42,7 +44,22 @@ class _PaginaResumenState extends State<PaginaResumen> {
     await vm.confirmar();
     if (!mounted) return;
     if (vm.estadoEnvio == EstadoEnvio.enviado) context.pop(true);
-    if (vm.estadoEnvio == EstadoEnvio.sesionVencida) context.go(Rutas.inicio);
+    if (vm.estadoEnvio == EstadoEnvio.sesionVencida || vm.estadoReparto == EstadoReparto.sesionVencida) {
+      context.go(Rutas.inicio);
+    }
+  }
+
+  /// No se envía nada: al cerrarse las pantallas del evento se pierde lo capturado (RF-67).
+  Future<void> _cancelar() async {
+    final confirmado = await showDialog<bool>(context: context, builder: (_) => const _Cancelacion());
+    if (confirmado == true && mounted) context.pop(false);
+  }
+
+  Future<void> _cambiarEspacio() async {
+    final vm = context.read<SolicitudVm>();
+    if (!await elegirEspacio(context, vm.evento) || !mounted) return;
+    await vm.revisarEspacio();
+    if (mounted && vm.estadoReparto == EstadoReparto.sesionVencida) context.go(Rutas.inicio);
   }
 
   @override
@@ -57,16 +74,15 @@ class _PaginaResumenState extends State<PaginaResumen> {
       EstadoEnvio.noDisponible => TextosApp.funcionNoDisponible,
       _ => null,
     };
-    // Con solo el espacio no hay nada que repartir.
     final hayRecursos = vm.elegidos.isNotEmpty;
-    final falloReparto = !hayRecursos
-        ? null
-        : switch (vm.estadoReparto) {
-            EstadoReparto.rechazado => vm.avisoReparto,
-            EstadoReparto.error => TextosApp.errorConexion,
-            EstadoReparto.noDisponible => TextosApp.funcionNoDisponible,
-            _ => null,
-          };
+    final sinEspacio = vm.estadoReparto == EstadoReparto.espacioNoDisponible;
+    final falloReparto = switch (vm.estadoReparto) {
+      EstadoReparto.espacioNoDisponible => TextosApp.espacioNoDisponible,
+      EstadoReparto.rechazado => vm.avisoReparto,
+      EstadoReparto.error => TextosApp.errorConexion,
+      EstadoReparto.noDisponible => TextosApp.funcionNoDisponible,
+      _ => null,
+    };
 
     // Mientras viaja la solicitud no se puede salir: se perdería su respuesta.
     return PopScope(
@@ -109,13 +125,25 @@ class _PaginaResumenState extends State<PaginaResumen> {
                   subtitle: _detalle(eleccion.recurso, vm.procedenciaDe(eleccion.recurso)),
                   trailing: Text(TextosApp.cantidadUnidades(eleccion.cantidad), style: textos.bodyMedium),
                 ),
-              if (hayRecursos && vm.estadoReparto == EstadoReparto.cargando)
+              if (vm.estadoReparto == EstadoReparto.cargando)
                 const Center(child: CircularProgressIndicator()),
               if (hayRecursos && vm.estadoReparto == EstadoReparto.listo)
                 const AvisoLinea(mensaje: TextosApp.repartoPuedeCambiar, tipo: TipoAviso.advertencia),
+              for (final Eleccion(:recurso, :cantidad) in vm.elegidos)
+                if (vm.hayFaltante && vm.cubiertoDe(recurso) < cantidad) ...[
+                  const SizedBox(height: Dimensiones.espacioS),
+                  AvisoLinea(
+                    mensaje: TextosApp.cubierto(recurso.nombre, vm.cubiertoDe(recurso), cantidad),
+                    tipo: TipoAviso.advertencia,
+                  ),
+                ],
               if (falloReparto != null) ...[
                 AvisoLinea(mensaje: falloReparto),
-                BotonApp(texto: TextosApp.reintentar, tipo: TipoBoton.texto, alPresionar: _cargarReparto),
+                BotonApp(
+                  texto: sinEspacio ? TextosApp.elegirOtroEspacio : TextosApp.reintentar,
+                  tipo: TipoBoton.texto,
+                  alPresionar: sinEspacio ? _cambiarEspacio : _cargarReparto,
+                ),
               ],
               const SizedBox(height: Dimensiones.espacioL),
               if (aviso != null) ...[
@@ -123,16 +151,45 @@ class _PaginaResumenState extends State<PaginaResumen> {
                 const SizedBox(height: Dimensiones.espacioM),
               ],
               BotonApp(
-                texto: TextosApp.confirmarSolicitud,
+                texto: vm.hayFaltante ? TextosApp.continuarConDisponible : TextosApp.confirmarSolicitud,
                 cargando: enviando,
                 alPresionar: vm.puedeConfirmar ? _confirmar : null,
               ),
+              if (vm.hayFaltante) ...[
+                const SizedBox(height: Dimensiones.espacioS),
+                BotonApp(
+                  texto: TextosApp.cancelarSolicitud,
+                  tipo: TipoBoton.secundario,
+                  alPresionar: enviando ? null : _cancelar,
+                ),
+              ],
             ],
           ),
         ),
       ),
     );
   }
+}
+
+class _Cancelacion extends StatelessWidget {
+  const _Cancelacion();
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        content: const Text(TextosApp.confirmarCancelacion),
+        actions: [
+          BotonApp(
+            texto: TextosApp.volver,
+            tipo: TipoBoton.texto,
+            alPresionar: () => Navigator.of(context).pop(false),
+          ),
+          BotonApp(
+            texto: TextosApp.cancelarSolicitud,
+            tipo: TipoBoton.texto,
+            alPresionar: () => Navigator.of(context).pop(true),
+          ),
+        ],
+      );
 }
 
 /// El inventario de la unidad y de qué área o áreas viene (RF-39).

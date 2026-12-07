@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 
 import '../../../compartido/widgets/boton_app.dart';
 import '../../../compartido/widgets/campo_texto_app.dart';
-import '../../../datos/modelos/espacio.dart';
 import '../../../nucleo/iconos.dart';
 import '../../../nucleo/rutas.dart';
 import '../../../nucleo/tema/dimensiones.dart';
@@ -22,23 +21,11 @@ class PaginaNuevoEvento extends StatelessWidget {
 
   final SelectorFechaHora elegirFecha;
 
-  Future<void> _elegirEspacio(BuildContext context) async {
-    final vm = context.read<NuevoEventoVm>();
-    final carga = vm.cargarEspacios();
-    final hoja = showModalBottomSheet<Espacio>(context: context, builder: (_) => HojaEspacios(vm));
-    await carga;
-    if (context.mounted && vm.estadoEspacios == EstadoEspacios.sesionVencida) {
-      context.go(Rutas.inicio);
-      return;
-    }
-    final elegido = await hoja;
-    if (elegido != null) vm.elegirEspacio(elegido);
-  }
-
   Future<void> _continuar(BuildContext context) async {
     if (!context.read<NuevoEventoVm>().comprobar()) return;
     final enviada = await context.push<bool>(Rutas.catalogo, extra: context.read<SolicitudVm>());
-    if (enviada == true && context.mounted) context.pop(true);
+    // `true`: enviada; `false`: cancelada por faltante (RF-67). Ambas cierran el formulario.
+    if (enviada != null && context.mounted) context.pop(enviada);
   }
 
   @override
@@ -110,7 +97,7 @@ class PaginaNuevoEvento extends StatelessWidget {
                 icono: IconosApp.lugar,
                 valor: vm.espacio?.nombre,
                 ayuda: vm.puedeElegirEspacio ? null : TextosApp.primeroFechas,
-                alTocar: vm.puedeElegirEspacio ? () => _elegirEspacio(context) : null,
+                alTocar: vm.puedeElegirEspacio ? () => elegirEspacio(context, vm) : null,
               ),
               const SizedBox(height: Dimensiones.espacioL),
               BotonApp(

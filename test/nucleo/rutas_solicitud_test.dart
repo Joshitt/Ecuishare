@@ -43,9 +43,14 @@ class _Eventos implements RepositorioEventos, RepositorioNuevaSolicitud {
         estado: EstadoEvento.pendiente,
       ));
 
+  /// Cuántas unidades de menos hay respecto a lo pedido.
+  int faltan = 0;
+
   @override
-  Future<List<List<AreaAsignada>>> reparto(NuevaSolicitud solicitud) async =>
-      [for (final _ in solicitud.elegidos) const []];
+  Future<List<List<AreaAsignada>>> reparto(NuevaSolicitud solicitud) async => [
+        for (final eleccion in solicitud.elegidos)
+          [AreaAsignada(nombre: 'Logística', cantidad: eleccion.cantidad - faltan)],
+      ];
 }
 
 class _Catalogo implements RepositorioCatalogo, RepositorioRecursos {
@@ -58,46 +63,53 @@ class _Catalogo implements RepositorioCatalogo, RepositorioRecursos {
       const [Recurso(id: 4, nombre: 'Silla', categoriaId: 9, porCantidad: true, libres: 5)];
 }
 
+Future<void> _tocar(WidgetTester tester, Finder donde) async {
+  await tester.tap(donde);
+  await tester.pumpAndSettle();
+}
+
+/// Abre la app, llena el formulario y deja una silla elegida en el catálogo.
+Future<void> _hastaElegir(WidgetTester tester, _Eventos eventos) async {
+  tester.view.physicalSize = const Size(600, 2000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final manana = DateTime.now().add(const Duration(days: 1));
+  // En el orden en que se tocan: inicio, fin, recogida y devolución.
+  final fechas = [manana, manana.add(const Duration(hours: 2)), manana, manana.add(const Duration(hours: 2))];
+  final catalogo = _Catalogo();
+  await tester.pumpWidget(MaterialApp.router(
+    theme: TemaApp.claro,
+    routerConfig: crearEnrutador(
+      autenticacion: _ConSesion(),
+      eventos: eventos,
+      catalogo: catalogo,
+      recursos: catalogo,
+      solicitudes: eventos,
+      elegirFecha: (_, _) async => fechas.removeAt(0),
+    ),
+  ));
+  await tester.pumpAndSettle();
+
+  Future<void> tocar(Finder donde) => _tocar(tester, donde);
+
+  await tocar(find.byTooltip(TextosApp.anadirEvento));
+  await tester.enterText(find.widgetWithText(TextField, TextosApp.nombreEvento), 'Encuentro');
+  await tester.enterText(find.widgetWithText(TextField, TextosApp.objetivo), 'Compartir proyectos');
+  await tester.enterText(find.widgetWithText(TextField, TextosApp.justificacion), 'Fin de semestre');
+  await tester.pump();
+  for (final etiqueta in [TextosApp.inicioEvento, TextosApp.finEvento, TextosApp.recogida, TextosApp.devolucion]) {
+    await tocar(find.widgetWithText(CampoSeleccion, etiqueta));
+  }
+  await tocar(find.widgetWithText(CampoSeleccion, TextosApp.espacio));
+  await tocar(find.text('Sala 01'));
+  await tocar(find.text(TextosApp.continuar));
+  await tocar(find.byTooltip(TextosApp.pedirUnaMas));
+}
+
 void main() {
   testWidgets('al confirmar regresa a Mis eventos con el aviso y el evento Pendiente', (tester) async {
-    tester.view.physicalSize = const Size(600, 2000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final manana = DateTime.now().add(const Duration(days: 1));
-    // En el orden en que se tocan: inicio, fin, recogida y devolución.
-    final fechas = [manana, manana.add(const Duration(hours: 2)), manana, manana.add(const Duration(hours: 2))];
-    final eventos = _Eventos();
-    final catalogo = _Catalogo();
-    await tester.pumpWidget(MaterialApp.router(
-      theme: TemaApp.claro,
-      routerConfig: crearEnrutador(
-        autenticacion: _ConSesion(),
-        eventos: eventos,
-        catalogo: catalogo,
-        recursos: catalogo,
-        solicitudes: eventos,
-        elegirFecha: (_, _) async => fechas.removeAt(0),
-      ),
-    ));
-    await tester.pumpAndSettle();
-
-    Future<void> tocar(Finder donde) async {
-      await tester.tap(donde);
-      await tester.pumpAndSettle();
-    }
-
-    await tocar(find.byTooltip(TextosApp.anadirEvento));
-    await tester.enterText(find.widgetWithText(TextField, TextosApp.nombreEvento), 'Encuentro');
-    await tester.enterText(find.widgetWithText(TextField, TextosApp.objetivo), 'Compartir proyectos');
-    await tester.enterText(find.widgetWithText(TextField, TextosApp.justificacion), 'Fin de semestre');
-    await tester.pump();
-    for (final etiqueta in [TextosApp.inicioEvento, TextosApp.finEvento, TextosApp.recogida, TextosApp.devolucion]) {
-      await tocar(find.widgetWithText(CampoSeleccion, etiqueta));
-    }
-    await tocar(find.widgetWithText(CampoSeleccion, TextosApp.espacio));
-    await tocar(find.text('Sala 01'));
-    await tocar(find.text(TextosApp.continuar));
-    await tocar(find.byTooltip(TextosApp.pedirUnaMas));
+    await _hastaElegir(tester, _Eventos());
+    Future<void> tocar(Finder donde) => _tocar(tester, donde);
 
     // Volver al formulario y avanzar otra vez no pierde lo elegido.
     await tocar(find.byTooltip(TextosApp.volver));
@@ -111,5 +123,20 @@ void main() {
     expect(find.text(TextosApp.solicitudEnviada), findsOneWidget);
     expect(find.text('Encuentro'), findsOneWidget);
     expect(find.text(TextosApp.estadoPendiente.toUpperCase()), findsOneWidget);
+  });
+
+  testWidgets('cancelar por faltante regresa a Mis eventos y no conserva lo capturado (RF-67)', (tester) async {
+    final eventos = _Eventos()..faltan = 1;
+    await _hastaElegir(tester, eventos);
+    await _tocar(tester, find.text(TextosApp.continuar));
+
+    await _tocar(tester, find.text(TextosApp.cancelarSolicitud));
+    await _tocar(tester, find.widgetWithText(TextButton, TextosApp.cancelarSolicitud).last);
+
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.text(TextosApp.solicitudEnviada), findsNothing);
+    expect(await eventos.misEventos(), isEmpty);
+    await _tocar(tester, find.byTooltip(TextosApp.anadirEvento));
+    expect(find.text('Encuentro'), findsNothing);
   });
 }

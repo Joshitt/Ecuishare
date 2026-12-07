@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app/datos/modelos/area_asignada.dart';
 import 'package:app/datos/modelos/espacio.dart';
+import 'package:app/datos/modelos/espacio_no_disponible.dart';
 import 'package:app/datos/modelos/funcion_no_disponible.dart';
 import 'package:app/datos/modelos/nueva_solicitud.dart';
 import 'package:app/datos/modelos/recurso.dart';
@@ -128,19 +129,23 @@ void main() {
     expect(vm.elegidos, isEmpty);
   });
 
-  test('al volver a comprobar conserva lo elegido y ajusta lo que ya no alcanza', () async {
+  test('al volver a comprobar conserva lo elegido aunque ya no alcance, y no deja subirlo (RF-67)', () async {
     await vm.cargar();
     vm
       ..cambiarCantidad(_silla, 6)
       ..cambiarCantidad(_camara, 1);
-    await vm.cargar();
-    expect((vm.cantidadDe(_silla), vm.cantidadDe(_camara), vm.seleccionAjustada), (6, 1, false));
+    const pocas = Recurso(id: 4, nombre: 'Silla', categoriaId: 9, porCantidad: true, libres: 2);
+    recursos.lista = const [pocas];
 
-    recursos.lista = const [Recurso(id: 4, nombre: 'Silla', categoriaId: 9, porCantidad: true, libres: 2)];
     await vm.cargar();
 
-    expect(vm.elegidos.map((e) => (e.recurso.nombre, e.cantidad)), [('Silla', 2)]);
-    expect(vm.seleccionAjustada, isTrue);
+    expect(vm.elegidos.map((e) => (e.recurso.nombre, e.cantidad)), [('Silla', 6), ('Cámara', 1)]);
+    // Lo que se quedó sin unidades sigue a la vista, para poder quitarlo.
+    expect(vm.recursos.map((r) => (r.nombre, r.libres)), [('Silla', 2), ('Cámara', 0)]);
+    vm.cambiarCantidad(pocas, 7);
+    expect(vm.cantidadDe(pocas), 6);
+    vm.cambiarCantidad(pocas, 5);
+    expect(vm.cantidadDe(pocas), 5);
   });
 
   test('confirmar envía el evento una sola vez aunque se repita mientras viaja', () async {
@@ -254,13 +259,67 @@ void main() {
       expect(vm.puedeConfirmar, isFalse);
     });
 
-    test('solo con el espacio no hay nada que repartir', () async {
+    test('solo con el espacio también se consulta: puede haber dejado de estar libre', () async {
       vm.cambiarCantidad(_silla, 0);
+      registro.repartir = () async => throw const EspacioNoDisponible();
 
       await vm.cargarReparto();
 
-      expect(vm.puedeConfirmar, isTrue);
-      expect(registro.consultadas, isEmpty);
+      expect((vm.estadoReparto, vm.puedeConfirmar), (EstadoReparto.espacioNoDisponible, false));
+      expect(registro.consultadas.single.elegidos, isEmpty);
+    });
+  });
+
+  group('cobertura parcial (RF-67)', () {
+    Future<List<List<AreaAsignada>>> cubre(int sillas) async => [
+          [AreaAsignada(nombre: 'Logística', cantidad: sillas)],
+        ];
+
+    setUp(() async {
+      await vm.cargar();
+      vm.cambiarCantidad(_silla, 5);
+      registro.repartir = () => cubre(4);
+      await vm.cargarReparto();
+    });
+
+    test('dice cuánto se cubre y al confirmar envía lo aceptado', () async {
+      expect((vm.hayFaltante, vm.cubiertoDe(_silla)), (true, 4));
+
+      await vm.confirmar();
+
+      final enviada = registro.enviadas.single.$1.elegidos.single;
+      expect((enviada.cantidad, enviada.aceptada), (5, 4));
+    });
+
+    test('sin faltante no se envía nada aceptado', () async {
+      registro.repartir = () => cubre(5);
+      await vm.cargarReparto();
+
+      await vm.confirmar();
+
+      expect(vm.hayFaltante, isFalse);
+      expect(registro.enviadas.single.$1.elegidos.single.aceptada, isNull);
+    });
+
+    test('si al confirmar ya hay menos de lo aceptado, vuelve a pedir el reparto para decidir otra vez', () async {
+      registro.responder = () async => throw const SolicitudRechazada('No hay unidades suficientes.');
+      registro.repartir = () => cubre(3);
+
+      await vm.confirmar();
+
+      expect((vm.estadoEnvio, vm.cubiertoDe(_silla), vm.hayFaltante), (EstadoEnvio.rechazado, 3, true));
+    });
+
+    test('al elegir otro espacio se olvida el rechazo anterior y se consulta de nuevo', () async {
+      registro.responder = () async => throw const SolicitudRechazada('No hay unidades suficientes.');
+      await vm.confirmar();
+      evento.elegirEspacio(const Espacio(id: 2, nombre: 'Sala 02', categoriaId: 2));
+
+      await vm.revisarEspacio();
+
+      expect((vm.estadoEnvio, vm.estadoReparto), (EstadoEnvio.listo, EstadoReparto.listo));
+      expect(registro.consultadas.last.espacio.nombre, 'Sala 02');
+      expect(vm.cantidadDe(_silla), 5);
     });
   });
 

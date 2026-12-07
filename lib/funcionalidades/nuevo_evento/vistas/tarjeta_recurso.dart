@@ -64,13 +64,24 @@ class _TarjetaRecursoState extends State<TarjetaRecurso> {
                     overflow: _completa ? null : TextOverflow.ellipsis,
                   ),
                 if (recurso.porCantidad) Text(TextosApp.disponibles(recurso.libres), style: secundario),
+                // RF-67: alguien apartó unidades de las que ya se habían elegido.
+                if (widget.cantidad > recurso.libres)
+                  Text(
+                    TextosApp.pidesYHay(widget.cantidad, recurso.libres),
+                    style: textos.bodySmall?.copyWith(color: ColoresApp.advertencia),
+                  ),
               ],
             ),
           ),
           if (recurso.porCantidad)
             _Cantidad(widget.cantidad, maximo: recurso.libres, alCambiar: widget.alCambiar)
           else
-            Checkbox(value: widget.cantidad > 0, onChanged: (marcada) => widget.alCambiar(marcada! ? 1 : 0)),
+            Checkbox(
+              value: widget.cantidad > 0,
+              onChanged: widget.cantidad == 0 && recurso.libres == 0
+                  ? null
+                  : (marcada) => widget.alCambiar(marcada! ? 1 : 0),
+            ),
         ],
       ),
     );

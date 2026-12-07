@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app/datos/modelos/area_asignada.dart';
 import 'package:app/datos/modelos/espacio.dart';
+import 'package:app/datos/modelos/espacio_no_disponible.dart';
 import 'package:app/datos/modelos/nueva_solicitud.dart';
 import 'package:app/datos/modelos/recurso.dart';
 import 'package:app/datos/modelos/sesion_vencida.dart';
@@ -19,9 +20,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-class _SinEspacios implements RepositorioCatalogo {
+class _Espacios implements RepositorioCatalogo {
   @override
-  Future<List<Espacio>> espaciosDisponibles(DateTime recogida, DateTime devolucion) async => const [];
+  Future<List<Espacio>> espaciosDisponibles(DateTime recogida, DateTime devolucion) async =>
+      const [Espacio(id: 2, nombre: 'Sala 02')];
 }
 
 class _Recursos implements RepositorioRecursos {
@@ -38,8 +40,10 @@ class _Registro implements RepositorioNuevaSolicitud {
   @override
   Future<List<List<AreaAsignada>>> reparto(NuevaSolicitud solicitud) => repartir();
 
+  final enviadas = <NuevaSolicitud>[];
+
   @override
-  Future<void> registrar(NuevaSolicitud solicitud, {required String clave}) async {}
+  Future<void> registrar(NuevaSolicitud solicitud, {required String clave}) async => enviadas.add(solicitud);
 }
 
 const _silla = Recurso(id: 4, nombre: 'Silla', categoriaId: 9, porCantidad: true, libres: 10);
@@ -53,7 +57,7 @@ Future<void> _abrir(WidgetTester tester, _Registro registro, {bool conRecursos =
   tester.view.physicalSize = const Size(400, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final evento = NuevoEventoVm(_SinEspacios())
+  final evento = NuevoEventoVm(_Espacios())
     ..cambiarNombre('Encuentro')
     ..cambiarObjetivo('Compartir proyectos')
     ..cambiarJustificacion('Fin de semestre')
@@ -142,10 +146,9 @@ void main() {
     expect(_sePuedeConfirmar(tester), isFalse);
   });
 
-  testWidgets('solo con el espacio se confirma sin reparto', (tester) async {
-    await _abrir(tester, _Registro()..repartir = () async => throw Exception('no se pide'), conRecursos: false);
+  testWidgets('solo con el espacio se confirma sin hablar del reparto', (tester) async {
+    await _abrir(tester, _Registro()..repartir = () async => const [], conRecursos: false);
 
-    expect(find.text(TextosApp.errorConexion), findsNothing);
     expect(find.text(TextosApp.repartoPuedeCambiar), findsNothing);
     expect(_sePuedeConfirmar(tester), isTrue);
   });
@@ -155,5 +158,59 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(_marcaLogin), findsOneWidget);
+  });
+
+  /// Pidió 4 sillas y solo quedan 3.
+  _Registro conFaltante() => _Registro()
+    ..repartir = () async => const [
+          [AreaAsignada(nombre: 'Logística', cantidad: 3)],
+          [AreaAsignada(nombre: 'Audiovisual', cantidad: 1)],
+        ];
+
+  testWidgets('con faltante dice lo cubierto y solo deja continuar con lo disponible o cancelar (RF-67)',
+      (tester) async {
+    await _abrir(tester, conFaltante());
+
+    expect(find.text(TextosApp.cubierto('Silla', 3, 4)), findsOneWidget);
+    expect(find.text(TextosApp.cubierto('Cámara', 1, 1)), findsNothing);
+    expect(find.text(TextosApp.confirmarSolicitud), findsNothing);
+    expect(find.text(TextosApp.continuarConDisponible), findsOneWidget);
+    expect(find.text(TextosApp.cancelarSolicitud), findsOneWidget);
+  });
+
+  testWidgets('"Cancelar solicitud" pide confirmación y "Volver" no cambia nada', (tester) async {
+    final registro = conFaltante();
+    await _abrir(tester, registro);
+
+    await tester.tap(find.text(TextosApp.cancelarSolicitud));
+    await tester.pumpAndSettle();
+    expect(find.text(TextosApp.confirmarCancelacion), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, TextosApp.volver));
+    await tester.pumpAndSettle();
+
+    expect(find.text(TextosApp.confirmarCancelacion), findsNothing);
+    expect(find.text(TextosApp.continuarConDisponible), findsOneWidget);
+    expect(registro.enviadas, isEmpty);
+  });
+
+  testWidgets('sin el espacio avisa, no deja confirmar y permite elegir otro conservando lo demás', (tester) async {
+    final registro = _Registro();
+    final bien = registro.repartir;
+    registro.repartir = () async => throw const EspacioNoDisponible();
+    await _abrir(tester, registro);
+
+    expect(find.text(TextosApp.espacioNoDisponible), findsOneWidget);
+    expect(_sePuedeConfirmar(tester), isFalse);
+
+    registro.repartir = bien;
+    await tester.tap(find.text(TextosApp.elegirOtroEspacio));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sala 02'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(TextosApp.espacioNoDisponible), findsNothing);
+    expect(find.text('Sala 02'), findsOneWidget);
+    expect(find.widgetWithText(ListTile, 'Silla'), findsOneWidget);
+    expect(_sePuedeConfirmar(tester), isTrue);
   });
 }

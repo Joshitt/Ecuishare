@@ -1,11 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../compartido/widgets/boton_app.dart';
 import '../../../compartido/widgets/estado_vacio.dart';
+import '../../../datos/modelos/espacio.dart';
 import '../../../nucleo/iconos.dart';
+import '../../../nucleo/rutas.dart';
 import '../../../nucleo/textos.dart';
 import '../nuevo_evento_vm.dart';
+
+/// Abre la hoja de espacios y deja elegido el que se toque. Devuelve si se eligió uno.
+Future<bool> elegirEspacio(BuildContext context, NuevoEventoVm vm) async {
+  final carga = vm.cargarEspacios();
+  final hoja = showModalBottomSheet<Espacio>(context: context, builder: (_) => HojaEspacios(vm));
+  await carga;
+  if (context.mounted && vm.estadoEspacios == EstadoEspacios.sesionVencida) {
+    context.go(Rutas.inicio);
+    return false;
+  }
+  final elegido = await hoja;
+  if (elegido != null) vm.elegirEspacio(elegido);
+  return elegido != null;
+}
 
 /// Hoja inferior con los espacios disponibles. Al tocar uno se cierra y lo devuelve.
 class HojaEspacios extends StatelessWidget {

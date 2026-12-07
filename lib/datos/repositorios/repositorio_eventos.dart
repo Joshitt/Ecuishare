@@ -1,5 +1,6 @@
 import '../modelos/area_asignada.dart';
 import '../modelos/detalle_evento.dart';
+import '../modelos/espacio_no_disponible.dart';
 import '../modelos/evento.dart';
 import '../modelos/nueva_solicitud.dart';
 import '../servicios/servicio_eventos.dart';
@@ -20,6 +21,7 @@ abstract class RepositorioNuevaSolicitud {
   Future<void> registrar(NuevaSolicitud solicitud, {required String clave});
 
   /// De qué áreas saldría cada uno de los elegidos, en su orden y sin registrar nada (RF-39).
+  /// Si no alcanza, las áreas suman menos de lo pedido (RF-67); sin espacio, [EspacioNoDisponible].
   Future<List<List<AreaAsignada>>> reparto(NuevaSolicitud solicitud);
 }
 
@@ -50,12 +52,15 @@ class RepositorioEventosApi implements RepositorioEventos, RepositorioDetalleEve
 
   @override
   Future<List<List<AreaAsignada>>> reparto(NuevaSolicitud solicitud) async {
-    final json = await _sesion.conAcceso((token) => _servicio.reparto(token, solicitud.toJsonReparto()));
-    return [
-      // El primer renglón es el espacio, que no se muestra con los recursos.
-      for (final renglon in (json['data'] as List).cast<Map<String, dynamic>>().skip(1))
+    final cuerpo = {...solicitud.toJsonReparto(), 'parcial': true};
+    final json = await _sesion.conAcceso((token) => _servicio.reparto(token, cuerpo));
+    final areas = [
+      for (final renglon in (json['data'] as List).cast<Map<String, dynamic>>())
         (renglon['areas'] as List).cast<Map<String, dynamic>>().map(AreaAsignada.fromJson).toList(),
     ];
+    // El primer renglón es el espacio, que no se muestra con los recursos.
+    if (areas.first.isEmpty) throw const EspacioNoDisponible();
+    return areas.sublist(1);
   }
 
   @override
