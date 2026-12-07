@@ -65,6 +65,7 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 | arreglos | cuentas por activar: `menus.php`, `routes/panel/area.php`, `CuentasPorActivar*`, `PanelAreaDefinitivoService.php`, `AutorregistroService.php` | solo el Administrador de Institución |
 | arreglos | `layouts/app.blade.php`, `routes/web.php`, `BandejaController.php` | la campana consulta sola cada 10 s |
 | 7c | `CatalogoDefinitivoService.php`, `CatalogoApiTest.php` | `numeros_inventario` en el recurso agrupado |
+| arreglos | `categorias.blade.php`, `GuardarCategoriaRequest.php` | tipo antes que clasificación; un espacio solo por unidad |
 
 ## Decisiones
 
