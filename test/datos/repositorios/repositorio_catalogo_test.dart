@@ -86,6 +86,30 @@ void main() {
     expect(espacios.map((e) => (e.id, e.nombre, e.area)), [(1, 'Auditorio', 'Logística'), (5, 'Sala 02', 'Logística')]);
   });
 
+  test('también trae lo que solo se puede pedir por prioridad, con los espacios libres primero (RF-92)', () async {
+    Map<String, dynamic> fila(int id, String nombre, int libres, int porPrioridad, {String tipo = 'espacio'}) => {
+          ..._articulo(id, nombre, tipo: tipo, libres: libres),
+          'categoria_id': 9,
+          'por_prioridad': porPrioridad,
+          'areas': <Map<String, dynamic>>[],
+        };
+    final repositorio = _repositorio((peticion) async => _pagina(
+          peticion.url.queryParameters['agrupado'] == null
+              ? [fila(1, 'Auditorio', 0, 1), fila(2, 'Sala 02', 1, 0), fila(3, 'Sala ocupada', 0, 0)]
+              : [
+                  fila(4, 'Silla', 2, 3, tipo: 'material'),
+                  fila(5, 'Cámara', 0, 1, tipo: 'equipo'),
+                  fila(6, 'Bocina', 0, 0, tipo: 'equipo'),
+                ],
+        ));
+
+    final espacios = await repositorio.espaciosDisponibles(_recogida, _devolucion);
+    final recursos = await repositorio.recursosDisponibles(_recogida, _devolucion);
+
+    expect(espacios.map((e) => (e.nombre, e.porPrioridad)), [('Sala 02', false), ('Auditorio', true)]);
+    expect(recursos.map((r) => (r.nombre, r.libres, r.porPrioridad)), [('Silla', 2, 3), ('Cámara', 0, 1)]);
+  });
+
   test('si el catálogo no indica el tipo, la función no está disponible', () async {
     final repositorio = _repositorio((_) async => _pagina([_articulo(1, 'Auditorio', tipo: null)]));
 

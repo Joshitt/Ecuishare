@@ -195,6 +195,57 @@ void main() {
     expect(registro.enviadas[1].$2, isNot(registro.enviadas[0].$2));
   });
 
+  group('por prioridad (RF-64)', () {
+    const silla = Recurso(id: 4, nombre: 'Silla', categoriaId: 9, porCantidad: true, libres: 2, porPrioridad: 3);
+    const camara = Recurso(id: 5, nombre: 'Cámara', categoriaId: 7, porCantidad: false, libres: 0, porPrioridad: 1);
+
+    setUp(() async {
+      recursos.lista = const [silla, camara];
+      await vm.cargar();
+    });
+
+    /// Lo que cada renglón le dice al servidor; el primero es el espacio.
+    List<Object?> marcas() =>
+        [for (final renglon in registro.enviadas.last.$1.toJson()['renglones'] as List) (renglon as Map)['por_prioridad']];
+
+    test('el "+" llega hasta las libres más las de prioridad', () {
+      vm.cambiarCantidad(silla, 99);
+      expect(vm.cantidadDe(silla), 5);
+    });
+
+    test('mientras alcancen las libres no pide desplazar a nadie', () async {
+      vm.cambiarCantidad(silla, 2);
+      expect(vm.quitaUnidades, isFalse);
+
+      await vm.confirmar();
+
+      expect(marcas(), [null, null]);
+    });
+
+    test('solo lo que pasa de las libres se envía por prioridad, también al consultar el reparto', () async {
+      vm
+        ..cambiarCantidad(silla, 3)
+        ..cambiarCantidad(camara, 1);
+      expect(vm.quitaUnidades, isTrue);
+
+      await vm.cargarReparto();
+      await vm.confirmar();
+
+      expect(marcas(), [null, true, true]);
+      final consultados = registro.consultadas.first.toJsonReparto()['renglones'] as List;
+      expect(consultados.map((r) => (r as Map)['por_prioridad']), [null, true, true]);
+    });
+
+    test('el espacio elegido por prioridad también lo dice', () async {
+      evento.elegirEspacio(const Espacio(id: 1, nombre: 'Sala 01', categoriaId: 2, porPrioridad: true));
+      expect(vm.quitaUnidades, isTrue);
+
+      await vm.confirmar();
+
+      expect(marcas(), [true]);
+    });
+  });
+
   group('reparto por área (RF-39)', () {
     List<(String, int)> procedencia() =>
         [for (final area in vm.procedenciaDe(_silla)) (area.nombre, area.cantidad)];

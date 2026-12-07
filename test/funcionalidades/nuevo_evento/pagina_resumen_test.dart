@@ -27,8 +27,12 @@ class _Espacios implements RepositorioCatalogo {
 }
 
 class _Recursos implements RepositorioRecursos {
+  _Recursos([this.lista = const [_silla, _camara]]);
+
+  final List<Recurso> lista;
+
   @override
-  Future<List<Recurso>> recursosDisponibles(DateTime recogida, DateTime devolucion) async => const [_silla, _camara];
+  Future<List<Recurso>> recursosDisponibles(DateTime recogida, DateTime devolucion) async => lista;
 }
 
 class _Registro implements RepositorioNuevaSolicitud {
@@ -41,9 +45,13 @@ class _Registro implements RepositorioNuevaSolicitud {
   Future<List<List<AreaAsignada>>> reparto(NuevaSolicitud solicitud) => repartir();
 
   final enviadas = <NuevaSolicitud>[];
+  Object? errorEnvio;
 
   @override
-  Future<void> registrar(NuevaSolicitud solicitud, {required String clave}) async => enviadas.add(solicitud);
+  Future<void> registrar(NuevaSolicitud solicitud, {required String clave}) async {
+    enviadas.add(solicitud);
+    if (errorEnvio != null) throw errorEnvio!;
+  }
 }
 
 const _silla = Recurso(id: 4, nombre: 'Silla', categoriaId: 9, porCantidad: true, libres: 10);
@@ -53,7 +61,7 @@ const _camara =
 const _marcaLogin = Key('inicio-de-sesion');
 
 /// El resumen de 4 sillas y 1 cámara (o solo del espacio).
-Future<void> _abrir(WidgetTester tester, _Registro registro, {bool conRecursos = true}) async {
+Future<void> _abrir(WidgetTester tester, _Registro registro, {bool conRecursos = true, Recurso silla = _silla}) async {
   tester.view.physicalSize = const Size(400, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -66,11 +74,11 @@ Future<void> _abrir(WidgetTester tester, _Registro registro, {bool conRecursos =
     ..cambiarRecogida(DateTime(2026, 12, 10, 9))
     ..cambiarDevolucion(DateTime(2026, 12, 10, 13))
     ..elegirEspacio(const Espacio(id: 1, nombre: 'Sala 01'));
-  final vm = SolicitudVm(evento, _Recursos(), registro);
+  final vm = SolicitudVm(evento, _Recursos([silla, _camara]), registro);
   await vm.cargar();
   if (conRecursos) {
     vm
-      ..cambiarCantidad(_silla, 4)
+      ..cambiarCantidad(silla, 4)
       ..cambiarCantidad(_camara, 1);
   }
   final enrutador = GoRouter(initialLocation: Rutas.resumen, routes: [
@@ -212,5 +220,36 @@ void main() {
     expect(find.text('Sala 02'), findsOneWidget);
     expect(find.widgetWithText(ListTile, 'Silla'), findsOneWidget);
     expect(_sePuedeConfirmar(tester), isTrue);
+  });
+
+  /// Pide 4 sillas: 3 libres y la otra la tiene alguien de nivel inferior.
+  const porPrioridad =
+      Recurso(id: 4, nombre: 'Silla', categoriaId: 9, porCantidad: true, libres: 3, porPrioridad: 2);
+
+  testWidgets('por prioridad pide confirmación antes de enviar y "Volver" no envía nada', (tester) async {
+    final registro = _Registro();
+    await _abrir(tester, registro, silla: porPrioridad);
+
+    await tester.tap(find.text(TextosApp.confirmarSolicitud));
+    await tester.pumpAndSettle();
+    expect(find.text(TextosApp.avisoPrioridad), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, TextosApp.volver));
+    await tester.pumpAndSettle();
+
+    expect(find.text(TextosApp.avisoPrioridad), findsNothing);
+    expect(registro.enviadas, isEmpty);
+  });
+
+  testWidgets('al aceptar el aviso de prioridad se envía', (tester) async {
+    // Con error el resumen no intenta cerrarse: aquí no tiene pantalla anterior.
+    final registro = _Registro()..errorEnvio = Exception('sin red');
+    await _abrir(tester, registro, silla: porPrioridad);
+
+    await tester.tap(find.text(TextosApp.confirmarSolicitud));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, TextosApp.confirmarSolicitud));
+    await tester.pumpAndSettle();
+
+    expect(registro.enviadas.single.toJson()['renglones'], contains(containsPair('por_prioridad', true)));
   });
 }

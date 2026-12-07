@@ -9,6 +9,7 @@ import '../../../nucleo/iconos.dart';
 import '../../../nucleo/rutas.dart';
 import '../../../nucleo/textos.dart';
 import '../nuevo_evento_vm.dart';
+import 'marca_prioridad.dart';
 
 /// Abre la hoja de espacios y deja elegido el que se toque. Devuelve si se eligió uno.
 Future<bool> elegirEspacio(BuildContext context, NuevoEventoVm vm) async {
@@ -44,7 +45,7 @@ class HojaEspacios extends StatelessWidget {
                 ListTile(
                   leading: const FaIcon(IconosApp.lugar),
                   title: Text(espacio.nombre),
-                  subtitle: espacio.area.isEmpty ? null : Text(espacio.area),
+                  subtitle: _detalle(espacio),
                   onTap: () => Navigator.pop(context, espacio),
                 ),
             ],
@@ -57,6 +58,18 @@ class HojaEspacios extends StatelessWidget {
         EstadoEspacios.cargando ||
         EstadoEspacios.sesionVencida => const Center(heightFactor: 4, child: CircularProgressIndicator()),
       },
+    );
+  }
+
+  /// El área y, si no está libre, la marca de prioridad (RF-92).
+  Widget? _detalle(Espacio espacio) {
+    if (espacio.area.isEmpty && !espacio.porPrioridad) return null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (espacio.area.isNotEmpty) Text(espacio.area),
+        if (espacio.porPrioridad) const MarcaPrioridad(TextosApp.porPrioridadEtiqueta),
+      ],
     );
   }
 

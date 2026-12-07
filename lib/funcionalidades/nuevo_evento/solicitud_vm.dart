@@ -131,6 +131,9 @@ class SolicitudVm extends ChangeNotifier {
   /// No se confirma sin haber visto de dónde viene lo elegido y que el espacio sigue libre.
   bool get puedeConfirmar => _estadoReparto == EstadoReparto.listo;
 
+  /// Enviar lo elegido le quita unidades a otra persona (RF-64): se pide confirmación.
+  bool get quitaUnidades => _solicitud().quitaUnidades;
+
   /// Cuántas unidades de lo elegido de [recurso] se pueden cubrir (RF-67).
   int cubiertoDe(Recurso recurso) => procedenciaDe(recurso).fold(0, (total, area) => total + area.cantidad);
 
@@ -188,10 +191,10 @@ class SolicitudVm extends ChangeNotifier {
 
   int cantidadDe(Recurso recurso) => _elegidos[recurso.clave]?.cantidad ?? 0;
 
-  /// Nunca sube más allá de las unidades libres; en cero deja de estar elegido.
+  /// Nunca sube más allá de las libres más las de prioridad; en cero deja de estar elegido.
   void cambiarCantidad(Recurso recurso, int cantidad) {
     // Si ya se pedían más de las que quedan, se puede bajar de una en una.
-    final tope = max(recurso.libres, cantidadDe(recurso));
+    final tope = max(recurso.solicitables, cantidadDe(recurso));
     final nueva = cantidad.clamp(0, tope);
     if (nueva == 0) {
       _elegidos.remove(recurso.clave);

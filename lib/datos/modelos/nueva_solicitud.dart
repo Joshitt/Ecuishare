@@ -12,12 +12,17 @@ class Eleccion {
   /// Con cuántas se continúa cuando no alcanza (RF-67); `null` es todo lo pedido.
   final int? aceptada;
 
+  /// Pide más de lo libre: hay que quitárselo a alguien de nivel inferior (RF-64).
+  bool get porPrioridad => cantidad > recurso.libres && recurso.porPrioridad > 0;
+
   /// Por cantidad se pide por nombre y el servidor reparte entre áreas.
   Map<String, dynamic> toJson() => {
         'categoria_id': recurso.categoriaId,
         if (recurso.porCantidad) 'nombre': recurso.nombre else 'articulo_id': recurso.id,
         'cantidad': cantidad,
         'cantidad_aceptada': ?aceptada,
+        // Sin esto el servidor no desplaza a nadie.
+        if (porPrioridad) 'por_prioridad': true,
       };
 }
 
@@ -45,6 +50,9 @@ class NuevaSolicitud {
   final Espacio espacio;
   final List<Eleccion> elegidos;
 
+  /// Al enviarla se le quita algo a otra persona.
+  bool get quitaUnidades => espacio.porPrioridad || elegidos.any((eleccion) => eleccion.porPrioridad);
+
   /// Cuerpo de `POST /solicitudes`. El espacio es un renglón más.
   Map<String, dynamic> toJson() => {
         'nombre': nombre,
@@ -61,7 +69,12 @@ class NuevaSolicitud {
         'fecha_recogida': fechaServidor(recogida),
         'fecha_devolucion': fechaServidor(devolucion),
         'renglones': [
-          {'categoria_id': espacio.categoriaId, 'articulo_id': espacio.id, 'cantidad': 1},
+          {
+            'categoria_id': espacio.categoriaId,
+            'articulo_id': espacio.id,
+            'cantidad': 1,
+            if (espacio.porPrioridad) 'por_prioridad': true,
+          },
           for (final eleccion in elegidos) eleccion.toJson(),
         ],
       };

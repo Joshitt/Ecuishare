@@ -99,6 +99,28 @@ void main() {
     expect(_continuarHabilitado(tester), isTrue);
   });
 
+  testWidgets('el espacio que tiene alguien de nivel inferior va marcado "Por prioridad" (RF-92)', (tester) async {
+    await _abrir(
+      tester,
+      _CatalogoFalso()
+        ..alPedir = () async => const [
+              Espacio(id: 1, nombre: 'Sala 01', area: 'Logística'),
+              Espacio(id: 2, nombre: 'Auditorio', porPrioridad: true),
+            ],
+    );
+    await _llenar(tester);
+    await _tocarCampo(tester, TextosApp.espacio);
+
+    Finder marcaDe(String sala) => find.descendant(
+        of: find.widgetWithText(ListTile, sala), matching: find.text(TextosApp.porPrioridadEtiqueta));
+    expect(marcaDe('Auditorio'), findsOneWidget);
+    expect(marcaDe('Sala 01'), findsNothing);
+
+    await _tocar(tester, 'Auditorio');
+    // Elegido, el formulario lo sigue diciendo.
+    expect(find.text(TextosApp.porPrioridadEtiqueta), findsOneWidget);
+  });
+
   testWidgets('las fechas van antes que el espacio, que espera a la recogida y la devolución', (tester) async {
     var consultas = 0;
     await _abrir(tester, _CatalogoFalso()..alPedir = () async {

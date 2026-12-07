@@ -41,6 +41,14 @@ class _PaginaResumenState extends State<PaginaResumen> {
 
   Future<void> _confirmar() async {
     final vm = context.read<SolicitudVm>();
+    // RF-64: quitarle unidades a alguien no se puede deshacer; se pregunta antes de enviar.
+    if (vm.quitaUnidades) {
+      final aceptado = await showDialog<bool>(
+        context: context,
+        builder: (_) => const _Pregunta(TextosApp.avisoPrioridad, TextosApp.confirmarSolicitud),
+      );
+      if (aceptado != true || !mounted) return;
+    }
     await vm.confirmar();
     if (!mounted) return;
     if (vm.estadoEnvio == EstadoEnvio.enviado) context.pop(true);
@@ -51,7 +59,10 @@ class _PaginaResumenState extends State<PaginaResumen> {
 
   /// No se envía nada: al cerrarse las pantallas del evento se pierde lo capturado (RF-67).
   Future<void> _cancelar() async {
-    final confirmado = await showDialog<bool>(context: context, builder: (_) => const _Cancelacion());
+    final confirmado = await showDialog<bool>(
+      context: context,
+      builder: (_) => const _Pregunta(TextosApp.confirmarCancelacion, TextosApp.cancelarSolicitud),
+    );
     if (confirmado == true && mounted) context.pop(false);
   }
 
@@ -171,23 +182,23 @@ class _PaginaResumenState extends State<PaginaResumen> {
   }
 }
 
-class _Cancelacion extends StatelessWidget {
-  const _Cancelacion();
+/// Se cierra con `true` si se elige la acción y con `false` al volver.
+class _Pregunta extends StatelessWidget {
+  const _Pregunta(this.mensaje, this.accion);
+
+  final String mensaje;
+  final String accion;
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        content: const Text(TextosApp.confirmarCancelacion),
+        content: Text(mensaje),
         actions: [
           BotonApp(
             texto: TextosApp.volver,
             tipo: TipoBoton.texto,
             alPresionar: () => Navigator.of(context).pop(false),
           ),
-          BotonApp(
-            texto: TextosApp.cancelarSolicitud,
-            tipo: TipoBoton.texto,
-            alPresionar: () => Navigator.of(context).pop(true),
-          ),
+          BotonApp(texto: accion, tipo: TipoBoton.texto, alPresionar: () => Navigator.of(context).pop(true)),
         ],
       );
 }

@@ -5,12 +5,13 @@ import '../servicios/servicio_catalogo.dart';
 import 'repositorio_sesion.dart';
 
 abstract class RepositorioCatalogo {
-  /// Espacios libres entre la recogida y la devolución (RF-38).
+  /// Espacios que se pueden pedir entre la recogida y la devolución: libres primero y
+  /// después los que van por prioridad (RF-38, RF-92).
   Future<List<Espacio>> espaciosDisponibles(DateTime recogida, DateTime devolucion);
 }
 
 abstract class RepositorioRecursos {
-  /// Equipo y material libres entre la recogida y la devolución (RF-38, RF-68).
+  /// Equipo y material que se pueden pedir entre la recogida y la devolución (RF-38, RF-68, RF-92).
   Future<List<Recurso>> recursosDisponibles(DateTime recogida, DateTime devolucion);
 }
 
@@ -24,11 +25,14 @@ class RepositorioCatalogoApi implements RepositorioCatalogo, RepositorioRecursos
   Future<List<Espacio>> espaciosDisponibles(DateTime recogida, DateTime devolucion) async {
     final espacios = <Espacio>[];
     for (final articulo in await _catalogo(recogida, devolucion)) {
-      if (articulo['tipo_categoria'] == 'espacio' && (articulo['libres'] as int) > 0) {
+      if (articulo['tipo_categoria'] == 'espacio' && _solicitable(articulo)) {
         espacios.add(Espacio.fromJson(articulo));
       }
     }
-    return espacios;
+    return [
+      ...espacios.where((espacio) => !espacio.porPrioridad),
+      ...espacios.where((espacio) => espacio.porPrioridad),
+    ];
   }
 
   @override
@@ -37,10 +41,14 @@ class RepositorioCatalogoApi implements RepositorioCatalogo, RepositorioRecursos
     for (final fila in await _catalogo(recogida, devolucion, agrupado: true)) {
       // Un servidor sin agrupación daría una tarjeta por artículo de cada área.
       if (fila['areas'] == null) throw const FuncionNoDisponible();
-      if (fila['tipo_categoria'] != 'espacio' && (fila['libres'] as int) > 0) recursos.add(Recurso.fromJson(fila));
+      if (fila['tipo_categoria'] != 'espacio' && _solicitable(fila)) recursos.add(Recurso.fromJson(fila));
     }
     return recursos;
   }
+
+  /// Hay unidades libres o por prioridad (un servidor sin prioridad no manda ese dato).
+  bool _solicitable(Map<String, dynamic> fila) =>
+      (fila['libres'] as int) + (fila['por_prioridad'] as int? ?? 0) > 0;
 
   /// El servidor no filtra por tipo, así que se piden todas las páginas.
   Future<List<Map<String, dynamic>>> _catalogo(DateTime recogida, DateTime devolucion, {bool agrupado = false}) async {

@@ -21,6 +21,7 @@ class Recurso {
     required this.categoriaId,
     required this.porCantidad,
     required this.libres,
+    this.porPrioridad = 0,
     this.categoria = '',
     this.tipo = TipoRecurso.equipo,
     this.numeroInventario = '',
@@ -38,6 +39,7 @@ class Recurso {
         tipo: json['tipo_categoria'] == 'material' ? TipoRecurso.material : TipoRecurso.equipo,
         porCantidad: json['tipo'] == 'homogenea',
         libres: json['libres'] as int,
+        porPrioridad: json['por_prioridad'] as int? ?? 0,
         numeroInventario: json['numero_inventario'] as String? ?? '',
         numerosInventario: List.unmodifiable((json['numeros_inventario'] as List? ?? const []).cast<String>()),
         caracteristicas: json['caracteristicas'] as String? ?? '',
@@ -54,6 +56,12 @@ class Recurso {
   /// Unidades libres en el intervalo, sumadas de todas las áreas.
   final int libres;
 
+  /// Unidades que tiene alguien de nivel inferior y se pueden pedir por prioridad (RF-64).
+  final int porPrioridad;
+
+  /// Cuántas se pueden pedir en total.
+  int get solicitables => libres + porPrioridad;
+
   final String numeroInventario;
 
   /// Los de los artículos de un recurso por cantidad; no se muestran, sirven para buscar (RF-38.4).
@@ -62,7 +70,7 @@ class Recurso {
   final String caracteristicas;
   final List<AreaRecurso> areas;
 
-  /// El mismo recurso cuando ya no le queda ninguna unidad libre.
+  /// El mismo recurso cuando ya no le queda ninguna unidad que pedir.
   Recurso sinLibres() => Recurso(
         id: id,
         nombre: nombre,

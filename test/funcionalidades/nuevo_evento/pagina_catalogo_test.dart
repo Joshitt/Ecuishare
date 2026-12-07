@@ -151,6 +151,32 @@ void main() {
     expect(tester.widget<IconButton>(boton).onPressed, isNull);
   });
 
+  testWidgets('separa lo disponible de lo que se pide por prioridad y el "+" llega a la suma (RF-92)', (tester) async {
+    await _abrir(
+      tester,
+      _Recursos()
+        ..alPedir = () async => const [
+              Recurso(id: 4, nombre: 'Silla', categoriaId: 9, porCantidad: true, libres: 1, porPrioridad: 2),
+              Recurso(id: 5, nombre: 'Cámara', categoriaId: 7, porCantidad: false, libres: 0, porPrioridad: 1),
+            ],
+    );
+
+    expect(find.text(TextosApp.disponibles(1)), findsOneWidget);
+    expect(find.text(TextosApp.porPrioridad(2)), findsOneWidget);
+    // La unidad suelta no está libre: solo lleva la marca.
+    expect(find.text(TextosApp.porPrioridadEtiqueta), findsOneWidget);
+
+    final mas = find.byTooltip(TextosApp.pedirUnaMas);
+    for (var toques = 0; toques < 3; toques++) {
+      await _tocar(tester, mas);
+    }
+    await _tocar(tester, find.byType(Checkbox));
+
+    expect(find.text('3'), findsOneWidget);
+    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+    expect(find.text(TextosApp.pidesYHay(3, 1)), findsNothing);
+  });
+
   testWidgets('al tocar una tarjeta se ven completas sus características', (tester) async {
     await _abrir(tester, _Recursos());
     int? lineas() => tester.widget<Text>(find.text('Sensor de 24 MP')).maxLines;

@@ -193,6 +193,11 @@ abstract final class TextosApp {
   static const espacioNoDisponible = 'El espacio ya no está disponible. Elige otro para continuar.';
   static const elegirOtroEspacio = 'Elegir otro espacio';
 
+  // Solicitar por prioridad (RF-64, RF-92)
+  static String porPrioridad(int total) => '$total por prioridad';
+  static const porPrioridadEtiqueta = 'Por prioridad';
+  static const avisoPrioridad = 'Se le quitarán unidades a otra persona. No se puede deshacer.';
+
   // Perfil (RF-08)
   static const perfil = 'Perfil';
   static const cerrarSesion = 'Cerrar sesión';

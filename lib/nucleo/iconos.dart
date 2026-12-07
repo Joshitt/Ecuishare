@@ -20,6 +20,7 @@ abstract final class IconosApp {
   static const equipo = FontAwesomeIcons.laptop;
   static const material = FontAwesomeIcons.boxOpen;
   static const quitar = FontAwesomeIcons.minus;
+  static const prioridad = FontAwesomeIcons.anglesUp;
 
   // Datos de un evento
   static const horario = FontAwesomeIcons.clock;

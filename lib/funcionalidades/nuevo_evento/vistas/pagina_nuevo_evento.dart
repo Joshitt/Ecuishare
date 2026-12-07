@@ -96,7 +96,11 @@ class PaginaNuevoEvento extends StatelessWidget {
                 etiqueta: TextosApp.espacio,
                 icono: IconosApp.lugar,
                 valor: vm.espacio?.nombre,
-                ayuda: vm.puedeElegirEspacio ? null : TextosApp.primeroFechas,
+                ayuda: !vm.puedeElegirEspacio
+                    ? TextosApp.primeroFechas
+                    : (vm.espacio?.porPrioridad ?? false)
+                        ? TextosApp.porPrioridadEtiqueta
+                        : null,
                 alTocar: vm.puedeElegirEspacio ? () => elegirEspacio(context, vm) : null,
               ),
               const SizedBox(height: Dimensiones.espacioL),
