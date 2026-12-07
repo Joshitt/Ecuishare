@@ -16,6 +16,8 @@ Estado: `Pendiente` = hay que decidir o corregir; `Hecho` = ya aplicado.
 | 4 | **RF-04:** el mensaje genérico sin excepciones. | Con la **contraseña correcta** pero la cuenta no lista, el backend responde **403** `CORREO_NO_VERIFICADO` o `CUENTA_EN_REVISION` y la app muestra el mensaje del servidor. No revela cuentas a quien no tenga la contraseña. | Añadir esta excepción a RF-04 (y a RF-56) en la ERS; está en el backend como SC-003 (ALE-06) pero no en la ERS. | Pendiente |
 | 5 | **RF-06.3:** en la app móvil, el Encargado de Área accede a las funciones de solicitante (RF-37). | La app es **solo para el usuario final**. No se probó qué pasa si un Encargado de Área inicia sesión en ella: la app hoy no valida el rol. | Decidir si el Encargado de Área usará la app. Si no, corregir RF-06.3. Si sí, añadir la historia. | Pendiente |
 | 6 | **RF-01.3:** la pantalla ofrece acceso a la recuperación de contraseña. | Los enlaces «¿Olvidaste tu contraseña?» y «Crear cuenta» **no existen todavía** en la pantalla; llegan con las historias #5 y #4. El código de institución (chip «Cambiar») llega en la #22. | Nada en la ERS; solo no dar por cumplido RF-01.3 hasta la #5. | Pendiente |
+| 7 | **RF-08:** al cerrar sesión se invalida el *token* en el servidor; un uso posterior responde 401. | Definido en la historia #3: **sin red o con el servidor caído** la app cierra la sesión y borra los tokens del teléfono, pero el servidor **no se entera** y el *token* de refresco sigue vigente hasta vencer (30 días). No se reintenta después. | Añadir esta excepción a RF-08 en la ERS, o crear una historia que reintente la invalidación. | Pendiente |
+| 8 | **RF-56.1:** el registro solicita nombre completo, correo y contraseña. | Definido en la historia #4: el registro pide **nombre y apellidos por separado**, correo, contraseña con confirmación y **teléfono opcional**, además de la casilla de términos (todavía sin documentos ni enlaces). | Actualizar RF-56.1 y el diseño de `Movil.txt`, que tiene un solo campo «Nombre completo». | Pendiente |
 
 ## 2. Backend que contradice la regla del punto 1
 
@@ -24,9 +26,11 @@ Estado: `Pendiente` = hay que decidir o corregir; `Hecho` = ya aplicado.
 | `app/Services/Registro/EstadoAccesoCuenta.php:91` | El mensaje de `CUENTA_EN_REVISION` decía «tu encargado de área debe asignarte tu nivel». | Ahora dice «el administrador de tu institución debe asignarte tu nivel». Falta commitear en `ecuishare-web3`. | Hecho (sin commit) |
 | `routes/panel/area.php:70-71` y `CuentasPorActivarController` | El **Encargado de Área** también puede asignar nivel y activar cuentas de los usuarios de su área (`/area/cuentas-por-activar`). | Si solo debe hacerlo el Administrador de Institución, quitar esa ruta y su pantalla. | Pendiente |
 | `app/Http/Controllers/Web/Registro/CuentaController.php:8` y `tests/Feature/ModeloTres/AltaAccesoModeloTresTest.php:152` | Los comentarios dicen que el Encargado de Área pone la contraseña o activa la cuenta. | Revisar y actualizar los comentarios y las pruebas según lo que se decida arriba. | Pendiente |
+| Registro del usuario final (historia #4) | El área era obligatoria y los textos nombraban al encargado de área. | Área opcional, contraseña con letra y número, y textos que nombran al administrador de la institución (correo, aviso, respuesta, mensaje de cuenta en revisión y página de verificación). Falta commitear en `ecuishare-web3`. | Hecho (sin commit) |
 
 ## 3. Decisiones de la app sin choque directo, pero no documentadas en la ERS
 
+- **Contraseña al registrarse:** la app admite de 8 a **20** caracteres, con letra y número. El servidor admite hasta 72, y el inicio de sesión no pone límite.
 - **Saludo:** «¡HOLA, <NOMBRE>!» en mayúsculas, solo con el `nombre` del perfil (sin apellidos).
 - **Correo válido:** formato `algo@dominio.ext`; la validación real es del servidor.
 - **Error de conexión:** un solo mensaje, «No se pudo conectar. Revisa tu conexión e inténtalo de nuevo», para cualquier fallo que no sea de credenciales, cuenta pendiente o límite de intentos.
