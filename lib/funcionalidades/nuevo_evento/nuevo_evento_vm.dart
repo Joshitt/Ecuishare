@@ -29,6 +29,9 @@ class NuevoEventoVm extends ChangeNotifier {
   /// Número de la consulta vigente: las respuestas anteriores se descartan.
   int _consulta = 0;
 
+  String get nombre => _nombre;
+  String get objetivo => _objetivo;
+  String get justificacion => _justificacion;
   DateTime? get inicio => _inicio;
   DateTime? get fin => _fin;
   DateTime? get recogida => _recogida;

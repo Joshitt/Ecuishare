@@ -148,7 +148,23 @@ abstract final class TextosApp {
 
   // Catálogo (Movil.txt)
   static const catalogoRecursos = 'Catálogo de recursos';
-  static const catalogoEnConstruccion = 'Muy pronto podrás elegir aquí el equipo y el material';
+  static const todoATuAlcance = 'TODO A TU ALCANCE';
+  static const subtituloCatalogo = 'Encuentra lo que necesita tu evento.';
+  static const tipoEquipo = 'EQUIPO';
+  static const tipoMaterial = 'MATERIAL';
+  static String numeroInventario(String numero) => 'Inventario: $numero';
+  static String disponibles(int total) => '$total ${total == 1 ? 'disponible' : 'disponibles'}';
+  static const pedirUnaMas = 'Pedir una más';
+  static const pedirUnaMenos = 'Pedir una menos';
+  static const sinRecursos = 'No hay equipo ni material disponible entre la recogida y la devolución';
+  static const seleccionAjustada = 'Ajustamos lo que elegiste a lo que está disponible.';
+
+  // Resumen y envío de la solicitud (RF-59)
+  static const resumen = 'Resumen';
+  static const soloEspacio = 'Solo el espacio, sin equipo ni material';
+  static String cantidadUnidades(int total) => '$total ${total == 1 ? 'unidad' : 'unidades'}';
+  static const confirmarSolicitud = 'Confirmar solicitud';
+  static const solicitudEnviada = 'Tu solicitud quedó pendiente de aprobación';
 
   // Perfil (RF-08)
   static const perfil = 'Perfil';

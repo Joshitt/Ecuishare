@@ -11,6 +11,7 @@ import '../../../nucleo/rutas.dart';
 import '../../../nucleo/tema/dimensiones.dart';
 import '../../../nucleo/textos.dart';
 import '../nuevo_evento_vm.dart';
+import '../solicitud_vm.dart';
 import 'campo_seleccion.dart';
 import 'elegir_fecha_hora.dart';
 import 'hoja_espacios.dart';
@@ -32,6 +33,12 @@ class PaginaNuevoEvento extends StatelessWidget {
     }
     final elegido = await hoja;
     if (elegido != null) vm.elegirEspacio(elegido);
+  }
+
+  Future<void> _continuar(BuildContext context) async {
+    if (!context.read<NuevoEventoVm>().comprobar()) return;
+    final enviada = await context.push<bool>(Rutas.catalogo, extra: context.read<SolicitudVm>());
+    if (enviada == true && context.mounted) context.pop(true);
   }
 
   @override
@@ -108,11 +115,7 @@ class PaginaNuevoEvento extends StatelessWidget {
               const SizedBox(height: Dimensiones.espacioL),
               BotonApp(
                 texto: TextosApp.continuar,
-                alPresionar: vm.puedeContinuar
-                    ? () {
-                        if (vm.comprobar()) context.push(Rutas.catalogo);
-                      }
-                    : null,
+                alPresionar: vm.puedeContinuar ? () => _continuar(context) : null,
               ),
             ],
           ),

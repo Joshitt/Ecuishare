@@ -1,5 +1,6 @@
 import '../modelos/detalle_evento.dart';
 import '../modelos/evento.dart';
+import '../modelos/nueva_solicitud.dart';
 import '../servicios/servicio_eventos.dart';
 import 'repositorio_sesion.dart';
 
@@ -13,7 +14,12 @@ abstract class RepositorioDetalleEvento {
   Future<DetalleEvento> detalle(int id);
 }
 
-class RepositorioEventosApi implements RepositorioEventos, RepositorioDetalleEvento {
+abstract class RepositorioNuevaSolicitud {
+  /// Envía un evento a aprobación (RF-59). Con la misma [clave] no se registra dos veces.
+  Future<void> registrar(NuevaSolicitud solicitud, {required String clave});
+}
+
+class RepositorioEventosApi implements RepositorioEventos, RepositorioDetalleEvento, RepositorioNuevaSolicitud {
   RepositorioEventosApi(this._servicio, this._sesion);
 
   final ServicioEventos _servicio;
@@ -33,6 +39,10 @@ class RepositorioEventosApi implements RepositorioEventos, RepositorioDetalleEve
     } while (pagina <= ultima);
     return eventos;
   }
+
+  @override
+  Future<void> registrar(NuevaSolicitud solicitud, {required String clave}) =>
+      _sesion.conAcceso((token) => _servicio.registrar(token, solicitud.toJson(), clave: clave));
 
   @override
   Future<DetalleEvento> detalle(int id) async {

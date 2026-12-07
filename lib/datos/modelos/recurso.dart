@@ -1,0 +1,61 @@
+enum TipoRecurso { equipo, material }
+
+/// Un área con unidades libres de un recurso.
+class AreaRecurso {
+  const AreaRecurso({required this.id, required this.nombre, required this.libres});
+
+  factory AreaRecurso.fromJson(Map<String, dynamic> json) =>
+      AreaRecurso(id: json['id'] as int, nombre: json['nombre'] as String? ?? '', libres: json['libres'] as int);
+
+  final int id;
+  final String nombre;
+  final int libres;
+}
+
+/// Equipo o material que se puede pedir para un evento (RF-38). Lo que va por
+/// cantidad es un recurso por nombre; lo demás, una unidad concreta (RF-68).
+class Recurso {
+  const Recurso({
+    required this.id,
+    required this.nombre,
+    required this.categoriaId,
+    required this.porCantidad,
+    required this.libres,
+    this.categoria = '',
+    this.tipo = TipoRecurso.equipo,
+    this.numeroInventario = '',
+    this.caracteristicas = '',
+    this.areas = const [],
+  });
+
+  /// [json] es un elemento de `data` de `GET /articulos?agrupado=1`.
+  factory Recurso.fromJson(Map<String, dynamic> json) => Recurso(
+        id: json['id'] as int,
+        nombre: json['nombre'] as String,
+        categoriaId: json['categoria_id'] as int,
+        categoria: json['categoria'] as String? ?? '',
+        tipo: json['tipo_categoria'] == 'material' ? TipoRecurso.material : TipoRecurso.equipo,
+        porCantidad: json['tipo'] == 'homogenea',
+        libres: json['libres'] as int,
+        numeroInventario: json['numero_inventario'] as String? ?? '',
+        caracteristicas: json['caracteristicas'] as String? ?? '',
+        areas: List.unmodifiable((json['areas'] as List).cast<Map<String, dynamic>>().map(AreaRecurso.fromJson)),
+      );
+
+  final int id;
+  final String nombre;
+  final int categoriaId;
+  final String categoria;
+  final TipoRecurso tipo;
+  final bool porCantidad;
+
+  /// Unidades libres en el intervalo, sumadas de todas las áreas.
+  final int libres;
+
+  final String numeroInventario;
+  final String caracteristicas;
+  final List<AreaRecurso> areas;
+
+  /// Identifica al recurso entre una consulta del catálogo y otra.
+  String get clave => porCantidad ? '$categoriaId|${nombre.toLowerCase()}' : '#$id';
+}

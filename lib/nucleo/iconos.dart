@@ -16,6 +16,11 @@ abstract final class IconosApp {
   static const telefono = FontAwesomeIcons.phone;
   static const cerrarSesion = FontAwesomeIcons.arrowRightFromBracket;
 
+  // Recursos del catálogo
+  static const equipo = FontAwesomeIcons.laptop;
+  static const material = FontAwesomeIcons.boxOpen;
+  static const quitar = FontAwesomeIcons.minus;
+
   // Datos de un evento
   static const horario = FontAwesomeIcons.clock;
   static const lugar = FontAwesomeIcons.locationDot;

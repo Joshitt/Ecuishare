@@ -1,5 +1,6 @@
 import 'package:app/datos/modelos/espacio.dart';
 import 'package:app/datos/modelos/evento.dart';
+import 'package:app/datos/modelos/recurso.dart';
 import 'package:app/datos/modelos/sesion.dart';
 import 'package:app/datos/repositorios/repositorio_autenticacion.dart';
 import 'package:app/datos/repositorios/repositorio_catalogo.dart';
@@ -35,6 +36,11 @@ class _UnaSala implements RepositorioCatalogo {
       const [Espacio(id: 1, nombre: 'Sala 01')];
 }
 
+class _SinRecursos implements RepositorioRecursos {
+  @override
+  Future<List<Recurso>> recursosDisponibles(DateTime recogida, DateTime devolucion) async => const [];
+}
+
 void main() {
   testWidgets('de Mis eventos al formulario y al catálogo; al volver se conservan los datos', (tester) async {
     tester.view.physicalSize = const Size(600, 2000);
@@ -49,6 +55,7 @@ void main() {
         autenticacion: _RepositorioFalso(),
         eventos: _SinEventos(),
         catalogo: _UnaSala(),
+        recursos: _SinRecursos(),
         elegirFecha: (_, _) async => fechas.removeAt(0),
       ),
     ));

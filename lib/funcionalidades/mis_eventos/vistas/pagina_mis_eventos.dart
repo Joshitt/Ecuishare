@@ -37,6 +37,14 @@ class _PaginaMisEventosState extends State<PaginaMisEventos> {
     if (mounted && vm.estado == EstadoMisEventos.sesionVencida) context.go(Rutas.inicio);
   }
 
+  Future<void> _anadirEvento() async {
+    // El formulario se cierra con `true` cuando la solicitud quedó enviada.
+    final enviada = await context.push<bool>(Rutas.nuevoEvento);
+    if (enviada != true || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(TextosApp.solicitudEnviada)));
+    await _cargar();
+  }
+
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
@@ -60,7 +68,7 @@ class _PaginaMisEventosState extends State<PaginaMisEventos> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensiones.radioL)),
                   ),
                   icon: const FaIcon(IconosApp.agregar, size: Dimensiones.iconoM),
-                  onPressed: () => context.push(Rutas.nuevoEvento),
+                  onPressed: _anadirEvento,
                 ),
               ],
             ),

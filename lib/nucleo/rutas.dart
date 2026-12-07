@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -30,9 +31,11 @@ import '../funcionalidades/mis_eventos/mis_eventos_vm.dart';
 import '../funcionalidades/mis_eventos/vistas/pagina_detalle_evento.dart';
 import '../funcionalidades/mis_eventos/vistas/pagina_mis_eventos.dart';
 import '../funcionalidades/nuevo_evento/nuevo_evento_vm.dart';
+import '../funcionalidades/nuevo_evento/solicitud_vm.dart';
 import '../funcionalidades/nuevo_evento/vistas/elegir_fecha_hora.dart';
 import '../funcionalidades/nuevo_evento/vistas/pagina_catalogo.dart';
 import '../funcionalidades/nuevo_evento/vistas/pagina_nuevo_evento.dart';
+import '../funcionalidades/nuevo_evento/vistas/pagina_resumen.dart';
 import '../funcionalidades/perfil/perfil_vm.dart';
 import '../funcionalidades/perfil/vistas/pagina_perfil.dart';
 import 'almacen_tokens_cifrado.dart';
@@ -54,9 +57,10 @@ abstract final class Rutas {
   static const detalleEvento = '/eventos/:id';
   static String detalleDe(int id) => '/eventos/$id';
 
-  /// Datos de un evento nuevo (RF-37) y, encima, su catálogo.
+  /// Datos de un evento nuevo (RF-37) y, encima, su catálogo y su resumen.
   static const nuevoEvento = '/nuevo-evento';
   static const catalogo = '/nuevo-evento/catalogo';
+  static const resumen = '/nuevo-evento/resumen';
 
   /// Pantalla de desarrollo (prueba de conexión y estilos).
   static const vitrina = '/vitrina';
@@ -68,8 +72,15 @@ RepositorioAutenticacion _repositorioAutenticacion() =>
 RepositorioEventosApi _repositorioEventos(RepositorioSesion sesion) =>
     RepositorioEventosApi(ServicioEventos(ClienteApi()), sesion);
 
-RepositorioCatalogo _repositorioCatalogo(RepositorioSesion sesion) =>
+RepositorioCatalogoApi _repositorioCatalogo(RepositorioSesion sesion) =>
     RepositorioCatalogoApi(ServicioCatalogo(ClienteApi()), sesion);
+
+/// Pantallas apiladas sobre el formulario: reciben de él lo capturado.
+GoRoute _rutaDeSolicitud(String ruta, Widget pagina) => GoRoute(
+      path: ruta,
+      redirect: (context, state) => state.extra is SolicitudVm ? null : Rutas.arranque,
+      builder: (context, state) => ChangeNotifierProvider.value(value: state.extra! as SolicitudVm, child: pagina),
+    );
 
 /// Mapa de navegación de la app (go_router).
 /// Los parámetros permiten a las pruebas usar repositorios falsos.
@@ -80,6 +91,8 @@ GoRouter crearEnrutador({
   RepositorioEventos? eventos,
   RepositorioDetalleEvento? detalle,
   RepositorioCatalogo? catalogo,
+  RepositorioRecursos? recursos,
+  RepositorioNuevaSolicitud? solicitudes,
   SelectorFechaHora elegirFecha = elegirFechaHora,
 }) {
   // Una sola para toda la app: así las peticiones que vencen a la vez comparten la renovación.
@@ -131,12 +144,22 @@ GoRouter crearEnrutador({
       // El catálogo se apila sobre el formulario: al volver, lo escrito sigue ahí.
       GoRoute(
         path: Rutas.nuevoEvento,
-        builder: (context, state) => ChangeNotifierProvider(
-          create: (_) => NuevoEventoVm(catalogo ?? _repositorioCatalogo(sesion)),
+        builder: (context, state) => MultiProvider(
+          providers: [
+            ChangeNotifierProvider(create: (_) => NuevoEventoVm(catalogo ?? _repositorioCatalogo(sesion))),
+            ChangeNotifierProvider(
+              create: (context) => SolicitudVm(
+                context.read<NuevoEventoVm>(),
+                recursos ?? _repositorioCatalogo(sesion),
+                solicitudes ?? _repositorioEventos(sesion),
+              ),
+            ),
+          ],
           child: PaginaNuevoEvento(elegirFecha: elegirFecha),
         ),
       ),
-      GoRoute(path: Rutas.catalogo, builder: (context, state) => const PaginaCatalogo()),
+      _rutaDeSolicitud(Rutas.catalogo, const PaginaCatalogo()),
+      _rutaDeSolicitud(Rutas.resumen, const PaginaResumen()),
       // Pantallas con sesión: comparten la barra inferior y cada pestaña conserva su estado.
       StatefulShellRoute.indexedStack(
         builder: (context, state, pestanas) => MarcoNavegacion(pestanas: pestanas),

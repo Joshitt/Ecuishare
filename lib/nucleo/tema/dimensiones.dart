@@ -22,6 +22,9 @@ abstract final class Dimensiones {
   /// Recuadro con el día y el mes de un evento.
   static const bloqueFecha = 56.0;
 
+  /// Recuadro con el icono de un recurso del catálogo.
+  static const bloqueIcono = 56.0;
+
   // Iconos
   static const iconoS = 16.0;
   static const iconoM = 20.0;
