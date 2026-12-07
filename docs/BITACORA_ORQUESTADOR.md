@@ -32,7 +32,7 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 | 6a lista de eventos | hecha (123 pruebas) | `feat(eventos)` 6a | sin cambios |
 | 6b detalle | hecha (138 app, 469 backend) | `feat(eventos)` 6b | `d6c42dc` |
 | 7a datos del evento | hecha (159 app, 471 backend) | `feat(eventos)` 7a | `43d0cc2` |
-| 7b recursos y confirmar | en curso | | |
+| 7b recursos y confirmar | hecha (178 app, 473 backend) | `feat(eventos)` 7b | `RF-38` agrupa el catálogo |
 | 7c buscar y filtrar | pendiente | | |
 | 8 área de procedencia | pendiente | | |
 | 9 cobertura parcial | pendiente | | |
@@ -56,6 +56,9 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 | 7a | `scripts/definitiva/instalar.php`, `sembrar-demo.php` | 31 migraciones; una sala por institución |
 | 7a | `EsquemaDefinitivoTest.php`, `validar-correo-contacto.php` | expectativas actualizadas por la columna nueva |
 | 7a | `CatalogoApiTest.php`, `PantallasInventarioModeloTresTest.php` | pruebas nuevas |
+| 7b | `CatalogoController.php`, `CatalogoDefinitivoService.php`, `Articulo.php` | catálogo agrupado (`agrupado=1`) |
+| 7b | `SolicitudDefinitivaService.php` | renglón por `nombre`, repartido entre áreas |
+| 7b | `CatalogoApiTest.php`, `SolicitudesApiTest.php` | pruebas nuevas |
 
 ## Decisiones
 
@@ -65,6 +68,9 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
   rompía la lista de la 6a.
 - 7a: tipo = `es_espacio` / `es_material` / ninguno (equipo). Solo botón "+" (sin "Añadir evento" en el estado vacío).
   RF-37.6 sin resolver: el catálogo responde 403 al Encargado de Área.
+- 7b: si baja la disponibilidad se reduce lo elegido y se avisa (la 9 lo cambia); un reintento por red repite la
+  `Idempotency-Key`; el espacio va como renglón y su nombre como `lugar`. Límites: respuesta perdida y pedido
+  cambiado puede crear una segunda solicitud; un 429 se muestra como error de conexión.
 
 ## Migraciones
 
@@ -86,6 +92,9 @@ Avisar en la solicitud de integración: el `CLAUDE.md` del backend reserva las m
   cancelación parcial. El VPS necesita el cambio del backend o el detalle sale "no disponible".
 - 7a: marcar en la web una categoría como "Espacio para eventos" (la base local no tiene la sala nueva) y revisar
   botón "+", fechas, errores y lista de espacios.
+- 7b: probar contra el VPS exige desplegar antes el backend; capturar características de las unidades; tarjeta en
+  teléfono angosto; confirmar de verdad; reintento con corte de red; atrás de Android; los espacios deben estar en
+  categorías "por unidad".
 
 ## Incidentes
 
@@ -98,3 +107,5 @@ Avisar en la solicitud de integración: el `CLAUDE.md` del backend reserva las m
 - 07/12 00:58: el primer intento de la migración 32 lo rechazó la guarda del backend (exige `APP_ENV=base_unica`) y no
   cambió nada. Aplicada desde el contenedor web con `-e APP_ENV=base_unica` y la cuenta `ecuishare_migraciones`
   (clave de `.local-definitiva/migrador`), el mismo entorno que usa `demo.py`.
+- 07/12: el servicio que autoriza los comandos dejó de responder tras la 7b y el trabajo se detuvo hasta que el
+  desarrollador escribió. Después se auditaron las llamadas de ese subagente: sin hallazgos.
