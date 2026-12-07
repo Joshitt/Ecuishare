@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../compartido/widgets/marco_navegacion.dart';
 import '../datos/repositorios/repositorio_autenticacion.dart';
 import '../datos/repositorios/repositorio_conexion.dart';
 import '../datos/servicios/servicio_autenticacion.dart';
@@ -12,6 +13,8 @@ import '../funcionalidades/autenticacion/vistas/pagina_inicio_sesion.dart';
 import '../funcionalidades/diagnostico/diagnostico_vm.dart';
 import '../funcionalidades/diagnostico/vistas/pagina_vitrina.dart';
 import '../funcionalidades/mis_eventos/vistas/pagina_mis_eventos.dart';
+import '../funcionalidades/perfil/perfil_vm.dart';
+import '../funcionalidades/perfil/vistas/pagina_perfil.dart';
 import 'almacen_tokens_cifrado.dart';
 import 'red/cliente_api.dart';
 
@@ -23,6 +26,7 @@ abstract final class Rutas {
   static const arranque = '/arranque';
 
   static const misEventos = '/mis-eventos';
+  static const perfil = '/perfil';
 
   /// Pantalla de desarrollo (prueba de conexión y estilos).
   static const vitrina = '/vitrina';
@@ -32,36 +36,58 @@ RepositorioAutenticacion _repositorioAutenticacion() =>
     RepositorioAutenticacionApi(ServicioAutenticacion(ClienteApi()), const AlmacenTokensCifrado());
 
 /// Mapa de navegación de la app (go_router).
-GoRouter crearEnrutador() => GoRouter(
-      initialLocation: Rutas.arranque,
-      routes: [
-        GoRoute(
-          path: Rutas.arranque,
-          builder: (context, state) => ChangeNotifierProvider(
-            create: (_) => ArranqueVm(_repositorioAutenticacion()),
-            child: const PaginaArranque(),
-          ),
+/// [autenticacion] permite a las pruebas usar un repositorio falso.
+GoRouter crearEnrutador({RepositorioAutenticacion? autenticacion}) {
+  RepositorioAutenticacion repositorio() => autenticacion ?? _repositorioAutenticacion();
+
+  return GoRouter(
+    initialLocation: Rutas.arranque,
+    routes: [
+      GoRoute(
+        path: Rutas.arranque,
+        builder: (context, state) => ChangeNotifierProvider(
+          create: (_) => ArranqueVm(repositorio()),
+          child: const PaginaArranque(),
         ),
-        GoRoute(
-          path: Rutas.inicio,
-          builder: (context, state) => ChangeNotifierProvider(
-            create: (_) => InicioSesionVm(_repositorioAutenticacion()),
-            child: const PaginaInicioSesion(),
-          ),
+      ),
+      GoRoute(
+        path: Rutas.inicio,
+        builder: (context, state) => ChangeNotifierProvider(
+          create: (_) => InicioSesionVm(repositorio()),
+          child: const PaginaInicioSesion(),
         ),
-        GoRoute(
-          path: Rutas.misEventos,
-          // Sin nombre (p. ej. al recargar en desarrollo) vuelve al arranque,
-          // que lo recupera de la sesión guardada.
-          redirect: (context, state) => state.extra is String ? null : Rutas.arranque,
-          builder: (context, state) => PaginaMisEventos(nombre: state.extra! as String),
+      ),
+      // Pantallas con sesión: comparten la barra inferior y cada pestaña conserva su estado.
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, pestanas) => MarcoNavegacion(pestanas: pestanas),
+        branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: Rutas.misEventos,
+              // Sin nombre (p. ej. al recargar en desarrollo) vuelve al arranque,
+              // que lo recupera de la sesión guardada.
+              redirect: (context, state) => state.extra is String ? null : Rutas.arranque,
+              builder: (context, state) => PaginaMisEventos(nombre: state.extra! as String),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: Rutas.perfil,
+              builder: (context, state) => ChangeNotifierProvider(
+                create: (_) => PerfilVm(repositorio()),
+                child: const PaginaPerfil(),
+              ),
+            ),
+          ]),
+        ],
+      ),
+      GoRoute(
+        path: Rutas.vitrina,
+        builder: (context, state) => ChangeNotifierProvider(
+          create: (_) => DiagnosticoVm(RepositorioConexionApi(ServicioConexion(ClienteApi()))),
+          child: const PaginaVitrina(),
         ),
-        GoRoute(
-          path: Rutas.vitrina,
-          builder: (context, state) => ChangeNotifierProvider(
-            create: (_) => DiagnosticoVm(RepositorioConexionApi(ServicioConexion(ClienteApi()))),
-            child: const PaginaVitrina(),
-          ),
-        ),
-      ],
-    );
+      ),
+    ],
+  );
+}

@@ -172,6 +172,48 @@ void main() {
     });
   });
 
+  // RF-08: cerrar sesión.
+  test('cerrar sesión pide invalidarla con el token de renovación y borra los tokens', () async {
+    final enviadas = <http.Request>[];
+    final almacen = _AlmacenFalso(renovacion: '36|renovacion')..acceso = '35|acceso';
+    final repo = RepositorioAutenticacionApi(
+      ServicioAutenticacion(ClienteApi(cliente: MockClient((peticion) async {
+        enviadas.add(peticion);
+        return http.Response('', 204);
+      }))),
+      almacen,
+    );
+
+    await repo.cerrarSesion();
+
+    expect(enviadas.single.method, 'POST');
+    expect(enviadas.single.url.path, endsWith('/auth/logout'));
+    expect(enviadas.single.headers['Authorization'], 'Bearer 36|renovacion');
+    expect(almacen.acceso, isNull);
+    expect(almacen.renovacion, isNull);
+  });
+
+  group('aunque el servidor no confirme, cerrar sesión borra los tokens y no da error', () {
+    final fallos = <String, Future<http.Response> Function()>{
+      'sin red': () async => throw http.ClientException('sin red'),
+      'HTTP 500': () async => http.Response('{"message":"Server Error"}', 500),
+      'HTTP 401': () async => http.Response('{"message":""}', 401),
+    };
+
+    fallos.forEach((caso, responder) {
+      test(caso, () async {
+        final almacen = _AlmacenFalso(renovacion: '36|renovacion');
+        final repo = RepositorioAutenticacionApi(
+          ServicioAutenticacion(ClienteApi(cliente: MockClient((_) => responder()))),
+          almacen,
+        );
+
+        await expectLater(repo.cerrarSesion(), completes);
+        expect(almacen.renovacion, isNull);
+      });
+    });
+  });
+
   // El servidor solo lo dice con la contraseña correcta (403), así que no revela qué cuentas existen.
   group('cuenta que existe pero todavía no puede entrar', () {
     const mensajes = {

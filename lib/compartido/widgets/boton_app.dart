@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../nucleo/tema/colores.dart';
 import '../../nucleo/tema/dimensiones.dart';
 
-enum TipoBoton { primario, secundario, texto }
+enum TipoBoton { primario, secundario, texto, peligro }
 
 /// Botón estándar de la app. El estilo viene del tema; aquí solo se elige el
 /// tipo. Con [cargando] muestra un indicador y no se puede presionar.
@@ -46,6 +47,18 @@ class BotonApp extends StatelessWidget {
       TipoBoton.primario => FilledButton(onPressed: accion, child: contenido),
       TipoBoton.secundario => OutlinedButton(onPressed: accion, child: contenido),
       TipoBoton.texto => TextButton(onPressed: accion, child: contenido),
+      // Acción que saca al usuario o deshace algo (p. ej. "Cerrar sesión", Movil.txt).
+      TipoBoton.peligro => OutlinedButton(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: ColoresApp.error,
+            backgroundColor: ColoresApp.superficie,
+            side: const BorderSide(color: ColoresApp.borde),
+            minimumSize: const Size.fromHeight(Dimensiones.alturaBotonAmplio),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensiones.radioL)),
+          ),
+          onPressed: accion,
+          child: contenido,
+        ),
     };
   }
 }

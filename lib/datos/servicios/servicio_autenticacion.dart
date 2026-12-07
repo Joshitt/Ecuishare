@@ -50,6 +50,10 @@ class ServicioAutenticacion {
     return jsonDecode(respuesta.body) as Map<String, dynamic>;
   }
 
+  /// `POST /auth/logout`: invalida el par completo. Se manda el token de renovación
+  /// porque el de acceso vence a los 15 minutos.
+  Future<void> cerrar(String tokenRenovacion) => _api.post('/auth/logout', token: tokenRenovacion);
+
   /// `GET /auth/perfil`: el login no trae el nombre, por eso se pide aparte.
   Future<Map<String, dynamic>> perfil(String tokenAcceso) async {
     final respuesta = await _api.get('/auth/perfil', token: tokenAcceso);

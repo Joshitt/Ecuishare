@@ -11,6 +11,9 @@ class _RepositorioFalso implements RepositorioAutenticacion {
   Future<Sesion?> Function() alRecuperar;
 
   @override
+  Future<void> cerrarSesion() async {}
+
+  @override
   Future<Sesion?> recuperarSesion() => alRecuperar();
 
   @override

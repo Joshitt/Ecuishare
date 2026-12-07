@@ -7,6 +7,9 @@ abstract class RepositorioAutenticacion {
 
   /// La sesión guardada, o `null` si hay que pedir la contraseña (RF-09).
   Future<Sesion?> recuperarSesion();
+
+  /// Invalida la sesión en el servidor y borra los tokens del teléfono (RF-08).
+  Future<void> cerrarSesion();
 }
 
 class RepositorioAutenticacionApi implements RepositorioAutenticacion {
@@ -40,5 +43,16 @@ class RepositorioAutenticacionApi implements RepositorioAutenticacion {
     await _almacen.guardar(acceso: acceso, renovacion: par['refresh_token'] as String);
     final perfil = await _servicio.perfil(acceso);
     return Sesion.fromJson(login: renovacion, perfil: perfil);
+  }
+
+  @override
+  Future<void> cerrarSesion() async {
+    final token = await _almacen.leerRenovacion();
+    try {
+      if (token != null) await _servicio.cerrar(token);
+    } on Object {
+      // Sin red se cierra igual: nadie debe poder usar la cuenta en este teléfono.
+    }
+    await _almacen.borrar();
   }
 }

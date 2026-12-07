@@ -11,9 +11,11 @@ abstract final class Dimensiones {
   // Bordes redondeados
   static const radioS = 8.0;
   static const radioM = 12.0;
+  static const radioL = 16.0;
 
   // Controles
   static const alturaBoton = 48.0;
+  static const alturaBotonAmplio = 52.0;
   static const grosorBorde = 1.0;
 
   // Iconos

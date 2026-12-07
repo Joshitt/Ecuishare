@@ -37,6 +37,11 @@ abstract final class TextosApp {
   static const sinEventosTitulo = '¡Aún no tienes eventos!';
   static const sinEventosMensaje = 'Crea tu primer evento presionando el botón de abajo';
 
+  // Perfil (RF-08)
+  static const perfil = 'Perfil';
+  static const cerrarSesion = 'Cerrar sesión';
+  static const confirmarCierreSesion = '¿Seguro que quieres cerrar sesión?';
+
   // Vitrina de estilos (pantalla de desarrollo)
   static const tituloVitrina = 'Vitrina de estilos';
 }
