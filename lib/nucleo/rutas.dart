@@ -4,16 +4,20 @@ import 'package:provider/provider.dart';
 import '../compartido/widgets/marco_navegacion.dart';
 import '../datos/repositorios/repositorio_autenticacion.dart';
 import '../datos/repositorios/repositorio_conexion.dart';
+import '../datos/repositorios/repositorio_recuperacion.dart';
 import '../datos/repositorios/repositorio_registro.dart';
 import '../datos/servicios/servicio_autenticacion.dart';
 import '../datos/servicios/servicio_conexion.dart';
+import '../datos/servicios/servicio_recuperacion.dart';
 import '../datos/servicios/servicio_registro.dart';
 import '../funcionalidades/autenticacion/arranque_vm.dart';
 import '../funcionalidades/autenticacion/crear_cuenta_vm.dart';
 import '../funcionalidades/autenticacion/inicio_sesion_vm.dart';
+import '../funcionalidades/autenticacion/restablecer_contrasena_vm.dart';
 import '../funcionalidades/autenticacion/vistas/pagina_arranque.dart';
 import '../funcionalidades/autenticacion/vistas/pagina_crear_cuenta.dart';
 import '../funcionalidades/autenticacion/vistas/pagina_inicio_sesion.dart';
+import '../funcionalidades/autenticacion/vistas/pagina_restablecer_contrasena.dart';
 import '../funcionalidades/diagnostico/diagnostico_vm.dart';
 import '../funcionalidades/diagnostico/vistas/pagina_vitrina.dart';
 import '../funcionalidades/mis_eventos/vistas/pagina_mis_eventos.dart';
@@ -30,6 +34,7 @@ abstract final class Rutas {
   static const arranque = '/arranque';
 
   static const crearCuenta = '/crear-cuenta';
+  static const restablecerContrasena = '/restablecer-contrasena';
   static const misEventos = '/mis-eventos';
   static const perfil = '/perfil';
 
@@ -41,8 +46,12 @@ RepositorioAutenticacion _repositorioAutenticacion() =>
     RepositorioAutenticacionApi(ServicioAutenticacion(ClienteApi()), const AlmacenTokensCifrado());
 
 /// Mapa de navegación de la app (go_router).
-/// [autenticacion] y [registro] permiten a las pruebas usar repositorios falsos.
-GoRouter crearEnrutador({RepositorioAutenticacion? autenticacion, RepositorioRegistro? registro}) {
+/// Los parámetros permiten a las pruebas usar repositorios falsos.
+GoRouter crearEnrutador({
+  RepositorioAutenticacion? autenticacion,
+  RepositorioRegistro? registro,
+  RepositorioRecuperacion? recuperacion,
+}) {
   RepositorioAutenticacion repositorio() => autenticacion ?? _repositorioAutenticacion();
 
   return GoRouter(
@@ -67,6 +76,15 @@ GoRouter crearEnrutador({RepositorioAutenticacion? autenticacion, RepositorioReg
         builder: (context, state) => ChangeNotifierProvider(
           create: (_) => CrearCuentaVm(registro ?? RepositorioRegistroApi(ServicioRegistro(ClienteApi()))),
           child: const PaginaCrearCuenta(),
+        ),
+      ),
+      GoRoute(
+        path: Rutas.restablecerContrasena,
+        builder: (context, state) => ChangeNotifierProvider(
+          create: (_) => RestablecerContrasenaVm(
+            recuperacion ?? RepositorioRecuperacionApi(ServicioRecuperacion(ClienteApi())),
+          ),
+          child: const PaginaRestablecerContrasena(),
         ),
       ),
       // Pantallas con sesión: comparten la barra inferior y cada pestaña conserva su estado.

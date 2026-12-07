@@ -51,6 +51,14 @@ class PaginaInicioSesion extends StatelessWidget {
                     esContrasena: true,
                     alCambiar: vm.cambiarContrasena,
                   ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: BotonApp(
+                      texto: TextosApp.olvidasteContrasena,
+                      tipo: TipoBoton.texto,
+                      alPresionar: () => context.push(Rutas.restablecerContrasena),
+                    ),
+                  ),
                   if (vm.mensajeError != null) ...[
                     const SizedBox(height: Dimensiones.espacioM),
                     AvisoLinea(mensaje: vm.mensajeError!),

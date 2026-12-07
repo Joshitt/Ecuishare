@@ -9,6 +9,7 @@ abstract final class TextosApp {
   static const cancelar = 'Cancelar';
   static const cargando = 'Cargando…';
   static const entorno = 'Entorno';
+  static const funcionNoDisponible = 'Esta función no está disponible por ahora.';
 
   // Prueba de conexión (pantalla de desarrollo)
   static const probarConexion = 'Probar conexión con el servidor';
@@ -24,6 +25,14 @@ abstract final class TextosApp {
   static const credencialesIncorrectas = 'Correo o contraseña incorrectos';
   static const demasiadosIntentos = 'Demasiados intentos. Inténtalo de nuevo en un momento.';
   static const errorConexion = 'No se pudo conectar. Revisa tu conexión e inténtalo de nuevo';
+
+  // Restablecer contraseña (RF-05)
+  static const olvidasteContrasena = '¿Olvidaste tu contraseña?';
+  static const restablecerContrasena = 'Restablecer contraseña';
+  static const enviarEnlace = 'Enviar enlace';
+  // El mismo aviso exista o no la cuenta (RF-05).
+  static const enlaceEnviado =
+      'Si existe una cuenta activa y verificada con ese correo, recibirás un enlace para restablecer tu contraseña.';
 
   // Crear cuenta (RF-56; mensajes de Movil.txt)
   static const crearCuenta = 'Crear cuenta';
