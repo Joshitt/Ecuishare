@@ -223,6 +223,32 @@ abstract final class TextosApp {
   static const cerrarSesion = 'Cerrar sesión';
   static const confirmarCierreSesion = '¿Seguro que quieres cerrar sesión?';
 
+  // Escanear QR (RF-13, RF-14; Movil.txt)
+  static const accesoRapido = 'ACCESO RÁPIDO';
+  static const escanearQr = 'Escanear QR';
+  static const colocaElQr = 'Coloca el QR dentro del marco';
+  static const apuntaAlQr = 'Apunta al QR de tus equipos';
+  static const loReconoceremos = 'Lo reconoceremos automáticamente para mostrarte la información.';
+  static const codigoNoValido = 'Este código no es válido';
+  static const devolucionNoDisponible = 'La devolución por QR todavía no está disponible en la app.';
+  static const linterna = 'Linterna';
+  static const sinPermisoCamara = 'Permite el uso de la cámara para escanear el código.';
+  static const abrirAjustes = 'Abrir ajustes';
+  static const camaraNoDisponible = 'No se pudo abrir la cámara.';
+  static const revisaLoQueRecibes = 'Revisa lo que recibes';
+  static String recibes(int total) => 'Recibes ${cantidadUnidades(total)}';
+  static const excluido = 'Excluido';
+  static String noSeEntregan(int total) => 'No se entrega: ${cantidadUnidades(total)}';
+  static String motivoExclusion(String motivo) => 'Motivo: $motivo';
+  static const confirmarRecepcion = 'Confirmar recepción';
+  static const escanearOtro = 'Escanear otro código';
+  static const recepcionRegistrada = 'Recepción registrada';
+  static const yaEnPrestamo = 'Lo que recibiste ya está en préstamo.';
+  static const pendienteDeEnviar = 'Quedó pendiente';
+  static const confirmacionPendiente =
+      'No se pudo enviar tu confirmación. La guardamos y se reintentará sin registrarse dos veces.';
+  static const lecturaPendiente = 'No se pudo consultar el código. Lo guardamos para reintentarlo.';
+
   // Vitrina de estilos (pantalla de desarrollo)
   static const tituloVitrina = 'Vitrina de estilos';
 }

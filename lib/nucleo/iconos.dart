@@ -37,6 +37,9 @@ abstract final class IconosApp {
   static const reintentar = FontAwesomeIcons.rotateRight;
   static const lista = FontAwesomeIcons.listUl;
 
+  // Escáner de QR
+  static const linterna = FontAwesomeIcons.bolt;
+
   // Formularios
   static const correo = FontAwesomeIcons.envelope;
   static const contrasena = FontAwesomeIcons.lock;

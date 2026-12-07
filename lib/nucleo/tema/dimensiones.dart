@@ -25,6 +25,13 @@ abstract final class Dimensiones {
   /// Recuadro con el icono de un recurso del catálogo.
   static const bloqueIcono = 56.0;
 
+  // Visor de QR (Movil.txt)
+  static const radioVisor = 28.0;
+  static const proporcionMarco = 0.65;
+  static const grosorMarco = 4.0;
+  static const puntoIndicador = 8.0;
+  static const botonLinterna = 44.0;
+
   // Iconos
   static const iconoS = 16.0;
   static const iconoM = 20.0;

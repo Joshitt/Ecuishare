@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 
+import '../../datos/clave_idempotencia.dart';
 import '../../datos/modelos/detalle_evento.dart';
 import '../../datos/modelos/funcion_no_disponible.dart';
 import '../../datos/modelos/sesion_vencida.dart';
 import '../../datos/modelos/solicitud_rechazada.dart';
 import '../../datos/repositorios/repositorio_eventos.dart';
-import 'clave_idempotencia.dart';
 
 enum EstadoCancelacion { lista, enviando, enviada, rechazada, error, noDisponible, sesionVencida }
 
