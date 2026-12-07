@@ -18,6 +18,9 @@ class AlmacenTokensCifrado implements AlmacenTokens {
   }
 
   @override
+  Future<String?> leerAcceso() => _almacen.read(key: _claveAcceso);
+
+  @override
   Future<String?> leerRenovacion() => _almacen.read(key: _claveRenovacion);
 
   @override

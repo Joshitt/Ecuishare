@@ -4,10 +4,13 @@ import 'package:provider/provider.dart';
 import '../compartido/widgets/marco_navegacion.dart';
 import '../datos/repositorios/repositorio_autenticacion.dart';
 import '../datos/repositorios/repositorio_conexion.dart';
+import '../datos/repositorios/repositorio_eventos.dart';
 import '../datos/repositorios/repositorio_recuperacion.dart';
 import '../datos/repositorios/repositorio_registro.dart';
+import '../datos/repositorios/repositorio_sesion.dart';
 import '../datos/servicios/servicio_autenticacion.dart';
 import '../datos/servicios/servicio_conexion.dart';
+import '../datos/servicios/servicio_eventos.dart';
 import '../datos/servicios/servicio_recuperacion.dart';
 import '../datos/servicios/servicio_registro.dart';
 import '../funcionalidades/autenticacion/arranque_vm.dart';
@@ -20,6 +23,7 @@ import '../funcionalidades/autenticacion/vistas/pagina_inicio_sesion.dart';
 import '../funcionalidades/autenticacion/vistas/pagina_restablecer_contrasena.dart';
 import '../funcionalidades/diagnostico/diagnostico_vm.dart';
 import '../funcionalidades/diagnostico/vistas/pagina_vitrina.dart';
+import '../funcionalidades/mis_eventos/mis_eventos_vm.dart';
 import '../funcionalidades/mis_eventos/vistas/pagina_mis_eventos.dart';
 import '../funcionalidades/perfil/perfil_vm.dart';
 import '../funcionalidades/perfil/vistas/pagina_perfil.dart';
@@ -45,13 +49,19 @@ abstract final class Rutas {
 RepositorioAutenticacion _repositorioAutenticacion() =>
     RepositorioAutenticacionApi(ServicioAutenticacion(ClienteApi()), const AlmacenTokensCifrado());
 
+RepositorioEventos _repositorioEventos(RepositorioSesion sesion) =>
+    RepositorioEventosApi(ServicioEventos(ClienteApi()), sesion);
+
 /// Mapa de navegación de la app (go_router).
 /// Los parámetros permiten a las pruebas usar repositorios falsos.
 GoRouter crearEnrutador({
   RepositorioAutenticacion? autenticacion,
   RepositorioRegistro? registro,
   RepositorioRecuperacion? recuperacion,
+  RepositorioEventos? eventos,
 }) {
+  // Una sola para toda la app: así las peticiones que vencen a la vez comparten la renovación.
+  final sesion = RepositorioSesion(ServicioAutenticacion(ClienteApi()), const AlmacenTokensCifrado());
   RepositorioAutenticacion repositorio() => autenticacion ?? _repositorioAutenticacion();
 
   return GoRouter(
@@ -97,7 +107,10 @@ GoRouter crearEnrutador({
               // Sin nombre (p. ej. al recargar en desarrollo) vuelve al arranque,
               // que lo recupera de la sesión guardada.
               redirect: (context, state) => state.extra is String ? null : Rutas.arranque,
-              builder: (context, state) => PaginaMisEventos(nombre: state.extra! as String),
+              builder: (context, state) => ChangeNotifierProvider(
+                create: (_) => MisEventosVm(eventos ?? _repositorioEventos(sesion)),
+                child: PaginaMisEventos(nombre: state.extra! as String),
+              ),
             ),
           ]),
           StatefulShellBranch(routes: [

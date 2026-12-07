@@ -70,8 +70,40 @@ abstract final class TextosApp {
   // Mis eventos (RF-06: el saludo lleva el nombre en mayúsculas)
   static String saludo(String nombre) => '¡HOLA, ${nombre.toUpperCase()}!';
 
+  static const subtituloMisEventos = 'Tu agenda, a un vistazo.';
+  static String proximos(int total) => 'Próximos ($total)';
+  static const pasados = 'Pasados';
+  static const tuProximoEvento = 'Tu próximo evento';
+
+  // Fechas de los eventos, p. ej. "Jue, 26 nov · 10:00–14:00" (Movil.txt)
+  static const _dias = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+  static const _meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+  static String mesCorto(DateTime fecha) => _meses[fecha.month - 1];
+
+  static String horario(DateTime inicio, DateTime fin) {
+    String dia(DateTime f) => '${_dias[f.weekday - 1]}, ${f.day} ${mesCorto(f)}';
+    String hora(DateTime f) => '${f.hour.toString().padLeft(2, '0')}:${f.minute.toString().padLeft(2, '0')}';
+    final mismoDia = inicio.year == fin.year && inicio.month == fin.month && inicio.day == fin.day;
+    return mismoDia
+        ? '${dia(inicio)} · ${hora(inicio)}–${hora(fin)}'
+        : '${dia(inicio)} · ${hora(inicio)} – ${dia(fin)} · ${hora(fin)}';
+  }
+
+  // Estados de un evento (RF-43.1)
+  static const estadoPendiente = 'Pendiente';
+  static const estadoEnArbitraje = 'En arbitraje';
+  static const estadoConfirmado = 'Confirmado';
+  static const estadoEnPrestamo = 'En préstamo';
+  static const estadoDevuelto = 'Devuelto';
+  static const estadoCancelado = 'Cancelado';
+  static const estadoRechazado = 'Rechazado';
+  static const estadoExpirado = 'Expirado';
+  static const estadoNoRecogido = 'No recogido';
+
   // Mis eventos vacío (Movil.txt)
-  static const sinEventosTitulo = '¡Aún no tienes eventos!';
+  static const sinEventosTitulo = 'Tu agenda está por empezar';
+  static const sinEventosPasados = 'Todavía no tienes eventos pasados';
   static const sinEventosMensaje = 'Crea tu primer evento presionando el botón de abajo';
 
   // Perfil (RF-08)

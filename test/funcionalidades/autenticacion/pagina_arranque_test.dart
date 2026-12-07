@@ -1,9 +1,12 @@
 import 'dart:async';
 
+import 'package:app/datos/modelos/evento.dart';
 import 'package:app/datos/modelos/sesion.dart';
 import 'package:app/datos/repositorios/repositorio_autenticacion.dart';
+import 'package:app/datos/repositorios/repositorio_eventos.dart';
 import 'package:app/funcionalidades/autenticacion/arranque_vm.dart';
 import 'package:app/funcionalidades/autenticacion/vistas/pagina_arranque.dart';
+import 'package:app/funcionalidades/mis_eventos/mis_eventos_vm.dart';
 import 'package:app/funcionalidades/mis_eventos/vistas/pagina_mis_eventos.dart';
 import 'package:app/nucleo/rutas.dart';
 import 'package:app/nucleo/tema/tema.dart';
@@ -12,6 +15,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
+class _SinEventos implements RepositorioEventos {
+  @override
+  Future<List<Evento>> misEventos() async => [];
+}
 
 class _RepositorioFalso implements RepositorioAutenticacion {
   _RepositorioFalso(this.alRecuperar);
@@ -44,7 +52,10 @@ Widget _aplicacion(RepositorioAutenticacion repositorio) {
     GoRoute(path: Rutas.inicio, builder: (context, state) => const Scaffold(key: _marcaLogin)),
     GoRoute(
       path: Rutas.misEventos,
-      builder: (context, state) => PaginaMisEventos(nombre: state.extra! as String),
+      builder: (context, state) => ChangeNotifierProvider(
+        create: (_) => MisEventosVm(_SinEventos()),
+        child: PaginaMisEventos(nombre: state.extra! as String),
+      ),
     ),
   ]);
   return MaterialApp.router(theme: TemaApp.claro, routerConfig: enrutador);

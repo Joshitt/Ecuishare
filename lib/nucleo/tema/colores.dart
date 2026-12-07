@@ -19,6 +19,7 @@ abstract final class ColoresApp {
   static const exito = Color(0xFF2E7D52);
   static const advertencia = Color(0xFFEDBA4D);
   static const error = Color(0xFFB23A34);
+  static const neutro = textoSecundario; // algo ya cerrado
 
   // Superficies
   static const fondo = Color(0xFFF7F9FB);
