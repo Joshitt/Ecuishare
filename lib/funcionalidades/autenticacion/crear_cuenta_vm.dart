@@ -17,7 +17,7 @@ class CrearCuentaVm extends ChangeNotifier {
 
   final RepositorioRegistro _repositorio;
 
-  static final _formatoCorreo = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  static final formatoCorreo = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
   static const maximoContrasena = 20;
   // De 8 a 20 caracteres, con una letra y un número.
   static final _formatoContrasena = RegExp(r'^(?=.*\p{L})(?=.*\d).{8,20}$', unicode: true);
@@ -54,7 +54,7 @@ class CrearCuentaVm extends ChangeNotifier {
   bool _esValido(CampoRegistro campo) => switch (campo) {
         CampoRegistro.nombre => _nombre.isNotEmpty,
         CampoRegistro.apellidos => _apellidos.isNotEmpty,
-        CampoRegistro.correo => _formatoCorreo.hasMatch(_correo),
+        CampoRegistro.correo => formatoCorreo.hasMatch(_correo),
         CampoRegistro.contrasena => _formatoContrasena.hasMatch(_contrasena),
         CampoRegistro.confirmacion => _confirmacion == _contrasena,
       };
