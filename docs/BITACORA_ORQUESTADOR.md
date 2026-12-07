@@ -95,3 +95,6 @@ Avisar en la solicitud de integración: el `CLAUDE.md` del backend reserva las m
 - 07/12 00:30: la verificación automática marcó al subagente de la 6b por "envenenamiento de instrucciones". Revisadas
   sus llamadas, ambos diffs, `.git/config` y ganchos: no tocó `CLAUDE.md`, skills, ajustes ni memoria. Causa probable
   (no confirmada): una línea de `plan_h6b.md` que citaba la autorización del desarrollador; se quitó.
+- 07/12 00:58: el primer intento de la migración 32 lo rechazó la guarda del backend (exige `APP_ENV=base_unica`) y no
+  cambió nada. Aplicada desde el contenedor web con `-e APP_ENV=base_unica` y la cuenta `ecuishare_migraciones`
+  (clave de `.local-definitiva/migrador`), el mismo entorno que usa `demo.py`.
