@@ -39,8 +39,8 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 | 10 prioridad | hecha (229 app, 519 backend con la falla conocida) | `feat(eventos)` 10 | `RF-92` y `RF-64` |
 | 12 cancelar | hecha (254 app, 520 backend con la falla conocida) | `feat(eventos)` 12 | `RF-84` |
 | 13 sustituto / desplazados | hecha en parte: continuar o cancelar (266 app, 526 backend con la falla conocida); sustituto RF-93 bloqueado | `feat(eventos)` 13 | `RF-47` |
-| 14 recibir por QR | en curso | | |
-| 15 devolución por QR | pendiente (sin plan) | | |
+| 14 recibir por QR | hecha, sin compilar (304 app; backend solo pruebas filtradas) | `feat(qr)` 14 | `RF-13` |
+| 15 devolver por QR | en curso | | |
 
 ## Cambios en el repositorio web
 
@@ -72,6 +72,7 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 | 10 | `PrioridadDefinitivaService.php`, `DecisionParteDefinitivaService.php` | `ceder` público y conserva el estado; se puede aprobar lo que le queda al desplazado |
 | 12 | `SolicitudesController.php`, `CancelarSolicitudDefinitiva.php` | el detalle informa desde cuándo es tardía |
 | 13 | `DecisionSolicitanteService.php`, `ContinuarSolicitudRequest.php` (nuevos), `SolicitudesController.php`, `routes/api.php`, `CancelarSolicitudDefinitiva.php`, `PreparacionDefinitivaService.php` | `por_decidir` y `POST /solicitudes/{id}/continuar` |
+| 14 | `EntregaDefinitivaService.php` | `cantidad_reservada` al validar el QR |
 
 ## Decisiones
 
@@ -106,6 +107,9 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 - 13: **bloqueado el sustituto (RF-93)**: cada área tiene una sola parte por evento y una parte ya aprobada no admite
   unidades nuevas retenidas; el compañero debe decidir cómo se aprueba lo agregado. Por decidir: hoy cancelar tarde
   porque otro quitó unidades registra falta.
+- 14: "Abrir ajustes" con un canal nativo corto en vez de otro paquete. Pendiente de un QR reintentado: "Escanear otro
+  código" lo descarta. Un Encargado que pida desde la app no puede validar su QR (regla del servidor). iOS ya exigía
+  15.0, no 13 (revisar RNF-13). Falta de `Movil.txt`: campana superior, marco verde y animación.
 
 ## Migraciones
 
@@ -118,6 +122,7 @@ Avisar en la solicitud de integración: el `CLAUDE.md` del backend reserva las m
 ## Paquetes agregados
 
 - `flutter_localizations` (del SDK): calendario y reloj en español.
+- 14: `mobile_scanner` 7.5.0 (cámara para leer los QR).
 
 ## Verificaciones manuales pendientes
 
@@ -138,6 +143,7 @@ Avisar en la solicitud de integración: el `CLAUDE.md` del backend reserva las m
   motivo y recibe correo; el encargado aprueba lo que le quedó.
 - 12: cancelar total y parcial; aviso de falta dentro de la antelación mínima; teclado y botón atrás en la hoja.
 - 13: cancelar parte de un evento como Administrador y por desplazamiento; "Continuar" no vuelve a preguntar.
+- 14: **compilar Android e iOS** (no se compiló); QR real desde la web; linterna, permiso negado, modo avión.
 
 ## Incidentes
 
