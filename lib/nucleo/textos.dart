@@ -159,6 +159,20 @@ abstract final class TextosApp {
   static const sinRecursos = 'No hay equipo ni material disponible entre la recogida y la devolución';
   static const seleccionAjustada = 'Ajustamos lo que elegiste a lo que está disponible.';
 
+  // Búsqueda y filtros del catálogo (RF-38.4; Movil.txt)
+  static const buscarRecursos = 'Buscar recursos';
+  static const filtroTodos = 'Todos';
+  static const filtroEquipos = 'Equipos';
+  static const filtroMaterial = 'Material';
+  static const filtros = 'Filtros';
+  static const filtrosActivos = 'Filtros activos';
+  static const limpiarFiltros = 'Limpiar filtros';
+  static const filtroArea = 'Área';
+  static const filtroCategoria = 'Categoría';
+  static const todasLasAreas = 'Todas las áreas';
+  static const todasLasCategorias = 'Todas las categorías';
+  static const sinResultados = 'No encontramos recursos con esos filtros';
+
   // Resumen y envío de la solicitud (RF-59)
   static const resumen = 'Resumen';
   static const soloEspacio = 'Solo el espacio, sin equipo ni material';

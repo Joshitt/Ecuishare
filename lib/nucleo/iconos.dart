@@ -31,6 +31,7 @@ abstract final class IconosApp {
   static const agregar = FontAwesomeIcons.plus;
   static const nuevoEvento = FontAwesomeIcons.calendarPlus;
   static const buscar = FontAwesomeIcons.magnifyingGlass;
+  static const filtros = FontAwesomeIcons.sliders;
   static const cerrar = FontAwesomeIcons.xmark;
   static const reintentar = FontAwesomeIcons.rotateRight;
   static const lista = FontAwesomeIcons.listUl;

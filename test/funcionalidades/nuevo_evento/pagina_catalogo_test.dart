@@ -11,6 +11,7 @@ import 'package:app/funcionalidades/nuevo_evento/nuevo_evento_vm.dart';
 import 'package:app/funcionalidades/nuevo_evento/solicitud_vm.dart';
 import 'package:app/funcionalidades/nuevo_evento/vistas/pagina_catalogo.dart';
 import 'package:app/funcionalidades/nuevo_evento/vistas/pagina_resumen.dart';
+import 'package:app/funcionalidades/nuevo_evento/vistas/tarjeta_recurso.dart';
 import 'package:app/nucleo/rutas.dart';
 import 'package:app/nucleo/tema/tema.dart';
 import 'package:app/nucleo/textos.dart';
@@ -49,6 +50,29 @@ const _camara = Recurso(
   numeroInventario: 'INV-5',
   caracteristicas: 'Sensor de 24 MP',
 );
+
+/// Para los filtros: dos áreas y dos categorías.
+const _variado = [
+  Recurso(
+    id: 4,
+    nombre: 'Silla',
+    categoriaId: 9,
+    categoria: 'Mobiliario',
+    tipo: TipoRecurso.material,
+    porCantidad: true,
+    libres: 10,
+    areas: [AreaRecurso(id: 1, nombre: 'Logística', libres: 10)],
+  ),
+  Recurso(
+    id: 5,
+    nombre: 'Cámara',
+    categoriaId: 7,
+    categoria: 'Audiovisual',
+    porCantidad: false,
+    libres: 1,
+    areas: [AreaRecurso(id: 2, nombre: 'Sistemas', libres: 1)],
+  ),
+];
 
 const _marcaLogin = Key('inicio-de-sesion');
 
@@ -195,5 +219,78 @@ void main() {
 
     expect(find.byKey(_marcaLogin), findsOneWidget);
     expect(find.text(TextosApp.catalogoRecursos), findsNothing);
+  });
+
+  Finder buscador() => find.widgetWithText(TextFormField, TextosApp.buscarRecursos);
+
+  /// Los nombres de los recursos que tienen tarjeta.
+  List<String> enPantalla(WidgetTester tester) =>
+      [for (final tarjeta in tester.widgetList<TarjetaRecurso>(find.byType(TarjetaRecurso))) tarjeta.recurso.nombre];
+
+  Future<void> abrirVariado(WidgetTester tester) => _abrir(tester, _Recursos()..alPedir = () async => _variado);
+
+  testWidgets('mientras se escribe en el buscador quedan solo los que coinciden, o se avisa que ninguno',
+      (tester) async {
+    await abrirVariado(tester);
+
+    await tester.enterText(buscador(), 'cama');
+    await tester.pumpAndSettle();
+    expect(enPantalla(tester), ['Cámara']);
+
+    await tester.enterText(buscador(), 'proyector');
+    await tester.pumpAndSettle();
+    expect(enPantalla(tester), isEmpty);
+    expect(find.text(TextosApp.sinResultados), findsOneWidget);
+  });
+
+  testWidgets('"Todos", "Equipos" y "Material" filtran sin perder lo elegido', (tester) async {
+    await abrirVariado(tester);
+    bool activo(String texto) => tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, texto)).selected;
+    expect(activo(TextosApp.filtroTodos), isTrue);
+    await _tocar(tester, find.byTooltip(TextosApp.pedirUnaMas));
+
+    await _tocar(tester, find.text(TextosApp.filtroEquipos));
+    expect(enPantalla(tester), ['Cámara']);
+    expect((activo(TextosApp.filtroTodos), activo(TextosApp.filtroEquipos)), (false, true));
+    await _tocar(tester, find.text(TextosApp.filtroMaterial));
+    expect(enPantalla(tester), ['Silla']);
+    await _tocar(tester, find.text(TextosApp.filtroTodos));
+
+    expect(enPantalla(tester), ['Silla', 'Cámara']);
+    expect(find.text('1'), findsOneWidget);
+  });
+
+  testWidgets('el panel filtra por área y categoría, el botón se marca y "Limpiar filtros" lo quita', (tester) async {
+    await abrirVariado(tester);
+    bool marcado() => tester.widget<Badge>(find.byType(Badge)).isLabelVisible;
+    expect(marcado(), isFalse);
+    expect(find.text(TextosApp.limpiarFiltros), findsNothing);
+
+    await _tocar(tester, find.byTooltip(TextosApp.filtros));
+    await _tocar(tester, find.text(TextosApp.todasLasAreas));
+    await _tocar(tester, find.text('Sistemas').last);
+    await _tocar(tester, find.text(TextosApp.todasLasCategorias));
+    await _tocar(tester, find.text('Audiovisual').last);
+    await _tocar(tester, find.text(TextosApp.aceptar));
+
+    expect(enPantalla(tester), ['Cámara']);
+    expect(marcado(), isTrue);
+
+    await _tocar(tester, find.text(TextosApp.limpiarFiltros));
+    expect(enPantalla(tester), ['Silla', 'Cámara']);
+    expect(marcado(), isFalse);
+  });
+
+  testWidgets('al salir del catálogo y volver se conservan la búsqueda y lo elegido', (tester) async {
+    await abrirVariado(tester);
+    await tester.enterText(buscador(), 'silla');
+    await _tocar(tester, find.byTooltip(TextosApp.pedirUnaMas));
+
+    await _tocar(tester, find.byTooltip(TextosApp.volver));
+    await _tocar(tester, find.text('abrir'));
+
+    expect(find.descendant(of: buscador(), matching: find.text('silla')), findsOneWidget);
+    expect(enPantalla(tester), ['Silla']);
+    expect(find.text('1'), findsOneWidget);
   });
 }

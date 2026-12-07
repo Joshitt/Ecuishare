@@ -113,6 +113,21 @@ abstract final class TemaApp {
         shape: bordeRedondeado,
       ),
 
+      // Chips de filtro (Movil.txt, "Catálogo de recursos"): píldoras; la activa, rellena.
+      chipTheme: ChipThemeData(
+        color: WidgetStateProperty.resolveWith(
+          (estados) => estados.contains(WidgetState.selected) ? ColoresApp.primario : ColoresApp.superficie,
+        ),
+        labelStyle: Tipografia.textos.labelLarge?.copyWith(
+          color: WidgetStateColor.resolveWith(
+            (estados) => estados.contains(WidgetState.selected) ? ColoresApp.sobreColor : ColoresApp.texto,
+          ),
+        ),
+        side: const BorderSide(color: ColoresApp.borde),
+        shape: const StadiumBorder(),
+        showCheckmark: false,
+      ),
+
       // Barra inferior (Movil.txt).
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: ColoresApp.superficie,
