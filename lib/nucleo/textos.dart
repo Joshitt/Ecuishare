@@ -81,13 +81,13 @@ abstract final class TextosApp {
 
   static String mesCorto(DateTime fecha) => _meses[fecha.month - 1];
 
+  static String _hora(DateTime f) => '${f.hour.toString().padLeft(2, '0')}:${f.minute.toString().padLeft(2, '0')}';
+
+  static String fechaHora(DateTime f) => '${_dias[f.weekday - 1]}, ${f.day} ${mesCorto(f)} · ${_hora(f)}';
+
   static String horario(DateTime inicio, DateTime fin) {
-    String dia(DateTime f) => '${_dias[f.weekday - 1]}, ${f.day} ${mesCorto(f)}';
-    String hora(DateTime f) => '${f.hour.toString().padLeft(2, '0')}:${f.minute.toString().padLeft(2, '0')}';
     final mismoDia = inicio.year == fin.year && inicio.month == fin.month && inicio.day == fin.day;
-    return mismoDia
-        ? '${dia(inicio)} · ${hora(inicio)}–${hora(fin)}'
-        : '${dia(inicio)} · ${hora(inicio)} – ${dia(fin)} · ${hora(fin)}';
+    return mismoDia ? '${fechaHora(inicio)}–${_hora(fin)}' : '${fechaHora(inicio)} – ${fechaHora(fin)}';
   }
 
   // Estados de un evento (RF-43.1)
@@ -100,6 +100,32 @@ abstract final class TextosApp {
   static const estadoRechazado = 'Rechazado';
   static const estadoExpirado = 'Expirado';
   static const estadoNoRecogido = 'No recogido';
+
+  // Detalle de un evento (RF-43.3)
+  static const detalleEvento = 'Detalle del evento';
+  static const horarioEvento = 'Horario';
+  static const lugarEvento = 'Lugar';
+  static const recogida = 'Recogida';
+  static const devolucion = 'Devolución';
+  static const objetivo = 'Objetivo';
+  static const justificacion = 'Justificación';
+  static const loQuePediste = 'Lo que pediste';
+  static const espacio = 'Espacio';
+  static String motivoRechazo(String motivo) => 'Motivo: $motivo';
+
+  // Cómo van las unidades de un artículo
+  static String unidades(int total, String estado) => '$total ${total == 1 ? 'unidad' : 'unidades'} · $estado';
+  static const unidadesPorAprobar = 'Por aprobar';
+  static const unidadesReservado = 'Reservado';
+  static const unidadesEnPrestamo = 'En préstamo';
+  static const unidadesDevuelto = 'Devuelto';
+  static const unidadesCancelado = 'Cancelado';
+  static const unidadesRechazado = 'Rechazado';
+  static const unidadesExpirado = 'Expirado';
+  static const unidadesDesplazado = 'Cedido a otra solicitud con prioridad';
+  static const unidadesCedido = 'Cedido por arbitraje';
+  static const unidadesNoRecogido = 'No recogido';
+  static const unidadesNoEntregado = 'No entregado';
 
   // Mis eventos vacío (Movil.txt)
   static const sinEventosTitulo = 'Tu agenda está por empezar';

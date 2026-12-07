@@ -30,8 +30,8 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 | Historia | Estado | Commit app | Commit web |
 |---|---|---|---|
 | 6a lista de eventos | hecha (123 pruebas) | `feat(eventos)` 6a | sin cambios |
-| 6b detalle | en curso | | |
-| 7a datos del evento | pendiente | | |
+| 6b detalle | hecha (138 app, 469 backend) | `feat(eventos)` 6b | `d6c42dc` |
+| 7a datos del evento | en curso | | |
 | 7b recursos y confirmar | pendiente | | |
 | 7c buscar y filtrar | pendiente | | |
 | 8 área de procedencia | pendiente | | |
@@ -44,12 +44,20 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 
 ## Cambios en el repositorio web
 
-Ninguno todavía.
+| Historia | Archivo | Motivo |
+|---|---|---|
+| 6b | `app/Http/Controllers/Api/SolicitudesController.php` | cargar área y artículo en el detalle del usuario final |
+| 6b | `app/Http/Resources/Api/ParteSolicitudResource.php` | campos `area`, `articulo`, `es_espacio`, `cantidad_entregada`, `sustituye_a_id` |
+| 6b | `tests/Definitiva/SolicitudesApiTest.php` | una prueba nueva |
+
+Ninguna pantalla web ni otro rol cambia.
 
 ## Decisiones
 
 - 6a: próximos y pasados se ordenan por inicio del evento; el lugar es el campo `lugar` de la solicitud; la lista
   se carga al entrar (sin deslizar para refrescar). Un préstamo atrasado cae en "Pasados" (criterio 1).
+- 6b: detalle agrupado por área; ver preguntas y respuestas en `plan_h6b.md`. Se corrigió que un evento sin `lugar`
+  rompía la lista de la 6a.
 
 ## Migraciones
 
@@ -63,9 +71,14 @@ Ninguno todavía.
 
 - 6a: `GET /solicitudes` contra servidor real con eventos en varios estados; apariencia en teléfono (también con letra
   grande); fechas en hora local; renovación del token tras 15 minutos.
+- 6b: abrir tarjetas y volver (flecha y atrás de Android); evento con dos áreas, uno rechazado y uno con
+  cancelación parcial. El VPS necesita el cambio del backend o el detalle sale "no disponible".
 
 ## Incidentes
 
 - 07/12 00:05: `scripts/definitiva/entorno.py iniciar` comparte proyecto Docker con la demo local; detuvo su
   MariaDB y la dejó sin red. Se reinició y reconectó (alias `mariadb`); sin pérdida de volumen. Desde entonces las
   pruebas del backend usan un proyecto aparte (`ecuishare-orq-pruebas`).
+- 07/12 00:30: la verificación automática marcó al subagente de la 6b por "envenenamiento de instrucciones". Revisadas
+  sus llamadas, ambos diffs, `.git/config` y ganchos: no tocó `CLAUDE.md`, skills, ajustes ni memoria. Causa probable
+  (no confirmada): una línea de `plan_h6b.md` que citaba la autorización del desarrollador; se quitó.

@@ -10,10 +10,13 @@ import 'etiqueta_estado.dart';
 
 /// Un evento en la lista. La [destacada] es la del próximo evento (Movil.txt).
 class TarjetaEvento extends StatelessWidget {
-  const TarjetaEvento(this.evento, {super.key, this.destacada = false});
+  const TarjetaEvento(this.evento, {super.key, this.destacada = false, this.alTocar});
 
   final Evento evento;
   final bool destacada;
+
+  /// Abre el detalle (RF-43.3).
+  final VoidCallback? alTocar;
 
   @override
   Widget build(BuildContext context) {
@@ -22,32 +25,50 @@ class TarjetaEvento extends StatelessWidget {
     final tenue = destacada ? ColoresApp.sobreColor.withValues(alpha: 0.7) : ColoresApp.textoSecundario;
     final nombre = destacada ? textos.headlineMedium : textos.titleMedium;
 
-    return Container(
-      padding: const EdgeInsets.all(Dimensiones.espacioL),
-      decoration: BoxDecoration(
-        color: destacada ? ColoresApp.primario : ColoresApp.superficie,
-        borderRadius: BorderRadius.circular(Dimensiones.radioXl),
-        border: destacada ? null : Border.all(color: ColoresApp.borde),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    final radio = BorderRadius.circular(Dimensiones.radioXl);
+    // Material e Ink para que se vea la respuesta al toque sobre el color de la tarjeta.
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: alTocar,
+        borderRadius: radio,
+        child: Ink(
+          padding: const EdgeInsets.all(Dimensiones.espacioL),
+          decoration: BoxDecoration(
+            color: destacada ? ColoresApp.primario : ColoresApp.superficie,
+            borderRadius: radio,
+            border: destacada ? null : Border.all(color: ColoresApp.borde),
+          ),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              EtiquetaEstado(evento.estado),
-              _BloqueFecha(evento.inicio, color: color, destacada: destacada),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  EtiquetaEstado(evento.estado),
+                  _BloqueFecha(evento.inicio, color: color, destacada: destacada),
+                ],
+              ),
+              if (destacada) Text(TextosApp.tuProximoEvento, style: textos.bodySmall?.copyWith(color: tenue)),
+              const SizedBox(height: Dimensiones.espacioXs),
+              Text(evento.nombre, maxLines: 2, overflow: TextOverflow.ellipsis, style: nombre?.copyWith(color: color)),
+              const SizedBox(height: Dimensiones.espacioS),
+              _Dato(IconosApp.horario, TextosApp.horario(evento.inicio, evento.fin), color: color, colorIcono: tenue),
+              const SizedBox(height: Dimensiones.espacioXs),
+              Row(
+                children: [
+                  Expanded(
+                    child: evento.lugar.isEmpty
+                        ? const SizedBox.shrink()
+                        : _Dato(IconosApp.lugar, evento.lugar, color: color, colorIcono: tenue),
+                  ),
+                  FaIcon(IconosApp.verDetalle, size: Dimensiones.iconoS, color: tenue),
+                ],
+              ),
             ],
           ),
-          if (destacada) Text(TextosApp.tuProximoEvento, style: textos.bodySmall?.copyWith(color: tenue)),
-          const SizedBox(height: Dimensiones.espacioXs),
-          Text(evento.nombre, maxLines: 2, overflow: TextOverflow.ellipsis, style: nombre?.copyWith(color: color)),
-          const SizedBox(height: Dimensiones.espacioS),
-          _Dato(IconosApp.horario, TextosApp.horario(evento.inicio, evento.fin), color: color, colorIcono: tenue),
-          const SizedBox(height: Dimensiones.espacioXs),
-          _Dato(IconosApp.lugar, evento.lugar, color: color, colorIcono: tenue),
-        ],
+        ),
       ),
     );
   }

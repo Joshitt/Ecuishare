@@ -46,7 +46,7 @@ http.Response _pagina(int numero, {required int ultima}) => http.Response(
       200,
     );
 
-RepositorioEventos _repositorio(Future<http.Response> Function(http.Request) servidor) {
+RepositorioEventosApi _repositorio(Future<http.Response> Function(http.Request) servidor) {
   final api = ClienteApi(cliente: MockClient(servidor));
   return RepositorioEventosApi(
     ServicioEventos(api),
@@ -92,5 +92,38 @@ void main() {
     }
     final caido = _repositorio((_) async => http.Response('{"message":"Server Error"}', 500));
     await expectLater(caido.misEventos(), throwsA(isNot(isA<FuncionNoDisponible>())));
+  });
+
+  test('pide el detalle de una solicitud con el token de acceso', () async {
+    final repositorio = _repositorio((peticion) async {
+      expect(peticion.url.path, endsWith('/solicitudes/12'));
+      expect(peticion.headers['Authorization'], 'Bearer acceso-1');
+      return http.Response(
+        jsonEncode({
+          'data': {
+            'id': 12,
+            'nombre': 'Encuentro',
+            'objetivo': 'Compartir proyectos',
+            'justificacion': null,
+            'lugar': 'Sala 01',
+            'fecha_recogida': '2026-11-26T15:00:00Z',
+            'fecha_inicio': '2026-11-26T16:00:00Z',
+            'fecha_fin': '2026-11-26T20:00:00Z',
+            'fecha_devolucion': '2026-11-26T21:00:00Z',
+            'estado': 'reservada',
+            'partes': <dynamic>[],
+          },
+        }),
+        200,
+      );
+    });
+
+    expect((await repositorio.detalle(12)).objetivo, 'Compartir proyectos');
+  });
+
+  test('si el detalle no existe en el servidor, es "no disponible"', () async {
+    final repositorio = _repositorio((_) async => http.Response('', 404));
+
+    await expectLater(repositorio.detalle(12), throwsA(isA<FuncionNoDisponible>()));
   });
 }

@@ -12,6 +12,8 @@ enum EstadoEvento {
 
   const EstadoEvento(this.codigo);
 
+  factory EstadoEvento.delCodigo(String codigo) => values.firstWhere((estado) => estado.codigo == codigo);
+
   final String codigo;
 }
 
@@ -34,11 +36,12 @@ class Evento {
     return Evento(
       id: json['id'] as int,
       nombre: json['nombre'] as String,
-      lugar: json['lugar'] as String,
+      // El servidor permite registrar un evento sin lugar.
+      lugar: json['lugar'] as String? ?? '',
       inicio: fecha('fecha_inicio'),
       fin: fecha('fecha_fin'),
       devolucion: fecha('fecha_devolucion'),
-      estado: EstadoEvento.values.firstWhere((estado) => estado.codigo == json['estado']),
+      estado: EstadoEvento.delCodigo(json['estado'] as String),
     );
   }
 

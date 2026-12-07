@@ -23,7 +23,9 @@ import '../funcionalidades/autenticacion/vistas/pagina_inicio_sesion.dart';
 import '../funcionalidades/autenticacion/vistas/pagina_restablecer_contrasena.dart';
 import '../funcionalidades/diagnostico/diagnostico_vm.dart';
 import '../funcionalidades/diagnostico/vistas/pagina_vitrina.dart';
+import '../funcionalidades/mis_eventos/detalle_evento_vm.dart';
 import '../funcionalidades/mis_eventos/mis_eventos_vm.dart';
+import '../funcionalidades/mis_eventos/vistas/pagina_detalle_evento.dart';
 import '../funcionalidades/mis_eventos/vistas/pagina_mis_eventos.dart';
 import '../funcionalidades/perfil/perfil_vm.dart';
 import '../funcionalidades/perfil/vistas/pagina_perfil.dart';
@@ -42,6 +44,10 @@ abstract final class Rutas {
   static const misEventos = '/mis-eventos';
   static const perfil = '/perfil';
 
+  /// Detalle de un evento (RF-43.3). Para navegar usa [detalleDe].
+  static const detalleEvento = '/eventos/:id';
+  static String detalleDe(int id) => '/eventos/$id';
+
   /// Pantalla de desarrollo (prueba de conexión y estilos).
   static const vitrina = '/vitrina';
 }
@@ -49,7 +55,7 @@ abstract final class Rutas {
 RepositorioAutenticacion _repositorioAutenticacion() =>
     RepositorioAutenticacionApi(ServicioAutenticacion(ClienteApi()), const AlmacenTokensCifrado());
 
-RepositorioEventos _repositorioEventos(RepositorioSesion sesion) =>
+RepositorioEventosApi _repositorioEventos(RepositorioSesion sesion) =>
     RepositorioEventosApi(ServicioEventos(ClienteApi()), sesion);
 
 /// Mapa de navegación de la app (go_router).
@@ -59,6 +65,7 @@ GoRouter crearEnrutador({
   RepositorioRegistro? registro,
   RepositorioRecuperacion? recuperacion,
   RepositorioEventos? eventos,
+  RepositorioDetalleEvento? detalle,
 }) {
   // Una sola para toda la app: así las peticiones que vencen a la vez comparten la renovación.
   final sesion = RepositorioSesion(ServicioAutenticacion(ClienteApi()), const AlmacenTokensCifrado());
@@ -95,6 +102,15 @@ GoRouter crearEnrutador({
             recuperacion ?? RepositorioRecuperacionApi(ServicioRecuperacion(ClienteApi())),
           ),
           child: const PaginaRestablecerContrasena(),
+        ),
+      ),
+      // Fuera de la barra inferior: se abre encima de Mis eventos y "volver" regresa a la lista.
+      GoRoute(
+        path: Rutas.detalleEvento,
+        redirect: (context, state) => int.tryParse(state.pathParameters['id']!) == null ? Rutas.arranque : null,
+        builder: (context, state) => ChangeNotifierProvider(
+          create: (_) => DetalleEventoVm(detalle ?? _repositorioEventos(sesion), int.parse(state.pathParameters['id']!)),
+          child: const PaginaDetalleEvento(),
         ),
       ),
       // Pantallas con sesión: comparten la barra inferior y cada pestaña conserva su estado.

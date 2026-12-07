@@ -1,3 +1,4 @@
+import '../modelos/detalle_evento.dart';
 import '../modelos/evento.dart';
 import '../servicios/servicio_eventos.dart';
 import 'repositorio_sesion.dart';
@@ -7,7 +8,12 @@ abstract class RepositorioEventos {
   Future<List<Evento>> misEventos();
 }
 
-class RepositorioEventosApi implements RepositorioEventos {
+abstract class RepositorioDetalleEvento {
+  /// Todo lo pedido en un evento propio (RF-43.3).
+  Future<DetalleEvento> detalle(int id);
+}
+
+class RepositorioEventosApi implements RepositorioEventos, RepositorioDetalleEvento {
   RepositorioEventosApi(this._servicio, this._sesion);
 
   final ServicioEventos _servicio;
@@ -26,5 +32,11 @@ class RepositorioEventosApi implements RepositorioEventos {
       pagina++;
     } while (pagina <= ultima);
     return eventos;
+  }
+
+  @override
+  Future<DetalleEvento> detalle(int id) async {
+    final json = await _sesion.conAcceso((token) => _servicio.solicitud(token, id));
+    return DetalleEvento.fromJson(json['data'] as Map<String, dynamic>);
   }
 }

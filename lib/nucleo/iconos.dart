@@ -19,6 +19,7 @@ abstract final class IconosApp {
   // Datos de un evento
   static const horario = FontAwesomeIcons.clock;
   static const lugar = FontAwesomeIcons.locationDot;
+  static const verDetalle = FontAwesomeIcons.chevronRight;
 
   // Acciones
   static const volver = FontAwesomeIcons.arrowLeft;

@@ -100,7 +100,12 @@ class _Pestanas extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (final (i, evento) in eventos.indexed) ...[
-                      TarjetaEvento(evento, key: ValueKey(evento.id), destacada: enProximos && i == 0),
+                      TarjetaEvento(
+                        evento,
+                        key: ValueKey(evento.id),
+                        destacada: enProximos && i == 0,
+                        alTocar: () => context.push(Rutas.detalleDe(evento.id)),
+                      ),
                       const SizedBox(height: Dimensiones.espacioM),
                     ],
                   ],
