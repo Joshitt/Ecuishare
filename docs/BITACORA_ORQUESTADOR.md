@@ -33,8 +33,8 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 | 6b detalle | hecha (138 app, 469 backend) | `feat(eventos)` 6b | `d6c42dc` |
 | 7a datos del evento | hecha (159 app, 471 backend) | `feat(eventos)` 7a | `43d0cc2` |
 | 7b recursos y confirmar | hecha (178 app, 473 backend) | `feat(eventos)` 7b | `RF-38` agrupa el catálogo |
-| 7c buscar y filtrar | en curso (rama `feature/historias-7c-a-12`) | | |
-| 8 área de procedencia | pendiente | | |
+| 7c buscar y filtrar | hecha (194 app, 497 backend con la falla conocida) | `feat(eventos)` 7c | `RF-38` inventarios del agrupado |
+| 8 área de procedencia | en curso | | |
 | 9 cobertura parcial | pendiente | | |
 | 10 prioridad | pendiente | | |
 | 12 cancelar | pendiente | | |
@@ -64,6 +64,7 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 | arreglos | `inventario/v3/index.blade.php`, `ArticuloController.php` | sin categorías no se crean artículos |
 | arreglos | cuentas por activar: `menus.php`, `routes/panel/area.php`, `CuentasPorActivar*`, `PanelAreaDefinitivoService.php`, `AutorregistroService.php` | solo el Administrador de Institución |
 | arreglos | `layouts/app.blade.php`, `routes/web.php`, `BandejaController.php` | la campana consulta sola cada 10 s |
+| 7c | `CatalogoDefinitivoService.php`, `CatalogoApiTest.php` | `numeros_inventario` en el recurso agrupado |
 
 ## Decisiones
 
@@ -83,6 +84,8 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
   (`BandejaNotificacionesWebTest`). Avisarlo en la solicitud de integración.
 - La web consulta avisos cada 10 s con la pestaña visible y se detiene a los 15 min sin actividad, para que la
   sesión siga caducando. No es push: eso sigue pendiente (RF-83).
+- 7c: la búsqueda ignora mayúsculas y acentos (la ñ no es n); "Limpiar filtros" quita solo área y categoría; en un
+  recurso agrupado solo se buscan las primeras características no vacías.
 
 ## Migraciones
 
@@ -107,6 +110,7 @@ Avisar en la solicitud de integración: el `CLAUDE.md` del backend reserva las m
 - 7b: probar contra el VPS exige desplegar antes el backend; capturar características de las unidades; tarjeta en
   teléfono angosto; confirmar de verdad; reintento con corte de red; atrás de Android; los espacios deben estar en
   categorías "por unidad".
+- 7c: buscador, filtros y panel en teléfono (nombres largos, teclado); buscar por inventario de un recurso por cantidad.
 
 ## Incidentes
 
