@@ -49,6 +49,11 @@ class NuevaSolicitud {
         'lugar': espacio.nombre,
         'fecha_inicio': fechaServidor(inicio),
         'fecha_fin': fechaServidor(fin),
+        ...toJsonReparto(),
+      };
+
+  /// Cuerpo de `POST /solicitudes/reparto`: solo lo que decide de qué área sale cada cosa (RF-39).
+  Map<String, dynamic> toJsonReparto() => {
         'fecha_recogida': fechaServidor(recogida),
         'fecha_devolucion': fechaServidor(devolucion),
         'renglones': [

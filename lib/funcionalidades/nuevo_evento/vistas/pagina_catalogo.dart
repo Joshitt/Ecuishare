@@ -46,7 +46,7 @@ class _PaginaCatalogoState extends State<PaginaCatalogo> {
     if (!mounted) return;
     if (enviada == true) {
       context.pop(true);
-    } else if (vm.estadoEnvio == EstadoEnvio.rechazado) {
+    } else if (vm.estadoEnvio == EstadoEnvio.rechazado || vm.estadoReparto == EstadoReparto.rechazado) {
       // Si el servidor rechazó, la disponibilidad pudo cambiar.
       await _cargar();
     }

@@ -187,4 +187,65 @@ void main() {
       throwsA(isA<FuncionNoDisponible>()),
     );
   });
+
+  test('consulta el reparto con las fechas y lo elegido, y da las áreas de cada recurso (RF-39)', () async {
+    late http.Request enviada;
+    final eventos = _eventos((peticion) async {
+      enviada = peticion;
+      return _json({
+        'data': [
+          // El primer renglón es el espacio.
+          {
+            'areas': [
+              {'id': 1, 'nombre': 'Auditorios', 'cantidad': 1},
+            ],
+          },
+          {
+            'areas': [
+              {'id': 3, 'nombre': 'Logística', 'cantidad': 3},
+              {'id': 4, 'nombre': 'Sistemas', 'cantidad': 1},
+            ],
+          },
+          {
+            'areas': [
+              {'id': 4, 'nombre': 'Sistemas', 'cantidad': 1},
+            ],
+          },
+        ],
+      });
+    });
+
+    final reparto = await eventos.reparto(_solicitud);
+
+    expect((enviada.method, enviada.url.path.endsWith('/solicitudes/reparto')), ('POST', true));
+    expect(enviada.headers['Authorization'], 'Bearer acceso-1');
+    expect(jsonDecode(enviada.body), {
+      'fecha_recogida': '2026-12-10T15:00:00Z',
+      'fecha_devolucion': '2026-12-10T19:00:00Z',
+      'renglones': [
+        {'categoria_id': 2, 'articulo_id': 1, 'cantidad': 1},
+        {'categoria_id': 9, 'nombre': 'Silla', 'cantidad': 4},
+        {'categoria_id': 7, 'articulo_id': 5, 'cantidad': 1},
+      ],
+    });
+    expect([
+      for (final areas in reparto) [for (final area in areas) (area.nombre, area.cantidad)],
+    ], [
+      [('Logística', 3), ('Sistemas', 1)],
+      [('Sistemas', 1)],
+    ]);
+  });
+
+  test('un reparto que no alcanza trae el aviso del servidor; sin la ruta es función no disponible', () async {
+    await expectLater(
+      _eventos((_) async => _json({
+            'error': {'codigo': 'SIN_DISPONIBILIDAD', 'mensaje': 'No hay unidades suficientes.', 'detalles': {}},
+          }, 409)).reparto(_solicitud),
+      throwsA(isA<SolicitudRechazada>().having((e) => e.mensaje, 'mensaje', 'No hay unidades suficientes.')),
+    );
+    await expectLater(
+      _eventos((_) async => http.Response('', 404)).reparto(_solicitud),
+      throwsA(isA<FuncionNoDisponible>()),
+    );
+  });
 }

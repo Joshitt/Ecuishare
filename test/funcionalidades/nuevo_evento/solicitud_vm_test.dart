@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:app/datos/modelos/area_asignada.dart';
 import 'package:app/datos/modelos/espacio.dart';
+import 'package:app/datos/modelos/funcion_no_disponible.dart';
 import 'package:app/datos/modelos/nueva_solicitud.dart';
 import 'package:app/datos/modelos/recurso.dart';
+import 'package:app/datos/modelos/sesion_vencida.dart';
 import 'package:app/datos/modelos/solicitud_rechazada.dart';
 import 'package:app/datos/repositorios/repositorio_catalogo.dart';
 import 'package:app/datos/repositorios/repositorio_eventos.dart';
@@ -34,6 +37,17 @@ class _Registro implements RepositorioNuevaSolicitud {
   Future<void> registrar(NuevaSolicitud solicitud, {required String clave}) {
     enviadas.add((solicitud, clave));
     return responder();
+  }
+
+  final consultadas = <NuevaSolicitud>[];
+  Future<List<List<AreaAsignada>>> Function() repartir = () async => const [
+        [AreaAsignada(nombre: 'Logística', cantidad: 4)],
+      ];
+
+  @override
+  Future<List<List<AreaAsignada>>> reparto(NuevaSolicitud solicitud) {
+    consultadas.add(solicitud);
+    return repartir();
   }
 }
 
@@ -174,6 +188,80 @@ void main() {
     expect(vm.cantidadDe(_silla), 4);
     await vm.confirmar();
     expect(registro.enviadas[1].$2, isNot(registro.enviadas[0].$2));
+  });
+
+  group('reparto por área (RF-39)', () {
+    List<(String, int)> procedencia() =>
+        [for (final area in vm.procedenciaDe(_silla)) (area.nombre, area.cantidad)];
+
+    setUp(() async {
+      await vm.cargar();
+      vm.cambiarCantidad(_silla, 4);
+    });
+
+    test('pide el de lo elegido y no deja confirmar hasta tenerlo', () async {
+      final respuesta = Completer<List<List<AreaAsignada>>>();
+      registro.repartir = () => respuesta.future;
+
+      final consulta = vm.cargarReparto();
+      expect((vm.estadoReparto, vm.puedeConfirmar), (EstadoReparto.cargando, false));
+      respuesta.complete(const [
+        [AreaAsignada(nombre: 'Logística', cantidad: 3), AreaAsignada(nombre: 'Sistemas', cantidad: 1)],
+      ]);
+      await consulta;
+
+      expect((vm.estadoReparto, vm.puedeConfirmar), (EstadoReparto.listo, true));
+      expect(procedencia(), [('Logística', 3), ('Sistemas', 1)]);
+      expect(registro.consultadas.single.elegidos.map((e) => (e.recurso.nombre, e.cantidad)), [('Silla', 4)]);
+      expect(registro.enviadas, isEmpty);
+    });
+
+    test('si falla no deja confirmar y se puede reintentar', () async {
+      final bien = registro.repartir;
+      Future<void> falla(Object error, EstadoReparto estado) async {
+        registro.repartir = () async => throw error;
+        await vm.cargarReparto();
+        expect((vm.estadoReparto, vm.puedeConfirmar), (estado, false));
+      }
+
+      await falla(Exception('sin red'), EstadoReparto.error);
+      await falla(const FuncionNoDisponible(), EstadoReparto.noDisponible);
+      await falla(const SesionVencida(), EstadoReparto.sesionVencida);
+      await falla(const SolicitudRechazada('No hay unidades suficientes.'), EstadoReparto.rechazado);
+      expect(vm.avisoReparto, 'No hay unidades suficientes.');
+
+      registro.repartir = bien;
+      await vm.cargarReparto();
+      expect(procedencia(), [('Logística', 4)]);
+    });
+
+    test('al cambiar lo elegido se descarta, también la respuesta que venía en camino', () async {
+      await vm.cargarReparto();
+      vm.cambiarCantidad(_silla, 5);
+      expect(procedencia(), isEmpty);
+      expect(vm.puedeConfirmar, isFalse);
+
+      final respuesta = Completer<List<List<AreaAsignada>>>();
+      registro.repartir = () => respuesta.future;
+      final consulta = vm.cargarReparto();
+      vm.cambiarCantidad(_silla, 6);
+      respuesta.complete(const [
+        [AreaAsignada(nombre: 'Logística', cantidad: 5)],
+      ]);
+      await consulta;
+
+      expect(procedencia(), isEmpty);
+      expect(vm.puedeConfirmar, isFalse);
+    });
+
+    test('solo con el espacio no hay nada que repartir', () async {
+      vm.cambiarCantidad(_silla, 0);
+
+      await vm.cargarReparto();
+
+      expect(vm.puedeConfirmar, isTrue);
+      expect(registro.consultadas, isEmpty);
+    });
   });
 
   group('buscar y filtrar (RF-38.4)', () {

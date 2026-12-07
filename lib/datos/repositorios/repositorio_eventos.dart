@@ -1,3 +1,4 @@
+import '../modelos/area_asignada.dart';
 import '../modelos/detalle_evento.dart';
 import '../modelos/evento.dart';
 import '../modelos/nueva_solicitud.dart';
@@ -17,6 +18,9 @@ abstract class RepositorioDetalleEvento {
 abstract class RepositorioNuevaSolicitud {
   /// Envía un evento a aprobación (RF-59). Con la misma [clave] no se registra dos veces.
   Future<void> registrar(NuevaSolicitud solicitud, {required String clave});
+
+  /// De qué áreas saldría cada uno de los elegidos, en su orden y sin registrar nada (RF-39).
+  Future<List<List<AreaAsignada>>> reparto(NuevaSolicitud solicitud);
 }
 
 class RepositorioEventosApi implements RepositorioEventos, RepositorioDetalleEvento, RepositorioNuevaSolicitud {
@@ -43,6 +47,16 @@ class RepositorioEventosApi implements RepositorioEventos, RepositorioDetalleEve
   @override
   Future<void> registrar(NuevaSolicitud solicitud, {required String clave}) =>
       _sesion.conAcceso((token) => _servicio.registrar(token, solicitud.toJson(), clave: clave));
+
+  @override
+  Future<List<List<AreaAsignada>>> reparto(NuevaSolicitud solicitud) async {
+    final json = await _sesion.conAcceso((token) => _servicio.reparto(token, solicitud.toJsonReparto()));
+    return [
+      // El primer renglón es el espacio, que no se muestra con los recursos.
+      for (final renglon in (json['data'] as List).cast<Map<String, dynamic>>().skip(1))
+        (renglon['areas'] as List).cast<Map<String, dynamic>>().map(AreaAsignada.fromJson).toList(),
+    ];
+  }
 
   @override
   Future<DetalleEvento> detalle(int id) async {

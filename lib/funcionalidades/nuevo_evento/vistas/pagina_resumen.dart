@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 import '../../../compartido/widgets/aviso_linea.dart';
 import '../../../compartido/widgets/boton_app.dart';
 import '../../../compartido/widgets/tarjeta_app.dart';
+import '../../../datos/modelos/area_asignada.dart';
+import '../../../datos/modelos/recurso.dart';
 import '../../../nucleo/iconos.dart';
 import '../../../nucleo/rutas.dart';
 import '../../../nucleo/tema/colores.dart';
@@ -14,13 +16,31 @@ import '../../../nucleo/textos.dart';
 import '../solicitud_vm.dart';
 
 /// Lo que se va a pedir, antes de enviarlo a aprobación (RF-59).
-class PaginaResumen extends StatelessWidget {
+class PaginaResumen extends StatefulWidget {
   const PaginaResumen({super.key});
 
-  Future<void> _confirmar(BuildContext context) async {
+  @override
+  State<PaginaResumen> createState() => _PaginaResumenState();
+}
+
+class _PaginaResumenState extends State<PaginaResumen> {
+  @override
+  void initState() {
+    super.initState();
+    // Tras el primer dibujo: la VistaModelo avisa cambios y no puede hacerlo mientras se construye.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _cargarReparto());
+  }
+
+  Future<void> _cargarReparto() async {
+    final vm = context.read<SolicitudVm>();
+    await vm.cargarReparto();
+    if (mounted && vm.estadoReparto == EstadoReparto.sesionVencida) context.go(Rutas.inicio);
+  }
+
+  Future<void> _confirmar() async {
     final vm = context.read<SolicitudVm>();
     await vm.confirmar();
-    if (!context.mounted) return;
+    if (!mounted) return;
     if (vm.estadoEnvio == EstadoEnvio.enviado) context.pop(true);
     if (vm.estadoEnvio == EstadoEnvio.sesionVencida) context.go(Rutas.inicio);
   }
@@ -37,6 +57,16 @@ class PaginaResumen extends StatelessWidget {
       EstadoEnvio.noDisponible => TextosApp.funcionNoDisponible,
       _ => null,
     };
+    // Con solo el espacio no hay nada que repartir.
+    final hayRecursos = vm.elegidos.isNotEmpty;
+    final falloReparto = !hayRecursos
+        ? null
+        : switch (vm.estadoReparto) {
+            EstadoReparto.rechazado => vm.avisoReparto,
+            EstadoReparto.error => TextosApp.errorConexion,
+            EstadoReparto.noDisponible => TextosApp.funcionNoDisponible,
+            _ => null,
+          };
 
     // Mientras viaja la solicitud no se puede salir: se perdería su respuesta.
     return PopScope(
@@ -71,16 +101,22 @@ class PaginaResumen extends StatelessWidget {
               const SizedBox(height: Dimensiones.espacioL),
               Text(TextosApp.loQuePediste, style: textos.titleMedium),
               const SizedBox(height: Dimensiones.espacioS),
-              if (vm.elegidos.isEmpty) const Text(TextosApp.soloEspacio),
+              if (!hayRecursos) const Text(TextosApp.soloEspacio),
               for (final eleccion in vm.elegidos)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(eleccion.recurso.nombre),
-                  subtitle: eleccion.recurso.numeroInventario.isEmpty
-                      ? null
-                      : Text(TextosApp.numeroInventario(eleccion.recurso.numeroInventario)),
+                  subtitle: _detalle(eleccion.recurso, vm.procedenciaDe(eleccion.recurso)),
                   trailing: Text(TextosApp.cantidadUnidades(eleccion.cantidad), style: textos.bodyMedium),
                 ),
+              if (hayRecursos && vm.estadoReparto == EstadoReparto.cargando)
+                const Center(child: CircularProgressIndicator()),
+              if (hayRecursos && vm.estadoReparto == EstadoReparto.listo)
+                const AvisoLinea(mensaje: TextosApp.repartoPuedeCambiar, tipo: TipoAviso.advertencia),
+              if (falloReparto != null) ...[
+                AvisoLinea(mensaje: falloReparto),
+                BotonApp(texto: TextosApp.reintentar, tipo: TipoBoton.texto, alPresionar: _cargarReparto),
+              ],
               const SizedBox(height: Dimensiones.espacioL),
               if (aviso != null) ...[
                 AvisoLinea(mensaje: aviso),
@@ -89,7 +125,7 @@ class PaginaResumen extends StatelessWidget {
               BotonApp(
                 texto: TextosApp.confirmarSolicitud,
                 cargando: enviando,
-                alPresionar: () => _confirmar(context),
+                alPresionar: vm.puedeConfirmar ? _confirmar : null,
               ),
             ],
           ),
@@ -97,6 +133,19 @@ class PaginaResumen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// El inventario de la unidad y de qué área o áreas viene (RF-39).
+Widget? _detalle(Recurso recurso, List<AreaAsignada> areas) {
+  final lineas = [
+    if (recurso.numeroInventario.isNotEmpty) TextosApp.numeroInventario(recurso.numeroInventario),
+    for (final area in areas) TextosApp.procedencia(area.nombre, areas.length > 1 ? area.cantidad : null),
+  ];
+  if (lineas.isEmpty) return null;
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [for (final linea in lineas) Text(linea)],
+  );
 }
 
 class _Dato extends StatelessWidget {

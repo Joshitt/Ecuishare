@@ -1,3 +1,4 @@
+import 'package:app/datos/modelos/area_asignada.dart';
 import 'package:app/datos/modelos/espacio.dart';
 import 'package:app/datos/modelos/evento.dart';
 import 'package:app/datos/modelos/nueva_solicitud.dart';
@@ -41,6 +42,10 @@ class _Eventos implements RepositorioEventos, RepositorioNuevaSolicitud {
         devolucion: s.devolucion,
         estado: EstadoEvento.pendiente,
       ));
+
+  @override
+  Future<List<List<AreaAsignada>>> reparto(NuevaSolicitud solicitud) async =>
+      [for (final _ in solicitud.elegidos) const []];
 }
 
 class _Catalogo implements RepositorioCatalogo, RepositorioRecursos {

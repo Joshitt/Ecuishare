@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../datos/modelos/area_asignada.dart';
 import '../../datos/modelos/funcion_no_disponible.dart';
 import '../../datos/modelos/intervalo_rechazado.dart';
 import '../../datos/modelos/nueva_solicitud.dart';
@@ -16,6 +17,8 @@ import 'nuevo_evento_vm.dart';
 enum EstadoCatalogo { cargando, listo, error, noDisponible, intervaloRechazado, sesionVencida }
 
 enum EstadoEnvio { listo, enviando, enviado, rechazado, error, noDisponible, sesionVencida }
+
+enum EstadoReparto { cargando, listo, rechazado, error, noDisponible, sesionVencida }
 
 /// Lo que se pide para el evento y su envío a aprobación (RF-38, RF-59, RF-68).
 /// Vive mientras el formulario: así lo elegido no se pierde al ir y volver.
@@ -42,6 +45,11 @@ class SolicitudVm extends ChangeNotifier {
 
   /// Número de la consulta vigente: las respuestas anteriores se descartan.
   int _consulta = 0;
+
+  EstadoReparto _estadoReparto = EstadoReparto.cargando;
+  Map<String, List<AreaAsignada>> _reparto = const {};
+  String? _avisoReparto;
+  int _consultaReparto = 0;
 
   EstadoCatalogo get estadoCatalogo => _estadoCatalogo;
   EstadoEnvio get estadoEnvio => _estadoEnvio;
@@ -115,6 +123,57 @@ class SolicitudVm extends ChangeNotifier {
   /// La explicación del servidor cuando [estadoEnvio] es [EstadoEnvio.rechazado].
   String? get avisoRechazo => _avisoRechazo;
 
+  EstadoReparto get estadoReparto => _estadoReparto;
+
+  /// La explicación del servidor cuando [estadoReparto] es [EstadoReparto.rechazado].
+  String? get avisoReparto => _avisoReparto;
+
+  /// De qué áreas viene lo elegido de [recurso] (RF-39).
+  List<AreaAsignada> procedenciaDe(Recurso recurso) => _reparto[recurso.clave] ?? const [];
+
+  /// No se confirma sin haber visto de dónde viene lo elegido.
+  bool get puedeConfirmar => _elegidos.isEmpty || _estadoReparto == EstadoReparto.listo;
+
+  /// El reparto es del servidor y no aparta nada: se pide cada vez que se abre el resumen.
+  /// También sirve para "Reintentar".
+  Future<void> cargarReparto() async {
+    _descartarReparto();
+    final consulta = _consultaReparto;
+    notifyListeners();
+    if (_elegidos.isEmpty) return;
+    final solicitud = _solicitud();
+    var reparto = const <String, List<AreaAsignada>>{};
+    var estado = EstadoReparto.listo;
+    String? aviso;
+    try {
+      final areas = await _registro.reparto(solicitud);
+      reparto = {
+        for (final (indice, eleccion) in solicitud.elegidos.indexed) eleccion.recurso.clave: areas[indice],
+      };
+    } on SolicitudRechazada catch (rechazo) {
+      aviso = rechazo.mensaje;
+      estado = EstadoReparto.rechazado;
+    } on SesionVencida {
+      estado = EstadoReparto.sesionVencida;
+    } on FuncionNoDisponible {
+      estado = EstadoReparto.noDisponible;
+    } on Object {
+      estado = EstadoReparto.error;
+    }
+    if (consulta != _consultaReparto) return;
+    _reparto = reparto;
+    _avisoReparto = aviso;
+    _estadoReparto = estado;
+    notifyListeners();
+  }
+
+  /// Lo elegido o las fechas cambiaron: lo consultado ya no corresponde.
+  void _descartarReparto() {
+    _consultaReparto++;
+    _reparto = const {};
+    _estadoReparto = EstadoReparto.cargando;
+  }
+
   int cantidadDe(Recurso recurso) => _elegidos[recurso.clave]?.cantidad ?? 0;
 
   /// Nunca pasa de las unidades libres; en cero deja de estar elegido.
@@ -127,12 +186,14 @@ class SolicitudVm extends ChangeNotifier {
     }
     _seleccionAjustada = false;
     _estadoEnvio = EstadoEnvio.listo;
+    _descartarReparto();
     notifyListeners();
   }
 
   /// La disponibilidad es del intervalo actual. También sirve para "Reintentar".
   Future<void> cargar() async {
     final consulta = ++_consulta;
+    _descartarReparto();
     _estadoCatalogo = EstadoCatalogo.cargando;
     _estadoEnvio = EstadoEnvio.listo;
     notifyListeners();

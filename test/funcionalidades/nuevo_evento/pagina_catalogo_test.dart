@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app/datos/modelos/area_asignada.dart';
 import 'package:app/datos/modelos/espacio.dart';
 import 'package:app/datos/modelos/nueva_solicitud.dart';
 import 'package:app/datos/modelos/recurso.dart';
@@ -37,6 +38,14 @@ class _Registro implements RepositorioNuevaSolicitud {
 
   @override
   Future<void> registrar(NuevaSolicitud solicitud, {required String clave}) => responder();
+
+  Object? errorReparto;
+
+  @override
+  Future<List<List<AreaAsignada>>> reparto(NuevaSolicitud solicitud) async {
+    if (errorReparto != null) throw errorReparto!;
+    return [for (final _ in solicitud.elegidos) const []];
+  }
 }
 
 const _silla =
@@ -292,5 +301,21 @@ void main() {
     expect(find.descendant(of: buscador(), matching: find.text('silla')), findsOneWidget);
     expect(enPantalla(tester), ['Silla']);
     expect(find.text('1'), findsOneWidget);
+  });
+
+  testWidgets('si el reparto no alcanza, al volver se consulta otra vez la disponibilidad', (tester) async {
+    final recursos = _Recursos();
+    var consultas = 0;
+    recursos.alPedir = () async {
+      consultas++;
+      return const [_silla];
+    };
+    await _abrir(tester, recursos, _Registro()..errorReparto = const SolicitudRechazada('No hay unidades.'));
+    await _tocar(tester, find.byTooltip(TextosApp.pedirUnaMas));
+    await _tocar(tester, find.text(TextosApp.continuar));
+
+    await _tocar(tester, find.byTooltip(TextosApp.volver));
+
+    expect(consultas, 2);
   });
 }

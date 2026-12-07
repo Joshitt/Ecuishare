@@ -178,6 +178,11 @@ abstract final class TextosApp {
   static const soloEspacio = 'Solo el espacio, sin equipo ni material';
   static String cantidadUnidades(int total) => '$total ${total == 1 ? 'unidad' : 'unidades'}';
   static const confirmarSolicitud = 'Confirmar solicitud';
+
+  /// RF-39: la [cantidad] solo se dice cuando el recurso viene de varias áreas.
+  static String procedencia(String area, [int? cantidad]) =>
+      cantidad == null ? 'Área: $area' : 'Área: $area · ${cantidadUnidades(cantidad)}';
+  static const repartoPuedeCambiar = 'El reparto puede cambiar si alguien aparta unidades antes de que confirmes.';
   static const solicitudEnviada = 'Tu solicitud quedó pendiente de aprobación';
 
   // Perfil (RF-08)
