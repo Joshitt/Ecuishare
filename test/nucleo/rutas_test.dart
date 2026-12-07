@@ -1,5 +1,7 @@
+import 'package:app/datos/modelos/evento.dart';
 import 'package:app/datos/modelos/sesion.dart';
 import 'package:app/datos/repositorios/repositorio_autenticacion.dart';
+import 'package:app/datos/repositorios/repositorio_eventos.dart';
 import 'package:app/funcionalidades/mis_eventos/vistas/pagina_mis_eventos.dart';
 import 'package:app/funcionalidades/perfil/vistas/pagina_perfil.dart';
 import 'package:app/nucleo/rutas.dart';
@@ -21,10 +23,15 @@ class _RepositorioFalso implements RepositorioAutenticacion {
   Future<Sesion> iniciarSesion({required String correo, required String contrasena}) => throw UnimplementedError();
 }
 
+class _SinEventos implements RepositorioEventos {
+  @override
+  Future<List<Evento>> misEventos() async => [];
+}
+
 Future<void> _abrirApp(WidgetTester tester) async {
   await tester.pumpWidget(MaterialApp.router(
     theme: TemaApp.claro,
-    routerConfig: crearEnrutador(autenticacion: _RepositorioFalso()),
+    routerConfig: crearEnrutador(autenticacion: _RepositorioFalso(), eventos: _SinEventos()),
   ));
   await tester.pumpAndSettle();
 }

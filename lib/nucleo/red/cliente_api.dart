@@ -28,15 +28,17 @@ class ClienteApi {
   }
 
   /// POST a `<servidor>/api/v1<ruta>`. [cuerpo] se envía como JSON; con [token]
-  /// agrega `Authorization: Bearer`.
+  /// agrega `Authorization: Bearer`; con [idempotencia], `Idempotency-Key`.
   Future<http.Response> post(
     String ruta, {
     Map<String, dynamic>? cuerpo,
     String? token,
+    String? idempotencia,
     Duration espera = const Duration(seconds: 5),
   }) {
     final cabeceras = {
       'Accept': 'application/json',
+      'Idempotency-Key': ?idempotencia,
       if (cuerpo != null) 'Content-Type': 'application/json',
       if (token != null) 'Authorization': 'Bearer $token',
     };

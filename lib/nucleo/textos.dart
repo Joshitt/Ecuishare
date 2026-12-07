@@ -70,9 +70,101 @@ abstract final class TextosApp {
   // Mis eventos (RF-06: el saludo lleva el nombre en mayúsculas)
   static String saludo(String nombre) => '¡HOLA, ${nombre.toUpperCase()}!';
 
+  static const subtituloMisEventos = 'Tu agenda, a un vistazo.';
+  static String proximos(int total) => 'Próximos ($total)';
+  static const pasados = 'Pasados';
+  static const tuProximoEvento = 'Tu próximo evento';
+
+  // Fechas de los eventos, p. ej. "Jue, 26 nov · 10:00–14:00" (Movil.txt)
+  static const _dias = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+  static const _meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+  static String mesCorto(DateTime fecha) => _meses[fecha.month - 1];
+
+  static String _hora(DateTime f) => '${f.hour.toString().padLeft(2, '0')}:${f.minute.toString().padLeft(2, '0')}';
+
+  static String fechaHora(DateTime f) => '${_dias[f.weekday - 1]}, ${f.day} ${mesCorto(f)} · ${_hora(f)}';
+
+  static String horario(DateTime inicio, DateTime fin) {
+    final mismoDia = inicio.year == fin.year && inicio.month == fin.month && inicio.day == fin.day;
+    return mismoDia ? '${fechaHora(inicio)}–${_hora(fin)}' : '${fechaHora(inicio)} – ${fechaHora(fin)}';
+  }
+
+  // Estados de un evento (RF-43.1)
+  static const estadoPendiente = 'Pendiente';
+  static const estadoEnArbitraje = 'En arbitraje';
+  static const estadoConfirmado = 'Confirmado';
+  static const estadoEnPrestamo = 'En préstamo';
+  static const estadoDevuelto = 'Devuelto';
+  static const estadoCancelado = 'Cancelado';
+  static const estadoRechazado = 'Rechazado';
+  static const estadoExpirado = 'Expirado';
+  static const estadoNoRecogido = 'No recogido';
+
+  // Detalle de un evento (RF-43.3)
+  static const detalleEvento = 'Detalle del evento';
+  static const horarioEvento = 'Horario';
+  static const lugarEvento = 'Lugar';
+  static const recogida = 'Recogida';
+  static const devolucion = 'Devolución';
+  static const objetivo = 'Objetivo';
+  static const justificacion = 'Justificación';
+  static const loQuePediste = 'Lo que pediste';
+  static const espacio = 'Espacio';
+  static String motivoRechazo(String motivo) => 'Motivo: $motivo';
+
+  // Cómo van las unidades de un artículo
+  static String unidades(int total, String estado) => '$total ${total == 1 ? 'unidad' : 'unidades'} · $estado';
+  static const unidadesPorAprobar = 'Por aprobar';
+  static const unidadesReservado = 'Reservado';
+  static const unidadesEnPrestamo = 'En préstamo';
+  static const unidadesDevuelto = 'Devuelto';
+  static const unidadesCancelado = 'Cancelado';
+  static const unidadesRechazado = 'Rechazado';
+  static const unidadesExpirado = 'Expirado';
+  static const unidadesDesplazado = 'Cedido a otra solicitud con prioridad';
+  static const unidadesCedido = 'Cedido por arbitraje';
+  static const unidadesNoRecogido = 'No recogido';
+  static const unidadesNoEntregado = 'No entregado';
+
   // Mis eventos vacío (Movil.txt)
-  static const sinEventosTitulo = '¡Aún no tienes eventos!';
+  static const sinEventosTitulo = 'Tu agenda está por empezar';
+  static const sinEventosPasados = 'Todavía no tienes eventos pasados';
   static const sinEventosMensaje = 'Crea tu primer evento presionando el botón de abajo';
+
+  // Añadir evento (RF-37)
+  static const anadirEvento = 'Añadir evento';
+  static const nombreEvento = 'Nombre del evento';
+  static const inicioEvento = 'Inicio del evento';
+  static const finEvento = 'Fin del evento';
+  static const continuar = 'Continuar';
+  static const errorInicio = 'El inicio debe ser una fecha futura';
+  static const errorFin = 'El fin debe ser posterior al inicio';
+  static const errorRecogida = 'La recogida no puede ser después del inicio';
+  static const errorDevolucion = 'La devolución no puede ser antes del fin';
+  static const primeroFechas = 'Primero indica la recogida y la devolución';
+  static const sinEspacios = 'No hay espacios disponibles entre la recogida y la devolución';
+  static const intervaloRechazado = 'El servidor no admite ese intervalo. Revisa la recogida y la devolución';
+
+  // Catálogo (Movil.txt)
+  static const catalogoRecursos = 'Catálogo de recursos';
+  static const todoATuAlcance = 'TODO A TU ALCANCE';
+  static const subtituloCatalogo = 'Encuentra lo que necesita tu evento.';
+  static const tipoEquipo = 'EQUIPO';
+  static const tipoMaterial = 'MATERIAL';
+  static String numeroInventario(String numero) => 'Inventario: $numero';
+  static String disponibles(int total) => '$total ${total == 1 ? 'disponible' : 'disponibles'}';
+  static const pedirUnaMas = 'Pedir una más';
+  static const pedirUnaMenos = 'Pedir una menos';
+  static const sinRecursos = 'No hay equipo ni material disponible entre la recogida y la devolución';
+  static const seleccionAjustada = 'Ajustamos lo que elegiste a lo que está disponible.';
+
+  // Resumen y envío de la solicitud (RF-59)
+  static const resumen = 'Resumen';
+  static const soloEspacio = 'Solo el espacio, sin equipo ni material';
+  static String cantidadUnidades(int total) => '$total ${total == 1 ? 'unidad' : 'unidades'}';
+  static const confirmarSolicitud = 'Confirmar solicitud';
+  static const solicitudEnviada = 'Tu solicitud quedó pendiente de aprobación';
 
   // Perfil (RF-08)
   static const perfil = 'Perfil';

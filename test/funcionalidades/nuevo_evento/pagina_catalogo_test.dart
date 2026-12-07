@@ -1,0 +1,199 @@
+import 'dart:async';
+
+import 'package:app/datos/modelos/espacio.dart';
+import 'package:app/datos/modelos/nueva_solicitud.dart';
+import 'package:app/datos/modelos/recurso.dart';
+import 'package:app/datos/modelos/sesion_vencida.dart';
+import 'package:app/datos/modelos/solicitud_rechazada.dart';
+import 'package:app/datos/repositorios/repositorio_catalogo.dart';
+import 'package:app/datos/repositorios/repositorio_eventos.dart';
+import 'package:app/funcionalidades/nuevo_evento/nuevo_evento_vm.dart';
+import 'package:app/funcionalidades/nuevo_evento/solicitud_vm.dart';
+import 'package:app/funcionalidades/nuevo_evento/vistas/pagina_catalogo.dart';
+import 'package:app/funcionalidades/nuevo_evento/vistas/pagina_resumen.dart';
+import 'package:app/nucleo/rutas.dart';
+import 'package:app/nucleo/tema/tema.dart';
+import 'package:app/nucleo/textos.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+class _SinEspacios implements RepositorioCatalogo {
+  @override
+  Future<List<Espacio>> espaciosDisponibles(DateTime recogida, DateTime devolucion) async => const [];
+}
+
+class _Recursos implements RepositorioRecursos {
+  Future<List<Recurso>> Function() alPedir = () async => const [_silla, _camara];
+
+  @override
+  Future<List<Recurso>> recursosDisponibles(DateTime recogida, DateTime devolucion) => alPedir();
+}
+
+class _Registro implements RepositorioNuevaSolicitud {
+  Future<void> Function() responder = () async {};
+
+  @override
+  Future<void> registrar(NuevaSolicitud solicitud, {required String clave}) => responder();
+}
+
+const _silla =
+    Recurso(id: 4, nombre: 'Silla', categoriaId: 9, porCantidad: true, libres: 2, tipo: TipoRecurso.material);
+const _camara = Recurso(
+  id: 5,
+  nombre: 'Cámara',
+  categoriaId: 7,
+  porCantidad: false,
+  libres: 1,
+  numeroInventario: 'INV-5',
+  caracteristicas: 'Sensor de 24 MP',
+);
+
+const _marcaLogin = Key('inicio-de-sesion');
+
+/// El catálogo abierto desde una pantalla anterior, que anota con qué se regresa.
+Future<List<bool?>> _abrir(WidgetTester tester, _Recursos recursos, [_Registro? registro]) async {
+  tester.view.physicalSize = const Size(400, 1600);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final evento = NuevoEventoVm(_SinEspacios())
+    ..cambiarNombre('Encuentro')
+    ..cambiarObjetivo('Compartir proyectos')
+    ..cambiarJustificacion('Fin de semestre')
+    ..cambiarInicio(DateTime(2026, 12, 10, 10))
+    ..cambiarFin(DateTime(2026, 12, 10, 12))
+    ..cambiarRecogida(DateTime(2026, 12, 10, 9))
+    ..cambiarDevolucion(DateTime(2026, 12, 10, 13))
+    ..elegirEspacio(const Espacio(id: 1, nombre: 'Sala 01'));
+  final vm = SolicitudVm(evento, recursos, registro ?? _Registro());
+  final regresos = <bool?>[];
+  Widget conVm(Widget pagina) => ChangeNotifierProvider<SolicitudVm>.value(value: vm, child: pagina);
+  final enrutador = GoRouter(routes: [
+    GoRoute(
+      path: Rutas.inicio,
+      builder: (context, _) => Scaffold(
+        key: _marcaLogin,
+        body: TextButton(
+          onPressed: () async => regresos.add(await context.push<bool>(Rutas.catalogo)),
+          child: const Text('abrir'),
+        ),
+      ),
+    ),
+    GoRoute(path: Rutas.catalogo, builder: (_, _) => conVm(const PaginaCatalogo())),
+    GoRoute(path: Rutas.resumen, builder: (_, _) => conVm(const PaginaResumen())),
+  ]);
+  await tester.pumpWidget(MaterialApp.router(theme: TemaApp.claro, routerConfig: enrutador));
+  await _tocar(tester, find.text('abrir'));
+  return regresos;
+}
+
+Future<void> _tocar(WidgetTester tester, Finder donde) async {
+  await tester.tap(donde);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('muestra una tarjeta por recurso: por cantidad con sus libres, por unidad con inventario y casilla',
+      (tester) async {
+    await _abrir(tester, _Recursos());
+
+    expect(find.text(TextosApp.disponibles(2)), findsOneWidget);
+    expect(find.text(TextosApp.numeroInventario('INV-5')), findsOneWidget);
+    expect(find.byType(Checkbox), findsOneWidget);
+
+    // El "+" no pasa de las libres.
+    final mas = find.byTooltip(TextosApp.pedirUnaMas);
+    await _tocar(tester, mas);
+    await _tocar(tester, mas);
+    expect(find.text('2'), findsOneWidget);
+    final boton = find.ancestor(of: mas, matching: find.byType(IconButton)).first;
+    expect(tester.widget<IconButton>(boton).onPressed, isNull);
+  });
+
+  testWidgets('al tocar una tarjeta se ven completas sus características', (tester) async {
+    await _abrir(tester, _Recursos());
+    int? lineas() => tester.widget<Text>(find.text('Sensor de 24 MP')).maxLines;
+
+    expect(lineas(), 2);
+    await _tocar(tester, find.text('Cámara'));
+    expect(lineas(), isNull);
+  });
+
+  testWidgets('"Continuar" abre el resumen y al regresar no se pierde lo elegido', (tester) async {
+    await _abrir(tester, _Recursos());
+    await _tocar(tester, find.byTooltip(TextosApp.pedirUnaMas));
+    await _tocar(tester, find.byType(Checkbox));
+
+    await _tocar(tester, find.text(TextosApp.continuar));
+
+    for (final dato in ['Encuentro', 'Compartir proyectos', 'Fin de semestre', 'Sala 01', 'Silla', 'Cámara']) {
+      expect(find.text(dato), findsOneWidget, reason: dato);
+    }
+    // La silla y la cámara, una de cada una.
+    expect(find.text(TextosApp.cantidadUnidades(1)), findsNWidgets(2));
+    expect(find.text(TextosApp.numeroInventario('INV-5')), findsOneWidget);
+
+    await _tocar(tester, find.byTooltip(TextosApp.volver));
+
+    expect(find.text('1'), findsOneWidget);
+    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+  });
+
+  testWidgets('se puede continuar solo con el espacio', (tester) async {
+    await _abrir(tester, _Recursos()..alPedir = () async => const []);
+    expect(find.text(TextosApp.sinRecursos), findsOneWidget);
+
+    await _tocar(tester, find.text(TextosApp.continuar));
+
+    expect(find.text(TextosApp.soloEspacio), findsOneWidget);
+  });
+
+  testWidgets('al confirmar se bloquea el botón y después regresa avisando que se envió', (tester) async {
+    final respuesta = Completer<void>();
+    final regresos = await _abrir(tester, _Recursos(), _Registro()..responder = () => respuesta.future);
+    await _tocar(tester, find.text(TextosApp.continuar));
+
+    await tester.tap(find.text(TextosApp.confirmarSolicitud));
+    await tester.pump();
+    expect(tester.widget<FilledButton>(find.byType(FilledButton).last).onPressed, isNull);
+    respuesta.complete();
+    await tester.pumpAndSettle();
+
+    // El resumen y el catálogo se cierran.
+    expect(regresos, [true]);
+  });
+
+  testWidgets('si el servidor rechaza, muestra su aviso y se queda en el resumen', (tester) async {
+    final registro = _Registro()..responder = () async => throw const SolicitudRechazada('No hay unidades suficientes.');
+    final regresos = await _abrir(tester, _Recursos(), registro);
+    await _tocar(tester, find.text(TextosApp.continuar));
+
+    await _tocar(tester, find.text(TextosApp.confirmarSolicitud));
+
+    expect(find.text('No hay unidades suficientes.'), findsOneWidget);
+    expect(find.text('Encuentro'), findsOneWidget);
+    expect(regresos, isEmpty);
+  });
+
+  testWidgets('si falla el catálogo no deja continuar y "Reintentar" lo vuelve a pedir', (tester) async {
+    final recursos = _Recursos();
+    final bien = recursos.alPedir;
+    recursos.alPedir = () async => throw Exception('sin red');
+    await _abrir(tester, recursos);
+
+    expect(find.text(TextosApp.errorConexion), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, TextosApp.continuar)).onPressed, isNull);
+
+    recursos.alPedir = bien;
+    await _tocar(tester, find.text(TextosApp.reintentar));
+    expect(find.text('Cámara'), findsOneWidget);
+  });
+
+  testWidgets('con la sesión vencida va al inicio de sesión', (tester) async {
+    await _abrir(tester, _Recursos()..alPedir = () async => throw const SesionVencida());
+
+    expect(find.byKey(_marcaLogin), findsOneWidget);
+    expect(find.text(TextosApp.catalogoRecursos), findsNothing);
+  });
+}

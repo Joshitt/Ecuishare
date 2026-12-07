@@ -3,6 +3,9 @@
 abstract interface class AlmacenTokens {
   Future<void> guardar({required String acceso, required String renovacion});
 
+  /// El token de acceso guardado, o `null` si no hay sesión.
+  Future<String?> leerAcceso();
+
   /// El token de renovación guardado, o `null` si no hay sesión.
   Future<String?> leerRenovacion();
 

@@ -1,13 +1,19 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../compartido/widgets/marco_navegacion.dart';
 import '../datos/repositorios/repositorio_autenticacion.dart';
+import '../datos/repositorios/repositorio_catalogo.dart';
 import '../datos/repositorios/repositorio_conexion.dart';
+import '../datos/repositorios/repositorio_eventos.dart';
 import '../datos/repositorios/repositorio_recuperacion.dart';
 import '../datos/repositorios/repositorio_registro.dart';
+import '../datos/repositorios/repositorio_sesion.dart';
 import '../datos/servicios/servicio_autenticacion.dart';
+import '../datos/servicios/servicio_catalogo.dart';
 import '../datos/servicios/servicio_conexion.dart';
+import '../datos/servicios/servicio_eventos.dart';
 import '../datos/servicios/servicio_recuperacion.dart';
 import '../datos/servicios/servicio_registro.dart';
 import '../funcionalidades/autenticacion/arranque_vm.dart';
@@ -20,7 +26,16 @@ import '../funcionalidades/autenticacion/vistas/pagina_inicio_sesion.dart';
 import '../funcionalidades/autenticacion/vistas/pagina_restablecer_contrasena.dart';
 import '../funcionalidades/diagnostico/diagnostico_vm.dart';
 import '../funcionalidades/diagnostico/vistas/pagina_vitrina.dart';
+import '../funcionalidades/mis_eventos/detalle_evento_vm.dart';
+import '../funcionalidades/mis_eventos/mis_eventos_vm.dart';
+import '../funcionalidades/mis_eventos/vistas/pagina_detalle_evento.dart';
 import '../funcionalidades/mis_eventos/vistas/pagina_mis_eventos.dart';
+import '../funcionalidades/nuevo_evento/nuevo_evento_vm.dart';
+import '../funcionalidades/nuevo_evento/solicitud_vm.dart';
+import '../funcionalidades/nuevo_evento/vistas/elegir_fecha_hora.dart';
+import '../funcionalidades/nuevo_evento/vistas/pagina_catalogo.dart';
+import '../funcionalidades/nuevo_evento/vistas/pagina_nuevo_evento.dart';
+import '../funcionalidades/nuevo_evento/vistas/pagina_resumen.dart';
 import '../funcionalidades/perfil/perfil_vm.dart';
 import '../funcionalidades/perfil/vistas/pagina_perfil.dart';
 import 'almacen_tokens_cifrado.dart';
@@ -38,6 +53,15 @@ abstract final class Rutas {
   static const misEventos = '/mis-eventos';
   static const perfil = '/perfil';
 
+  /// Detalle de un evento (RF-43.3). Para navegar usa [detalleDe].
+  static const detalleEvento = '/eventos/:id';
+  static String detalleDe(int id) => '/eventos/$id';
+
+  /// Datos de un evento nuevo (RF-37) y, encima, su catálogo y su resumen.
+  static const nuevoEvento = '/nuevo-evento';
+  static const catalogo = '/nuevo-evento/catalogo';
+  static const resumen = '/nuevo-evento/resumen';
+
   /// Pantalla de desarrollo (prueba de conexión y estilos).
   static const vitrina = '/vitrina';
 }
@@ -45,13 +69,34 @@ abstract final class Rutas {
 RepositorioAutenticacion _repositorioAutenticacion() =>
     RepositorioAutenticacionApi(ServicioAutenticacion(ClienteApi()), const AlmacenTokensCifrado());
 
+RepositorioEventosApi _repositorioEventos(RepositorioSesion sesion) =>
+    RepositorioEventosApi(ServicioEventos(ClienteApi()), sesion);
+
+RepositorioCatalogoApi _repositorioCatalogo(RepositorioSesion sesion) =>
+    RepositorioCatalogoApi(ServicioCatalogo(ClienteApi()), sesion);
+
+/// Pantallas apiladas sobre el formulario: reciben de él lo capturado.
+GoRoute _rutaDeSolicitud(String ruta, Widget pagina) => GoRoute(
+      path: ruta,
+      redirect: (context, state) => state.extra is SolicitudVm ? null : Rutas.arranque,
+      builder: (context, state) => ChangeNotifierProvider.value(value: state.extra! as SolicitudVm, child: pagina),
+    );
+
 /// Mapa de navegación de la app (go_router).
 /// Los parámetros permiten a las pruebas usar repositorios falsos.
 GoRouter crearEnrutador({
   RepositorioAutenticacion? autenticacion,
   RepositorioRegistro? registro,
   RepositorioRecuperacion? recuperacion,
+  RepositorioEventos? eventos,
+  RepositorioDetalleEvento? detalle,
+  RepositorioCatalogo? catalogo,
+  RepositorioRecursos? recursos,
+  RepositorioNuevaSolicitud? solicitudes,
+  SelectorFechaHora elegirFecha = elegirFechaHora,
 }) {
+  // Una sola para toda la app: así las peticiones que vencen a la vez comparten la renovación.
+  final sesion = RepositorioSesion(ServicioAutenticacion(ClienteApi()), const AlmacenTokensCifrado());
   RepositorioAutenticacion repositorio() => autenticacion ?? _repositorioAutenticacion();
 
   return GoRouter(
@@ -87,6 +132,34 @@ GoRouter crearEnrutador({
           child: const PaginaRestablecerContrasena(),
         ),
       ),
+      // Fuera de la barra inferior: se abre encima de Mis eventos y "volver" regresa a la lista.
+      GoRoute(
+        path: Rutas.detalleEvento,
+        redirect: (context, state) => int.tryParse(state.pathParameters['id']!) == null ? Rutas.arranque : null,
+        builder: (context, state) => ChangeNotifierProvider(
+          create: (_) => DetalleEventoVm(detalle ?? _repositorioEventos(sesion), int.parse(state.pathParameters['id']!)),
+          child: const PaginaDetalleEvento(),
+        ),
+      ),
+      // El catálogo se apila sobre el formulario: al volver, lo escrito sigue ahí.
+      GoRoute(
+        path: Rutas.nuevoEvento,
+        builder: (context, state) => MultiProvider(
+          providers: [
+            ChangeNotifierProvider(create: (_) => NuevoEventoVm(catalogo ?? _repositorioCatalogo(sesion))),
+            ChangeNotifierProvider(
+              create: (context) => SolicitudVm(
+                context.read<NuevoEventoVm>(),
+                recursos ?? _repositorioCatalogo(sesion),
+                solicitudes ?? _repositorioEventos(sesion),
+              ),
+            ),
+          ],
+          child: PaginaNuevoEvento(elegirFecha: elegirFecha),
+        ),
+      ),
+      _rutaDeSolicitud(Rutas.catalogo, const PaginaCatalogo()),
+      _rutaDeSolicitud(Rutas.resumen, const PaginaResumen()),
       // Pantallas con sesión: comparten la barra inferior y cada pestaña conserva su estado.
       StatefulShellRoute.indexedStack(
         builder: (context, state, pestanas) => MarcoNavegacion(pestanas: pestanas),
@@ -97,7 +170,10 @@ GoRouter crearEnrutador({
               // Sin nombre (p. ej. al recargar en desarrollo) vuelve al arranque,
               // que lo recupera de la sesión guardada.
               redirect: (context, state) => state.extra is String ? null : Rutas.arranque,
-              builder: (context, state) => PaginaMisEventos(nombre: state.extra! as String),
+              builder: (context, state) => ChangeNotifierProvider(
+                create: (_) => MisEventosVm(eventos ?? _repositorioEventos(sesion)),
+                child: PaginaMisEventos(nombre: state.extra! as String),
+              ),
             ),
           ]),
           StatefulShellBranch(routes: [

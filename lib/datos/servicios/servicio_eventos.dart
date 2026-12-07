@@ -1,0 +1,55 @@
+import 'dart:convert';
+
+import '../../nucleo/red/cliente_api.dart';
+import '../modelos/funcion_no_disponible.dart';
+import '../modelos/solicitud_rechazada.dart';
+import '../modelos/token_vencido.dart';
+
+/// Endpoints de eventos (el servidor los llama "solicitudes").
+class ServicioEventos {
+  ServicioEventos(this._api);
+
+  final ClienteApi _api;
+
+  /// `GET /solicitudes`: una página de mis solicitudes (100 es el máximo del servidor).
+  Future<Map<String, dynamic>> solicitudes(String tokenAcceso, {required int pagina}) =>
+      _consultar('/solicitudes?per_page=100&page=$pagina', tokenAcceso);
+
+  /// `GET /solicitudes/{id}`: una solicitud con sus áreas y artículos.
+  Future<Map<String, dynamic>> solicitud(String tokenAcceso, int id) => _consultar('/solicitudes/$id', tokenAcceso);
+
+  /// `POST /solicitudes`: registra un evento, que queda pendiente de aprobación.
+  Future<void> registrar(String tokenAcceso, Map<String, dynamic> cuerpo, {required String clave}) async {
+    final respuesta = await _api.post(
+      '/solicitudes',
+      cuerpo: cuerpo,
+      token: tokenAcceso,
+      idempotencia: clave,
+      // Registrar aparta el inventario: tarda más que una consulta.
+      espera: const Duration(seconds: 20),
+    );
+    if (respuesta.statusCode == 201) return;
+    if (respuesta.statusCode == 401) throw const TokenVencido();
+    if (const [403, 409, 422].contains(respuesta.statusCode)) throw SolicitudRechazada(_aviso(respuesta.body));
+    if (const [404, 405, 501, 503].contains(respuesta.statusCode)) throw const FuncionNoDisponible();
+    throw Exception('POST /solicitudes respondió ${respuesta.statusCode}');
+  }
+
+  /// En las validaciones el motivo está en los detalles, no en el mensaje general.
+  String _aviso(String cuerpo) {
+    final error = (jsonDecode(cuerpo) as Map<String, dynamic>)['error'] as Map<String, dynamic>;
+    final detalles = error['detalles'];
+    if (error['codigo'] == 'VALIDACION' && detalles is Map && detalles.isNotEmpty) {
+      return (detalles.values.first as List).first as String;
+    }
+    return error['mensaje'] as String;
+  }
+
+  Future<Map<String, dynamic>> _consultar(String ruta, String tokenAcceso) async {
+    final respuesta = await _api.get(ruta, token: tokenAcceso);
+    if (respuesta.statusCode == 401) throw const TokenVencido();
+    if (const [404, 405, 501, 503].contains(respuesta.statusCode)) throw const FuncionNoDisponible();
+    if (respuesta.statusCode != 200) throw Exception('GET $ruta respondió ${respuesta.statusCode}');
+    return jsonDecode(respuesta.body) as Map<String, dynamic>;
+  }
+}

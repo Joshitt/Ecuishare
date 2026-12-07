@@ -12,11 +12,18 @@ abstract final class Dimensiones {
   static const radioS = 8.0;
   static const radioM = 12.0;
   static const radioL = 16.0;
+  static const radioXl = 24.0;
 
   // Controles
   static const alturaBoton = 48.0;
   static const alturaBotonAmplio = 52.0;
   static const grosorBorde = 1.0;
+
+  /// Recuadro con el día y el mes de un evento.
+  static const bloqueFecha = 56.0;
+
+  /// Recuadro con el icono de un recurso del catálogo.
+  static const bloqueIcono = 56.0;
 
   // Iconos
   static const iconoS = 16.0;

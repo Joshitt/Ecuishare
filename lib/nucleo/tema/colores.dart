@@ -10,6 +10,7 @@ import 'package:flutter/painting.dart';
 /// La prueba `test/reglas/estilos_centralizados_test.dart` lo vigila.
 abstract final class ColoresApp {
   // Marca
+  //static const primario = Color.fromARGB(255, 240, 16, 65); 
   static const primario = Color(0xFF132B4B); // marino
   static const secundario = Color(0xFF2464AC); // azul medio
   static const acento = Color(0xFF1DA39E); // turquesa
@@ -18,6 +19,7 @@ abstract final class ColoresApp {
   static const exito = Color(0xFF2E7D52);
   static const advertencia = Color(0xFFEDBA4D);
   static const error = Color(0xFFB23A34);
+  static const neutro = textoSecundario; // algo ya cerrado
 
   // Superficies
   static const fondo = Color(0xFFF7F9FB);

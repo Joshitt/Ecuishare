@@ -12,6 +12,10 @@ abstract final class Tipografia {
   static const familia = 'Roboto';
 
   static const textos = TextTheme(
+    // Título grande de las pantallas principales
+    headlineLarge: TextStyle(fontSize: 32, fontWeight: FontWeight.w700, color: ColoresApp.texto),
+    // Nombre del evento destacado
+    headlineMedium: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: ColoresApp.texto),
     // Títulos de pantalla y de estados vacíos
     headlineSmall: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: ColoresApp.texto),
     // Título de la barra superior

@@ -21,6 +21,9 @@ class _AlmacenFalso implements AlmacenTokens {
   String? renovacion;
 
   @override
+  Future<String?> leerAcceso() async => acceso;
+
+  @override
   Future<String?> leerRenovacion() async => renovacion;
 
   @override

@@ -136,6 +136,20 @@ abstract final class TemaApp {
         ),
       ),
 
+      // Pestañas dentro de una pantalla (Movil.txt, "Mis eventos").
+      tabBarTheme: TabBarThemeData(
+        labelColor: ColoresApp.secundario,
+        unselectedLabelColor: ColoresApp.textoSecundario,
+        labelStyle: Tipografia.textos.titleSmall,
+        unselectedLabelStyle: Tipografia.textos.bodyMedium,
+        indicator: const UnderlineTabIndicator(
+          borderSide: BorderSide(color: ColoresApp.secundario, width: 3),
+          borderRadius: BorderRadius.all(Radius.circular(3)),
+        ),
+        indicatorSize: TabBarIndicatorSize.tab,
+        dividerColor: ColoresApp.borde,
+      ),
+
       dividerTheme: const DividerThemeData(color: ColoresApp.borde, thickness: 1, space: 1),
 
       snackBarTheme: SnackBarThemeData(
