@@ -1,4 +1,4 @@
-# Bitácora del trabajo orquestado (historias #6 a #15)
+# Bitácora del trabajo orquestado (historias #6 a #7b)
 
 Para retomar si se corta la sesión: lee "Avance" y sigue con la primera historia sin terminar.
 
@@ -6,8 +6,8 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 
 | Repositorio | Rama intacta | Commit | Rama de trabajo |
 |---|---|---|---|
-| App | `feature/rf-43-mis-eventos` | `fd9dd50` | `feature/orquestador-h6-h15` |
-| Web (`ecuishare-web3`) | `feature/rf-05-restablecer-contrasena` | `af27166` | `feature/orquestador-h6-h15` |
+| App | `feature/rf-43-mis-eventos` | `fd9dd50` | `feature/historias-6-a-7b` |
+| Web (`ecuishare-web3`) | `feature/rf-05-restablecer-contrasena` | `af27166` | `feature/historias-6-a-7b` |
 
 - El primer commit de la app en la rama de trabajo (`7abf407`) guarda lo que estaba sin commit.
 - Volver: `git switch <rama intacta>` en cada repositorio. No se hizo push ni merge.
