@@ -31,8 +31,8 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 |---|---|---|---|
 | 6a lista de eventos | hecha (123 pruebas) | `feat(eventos)` 6a | sin cambios |
 | 6b detalle | hecha (138 app, 469 backend) | `feat(eventos)` 6b | `d6c42dc` |
-| 7a datos del evento | en curso | | |
-| 7b recursos y confirmar | pendiente | | |
+| 7a datos del evento | hecha (159 app, 471 backend) | `feat(eventos)` 7a | `43d0cc2` |
+| 7b recursos y confirmar | en curso | | |
 | 7c buscar y filtrar | pendiente | | |
 | 8 área de procedencia | pendiente | | |
 | 9 cobertura parcial | pendiente | | |
@@ -49,8 +49,13 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 | 6b | `app/Http/Controllers/Api/SolicitudesController.php` | cargar área y artículo en el detalle del usuario final |
 | 6b | `app/Http/Resources/Api/ParteSolicitudResource.php` | campos `area`, `articulo`, `es_espacio`, `cantidad_entregada`, `sustituye_a_id` |
 | 6b | `tests/Definitiva/SolicitudesApiTest.php` | una prueba nueva |
-
-Ninguna pantalla web ni otro rol cambia.
+| 7a | migración `2026_12_07_000032_tipo_material_categorias.php` | columna `categorias.es_material` |
+| 7a | `Categoria.php`, `CategoriaDefinitivaService.php`, `GuardarCategoriaRequest.php` | guardar y listar el tipo |
+| 7a | `categorias.blade.php` (Encargado de Área) | selector de tipo en lugar de la casilla de espacio |
+| 7a | `CatalogoDefinitivoService.php` | entrega `tipo_categoria` |
+| 7a | `scripts/definitiva/instalar.php`, `sembrar-demo.php` | 31 migraciones; una sala por institución |
+| 7a | `EsquemaDefinitivoTest.php`, `validar-correo-contacto.php` | expectativas actualizadas por la columna nueva |
+| 7a | `CatalogoApiTest.php`, `PantallasInventarioModeloTresTest.php` | pruebas nuevas |
 
 ## Decisiones
 
@@ -58,14 +63,20 @@ Ninguna pantalla web ni otro rol cambia.
   se carga al entrar (sin deslizar para refrescar). Un préstamo atrasado cae en "Pasados" (criterio 1).
 - 6b: detalle agrupado por área; ver preguntas y respuestas en `plan_h6b.md`. Se corrigió que un evento sin `lugar`
   rompía la lista de la 6a.
+- 7a: tipo = `es_espacio` / `es_material` / ninguno (equipo). Solo botón "+" (sin "Añadir evento" en el estado vacío).
+  RF-37.6 sin resolver: el catálogo responde 403 al Encargado de Área.
 
 ## Migraciones
 
-Ninguna todavía.
+| Migración | Local | VPS |
+|---|---|---|
+| `2026_12_07_000032_tipo_material_categorias` | aplicada (respaldo `bd-local-antes-migracion-32.sql.gz`) | pendiente (no se aplica sola) |
+
+Avisar en la solicitud de integración: el `CLAUDE.md` del backend reserva las migraciones al Arquitecto.
 
 ## Paquetes agregados
 
-Ninguno todavía.
+- `flutter_localizations` (del SDK): calendario y reloj en español.
 
 ## Verificaciones manuales pendientes
 
@@ -73,6 +84,8 @@ Ninguno todavía.
   grande); fechas en hora local; renovación del token tras 15 minutos.
 - 6b: abrir tarjetas y volver (flecha y atrás de Android); evento con dos áreas, uno rechazado y uno con
   cancelación parcial. El VPS necesita el cambio del backend o el detalle sale "no disponible".
+- 7a: marcar en la web una categoría como "Espacio para eventos" (la base local no tiene la sala nueva) y revisar
+  botón "+", fechas, errores y lista de espacios.
 
 ## Incidentes
 

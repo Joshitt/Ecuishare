@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
 import 'nucleo/rutas.dart';
@@ -29,6 +30,9 @@ class _AppEcuishareState extends State<AppEcuishare> {
       title: TextosApp.nombreApp,
       debugShowCheckedModeBanner: false,
       theme: TemaApp.claro,
+      locale: const Locale('es', 'MX'),
+      supportedLocales: const [Locale('es', 'MX')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: _enrutador,
     );
   }

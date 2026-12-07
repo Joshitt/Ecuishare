@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -49,7 +50,20 @@ class _PaginaMisEventosState extends State<PaginaMisEventos> {
               TextosApp.saludo(widget.nombre),
               style: textos.labelMedium?.copyWith(color: ColoresApp.secundario, letterSpacing: 1.5),
             ),
-            Text(TextosApp.misEventos, style: textos.headlineLarge),
+            Row(
+              children: [
+                Expanded(child: Text(TextosApp.misEventos, style: textos.headlineLarge)),
+                IconButton.filled(
+                  tooltip: TextosApp.anadirEvento,
+                  style: IconButton.styleFrom(
+                    fixedSize: const Size.square(Dimensiones.alturaBoton),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensiones.radioL)),
+                  ),
+                  icon: const FaIcon(IconosApp.agregar, size: Dimensiones.iconoM),
+                  onPressed: () => context.push(Rutas.nuevoEvento),
+                ),
+              ],
+            ),
             Text(
               TextosApp.subtituloMisEventos,
               style: textos.bodyMedium?.copyWith(color: ColoresApp.textoSecundario),

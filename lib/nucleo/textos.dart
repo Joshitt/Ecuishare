@@ -132,6 +132,24 @@ abstract final class TextosApp {
   static const sinEventosPasados = 'Todavía no tienes eventos pasados';
   static const sinEventosMensaje = 'Crea tu primer evento presionando el botón de abajo';
 
+  // Añadir evento (RF-37)
+  static const anadirEvento = 'Añadir evento';
+  static const nombreEvento = 'Nombre del evento';
+  static const inicioEvento = 'Inicio del evento';
+  static const finEvento = 'Fin del evento';
+  static const continuar = 'Continuar';
+  static const errorInicio = 'El inicio debe ser una fecha futura';
+  static const errorFin = 'El fin debe ser posterior al inicio';
+  static const errorRecogida = 'La recogida no puede ser después del inicio';
+  static const errorDevolucion = 'La devolución no puede ser antes del fin';
+  static const primeroFechas = 'Primero indica la recogida y la devolución';
+  static const sinEspacios = 'No hay espacios disponibles entre la recogida y la devolución';
+  static const intervaloRechazado = 'El servidor no admite ese intervalo. Revisa la recogida y la devolución';
+
+  // Catálogo (Movil.txt)
+  static const catalogoRecursos = 'Catálogo de recursos';
+  static const catalogoEnConstruccion = 'Muy pronto podrás elegir aquí el equipo y el material';
+
   // Perfil (RF-08)
   static const perfil = 'Perfil';
   static const cerrarSesion = 'Cerrar sesión';

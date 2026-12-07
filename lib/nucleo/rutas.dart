@@ -3,12 +3,14 @@ import 'package:provider/provider.dart';
 
 import '../compartido/widgets/marco_navegacion.dart';
 import '../datos/repositorios/repositorio_autenticacion.dart';
+import '../datos/repositorios/repositorio_catalogo.dart';
 import '../datos/repositorios/repositorio_conexion.dart';
 import '../datos/repositorios/repositorio_eventos.dart';
 import '../datos/repositorios/repositorio_recuperacion.dart';
 import '../datos/repositorios/repositorio_registro.dart';
 import '../datos/repositorios/repositorio_sesion.dart';
 import '../datos/servicios/servicio_autenticacion.dart';
+import '../datos/servicios/servicio_catalogo.dart';
 import '../datos/servicios/servicio_conexion.dart';
 import '../datos/servicios/servicio_eventos.dart';
 import '../datos/servicios/servicio_recuperacion.dart';
@@ -27,6 +29,10 @@ import '../funcionalidades/mis_eventos/detalle_evento_vm.dart';
 import '../funcionalidades/mis_eventos/mis_eventos_vm.dart';
 import '../funcionalidades/mis_eventos/vistas/pagina_detalle_evento.dart';
 import '../funcionalidades/mis_eventos/vistas/pagina_mis_eventos.dart';
+import '../funcionalidades/nuevo_evento/nuevo_evento_vm.dart';
+import '../funcionalidades/nuevo_evento/vistas/elegir_fecha_hora.dart';
+import '../funcionalidades/nuevo_evento/vistas/pagina_catalogo.dart';
+import '../funcionalidades/nuevo_evento/vistas/pagina_nuevo_evento.dart';
 import '../funcionalidades/perfil/perfil_vm.dart';
 import '../funcionalidades/perfil/vistas/pagina_perfil.dart';
 import 'almacen_tokens_cifrado.dart';
@@ -48,6 +54,10 @@ abstract final class Rutas {
   static const detalleEvento = '/eventos/:id';
   static String detalleDe(int id) => '/eventos/$id';
 
+  /// Datos de un evento nuevo (RF-37) y, encima, su catálogo.
+  static const nuevoEvento = '/nuevo-evento';
+  static const catalogo = '/nuevo-evento/catalogo';
+
   /// Pantalla de desarrollo (prueba de conexión y estilos).
   static const vitrina = '/vitrina';
 }
@@ -58,6 +68,9 @@ RepositorioAutenticacion _repositorioAutenticacion() =>
 RepositorioEventosApi _repositorioEventos(RepositorioSesion sesion) =>
     RepositorioEventosApi(ServicioEventos(ClienteApi()), sesion);
 
+RepositorioCatalogo _repositorioCatalogo(RepositorioSesion sesion) =>
+    RepositorioCatalogoApi(ServicioCatalogo(ClienteApi()), sesion);
+
 /// Mapa de navegación de la app (go_router).
 /// Los parámetros permiten a las pruebas usar repositorios falsos.
 GoRouter crearEnrutador({
@@ -66,6 +79,8 @@ GoRouter crearEnrutador({
   RepositorioRecuperacion? recuperacion,
   RepositorioEventos? eventos,
   RepositorioDetalleEvento? detalle,
+  RepositorioCatalogo? catalogo,
+  SelectorFechaHora elegirFecha = elegirFechaHora,
 }) {
   // Una sola para toda la app: así las peticiones que vencen a la vez comparten la renovación.
   final sesion = RepositorioSesion(ServicioAutenticacion(ClienteApi()), const AlmacenTokensCifrado());
@@ -113,6 +128,15 @@ GoRouter crearEnrutador({
           child: const PaginaDetalleEvento(),
         ),
       ),
+      // El catálogo se apila sobre el formulario: al volver, lo escrito sigue ahí.
+      GoRoute(
+        path: Rutas.nuevoEvento,
+        builder: (context, state) => ChangeNotifierProvider(
+          create: (_) => NuevoEventoVm(catalogo ?? _repositorioCatalogo(sesion)),
+          child: PaginaNuevoEvento(elegirFecha: elegirFecha),
+        ),
+      ),
+      GoRoute(path: Rutas.catalogo, builder: (context, state) => const PaginaCatalogo()),
       // Pantallas con sesión: comparten la barra inferior y cada pestaña conserva su estado.
       StatefulShellRoute.indexedStack(
         builder: (context, state, pestanas) => MarcoNavegacion(pestanas: pestanas),
