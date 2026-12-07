@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:math';
 
+import 'package:app/datos/modelos/area_asignada.dart';
 import 'package:app/datos/modelos/espacio.dart';
 import 'package:app/datos/modelos/nueva_solicitud.dart';
 import 'package:app/datos/modelos/recurso.dart';
@@ -37,6 +39,20 @@ class _Registro implements RepositorioNuevaSolicitud {
 
   @override
   Future<void> registrar(NuevaSolicitud solicitud, {required String clave}) => responder();
+
+  Object? errorReparto;
+
+  /// Cuántas unidades como máximo se cubren de cada recurso.
+  int? tope;
+
+  @override
+  Future<List<List<AreaAsignada>>> reparto(NuevaSolicitud solicitud) async {
+    if (errorReparto != null) throw errorReparto!;
+    return [
+      for (final eleccion in solicitud.elegidos)
+        [AreaAsignada(nombre: 'Logística', cantidad: min(eleccion.cantidad, tope ?? eleccion.cantidad))],
+    ];
+  }
 }
 
 const _silla =
@@ -133,6 +149,32 @@ void main() {
     expect(find.text('2'), findsOneWidget);
     final boton = find.ancestor(of: mas, matching: find.byType(IconButton)).first;
     expect(tester.widget<IconButton>(boton).onPressed, isNull);
+  });
+
+  testWidgets('separa lo disponible de lo que se pide por prioridad y el "+" llega a la suma (RF-92)', (tester) async {
+    await _abrir(
+      tester,
+      _Recursos()
+        ..alPedir = () async => const [
+              Recurso(id: 4, nombre: 'Silla', categoriaId: 9, porCantidad: true, libres: 1, porPrioridad: 2),
+              Recurso(id: 5, nombre: 'Cámara', categoriaId: 7, porCantidad: false, libres: 0, porPrioridad: 1),
+            ],
+    );
+
+    expect(find.text(TextosApp.disponibles(1)), findsOneWidget);
+    expect(find.text(TextosApp.porPrioridad(2)), findsOneWidget);
+    // La unidad suelta no está libre: solo lleva la marca.
+    expect(find.text(TextosApp.porPrioridadEtiqueta), findsOneWidget);
+
+    final mas = find.byTooltip(TextosApp.pedirUnaMas);
+    for (var toques = 0; toques < 3; toques++) {
+      await _tocar(tester, mas);
+    }
+    await _tocar(tester, find.byType(Checkbox));
+
+    expect(find.text('3'), findsOneWidget);
+    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+    expect(find.text(TextosApp.pidesYHay(3, 1)), findsNothing);
   });
 
   testWidgets('al tocar una tarjeta se ven completas sus características', (tester) async {
@@ -292,5 +334,80 @@ void main() {
     expect(find.descendant(of: buscador(), matching: find.text('silla')), findsOneWidget);
     expect(enPantalla(tester), ['Silla']);
     expect(find.text('1'), findsOneWidget);
+  });
+
+  testWidgets('si el reparto no alcanza, al volver se consulta otra vez la disponibilidad', (tester) async {
+    final recursos = _Recursos();
+    var consultas = 0;
+    recursos.alPedir = () async {
+      consultas++;
+      return const [_silla];
+    };
+    await _abrir(tester, recursos, _Registro()..errorReparto = const SolicitudRechazada('No hay unidades.'));
+    await _tocar(tester, find.byTooltip(TextosApp.pedirUnaMas));
+    await _tocar(tester, find.text(TextosApp.continuar));
+
+    await _tocar(tester, find.byTooltip(TextosApp.volver));
+
+    expect(consultas, 2);
+  });
+
+  testWidgets('si quedan menos de las elegidas, la tarjeta lo avisa y no deja subir (RF-67)', (tester) async {
+    final recursos = _Recursos();
+    await _abrir(tester, recursos);
+    await _tocar(tester, find.byTooltip(TextosApp.pedirUnaMas));
+    await _tocar(tester, find.byTooltip(TextosApp.pedirUnaMas));
+    await _tocar(tester, find.byType(Checkbox));
+    expect(find.text(TextosApp.pidesYHay(2, 2)), findsNothing);
+
+    // Alguien apartó una silla y la cámara; al volver al catálogo se consulta de nuevo.
+    recursos.alPedir = () async =>
+        const [Recurso(id: 4, nombre: 'Silla', categoriaId: 9, porCantidad: true, libres: 1)];
+    await _tocar(tester, find.byTooltip(TextosApp.volver));
+    await _tocar(tester, find.text('abrir'));
+
+    expect(find.text(TextosApp.pidesYHay(2, 1)), findsOneWidget);
+    expect(find.text(TextosApp.pidesYHay(1, 0)), findsOneWidget);
+    final mas = find.ancestor(of: find.byTooltip(TextosApp.pedirUnaMas), matching: find.byType(IconButton)).first;
+    expect(tester.widget<IconButton>(mas).onPressed, isNull);
+
+    // Quitada la cámara, ya no se puede volver a marcar.
+    await _tocar(tester, find.byType(Checkbox));
+    expect(tester.widget<Checkbox>(find.byType(Checkbox)).onChanged, isNull);
+  });
+
+  testWidgets('al volver de un resumen con faltante se consulta otra vez la disponibilidad', (tester) async {
+    final recursos = _Recursos();
+    var consultas = 0;
+    recursos.alPedir = () async {
+      consultas++;
+      return const [_silla];
+    };
+    await _abrir(tester, recursos, _Registro()..tope = 0);
+    await _tocar(tester, find.byTooltip(TextosApp.pedirUnaMas));
+    await _tocar(tester, find.text(TextosApp.continuar));
+
+    await _tocar(tester, find.byTooltip(TextosApp.volver));
+
+    expect(consultas, 2);
+  });
+
+  testWidgets('al confirmar la cancelación se cierran el resumen y el catálogo sin enviar', (tester) async {
+    var envios = 0;
+    final regresos = await _abrir(
+      tester,
+      _Recursos(),
+      _Registro()
+        ..tope = 0
+        ..responder = () async => envios++,
+    );
+    await _tocar(tester, find.byTooltip(TextosApp.pedirUnaMas));
+    await _tocar(tester, find.text(TextosApp.continuar));
+
+    await _tocar(tester, find.text(TextosApp.cancelarSolicitud));
+    await _tocar(tester, find.widgetWithText(TextButton, TextosApp.cancelarSolicitud).last);
+
+    expect(regresos, [false]);
+    expect(envios, 0);
   });
 }

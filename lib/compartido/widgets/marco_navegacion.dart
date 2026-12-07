@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../nucleo/iconos.dart';
 import '../../nucleo/textos.dart';
 
-/// Barra inferior de las pantallas con sesión. La pestaña QR llega con la historia #14.
+/// Barra inferior de las pantallas con sesión.
 class MarcoNavegacion extends StatelessWidget {
   const MarcoNavegacion({super.key, required this.pestanas});
 
@@ -24,6 +24,7 @@ class MarcoNavegacion extends StatelessWidget {
             onDestinationSelected: pestanas.goBranch,
             destinations: const [
               NavigationDestination(icon: FaIcon(IconosApp.misEventos), label: TextosApp.misEventos),
+              NavigationDestination(icon: FaIcon(IconosApp.escanearQr), label: TextosApp.qr),
               NavigationDestination(icon: FaIcon(IconosApp.perfil), label: TextosApp.perfil),
             ],
           ),

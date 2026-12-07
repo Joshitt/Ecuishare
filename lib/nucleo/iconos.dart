@@ -20,6 +20,7 @@ abstract final class IconosApp {
   static const equipo = FontAwesomeIcons.laptop;
   static const material = FontAwesomeIcons.boxOpen;
   static const quitar = FontAwesomeIcons.minus;
+  static const prioridad = FontAwesomeIcons.anglesUp;
 
   // Datos de un evento
   static const horario = FontAwesomeIcons.clock;
@@ -35,6 +36,9 @@ abstract final class IconosApp {
   static const cerrar = FontAwesomeIcons.xmark;
   static const reintentar = FontAwesomeIcons.rotateRight;
   static const lista = FontAwesomeIcons.listUl;
+
+  // Escáner de QR
+  static const linterna = FontAwesomeIcons.bolt;
 
   // Formularios
   static const correo = FontAwesomeIcons.envelope;

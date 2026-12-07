@@ -42,6 +42,8 @@ dependencies:
   font_awesome_flutter: ^11.0.0
   http: ^1.6.0
   flutter_secure_storage: ^11.2.0
+  # Cámara para leer los QR de entrega y devolución (RF-14).
+  mobile_scanner: ^7.5.0
 
 dev_dependencies:
   flutter_test:

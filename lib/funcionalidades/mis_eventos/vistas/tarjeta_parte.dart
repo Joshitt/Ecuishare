@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../compartido/widgets/aviso_linea.dart';
+import '../../../compartido/widgets/boton_app.dart';
 import '../../../compartido/widgets/tarjeta_app.dart';
 import '../../../datos/modelos/detalle_evento.dart';
 import '../../../nucleo/tema/colores.dart';
@@ -10,9 +11,12 @@ import 'etiqueta_estado.dart';
 
 /// Lo pedido a un área: su estado y cómo va cada artículo (RF-43.3).
 class TarjetaParte extends StatelessWidget {
-  const TarjetaParte(this.parte, {super.key});
+  const TarjetaParte(this.parte, {super.key, this.alCancelar});
 
   final ParteEvento parte;
+
+  /// Nulo cuando el evento ya no admite cancelaciones (RF-84).
+  final ValueChanged<ArticuloEvento>? alCancelar;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +46,15 @@ class TarjetaParte extends StatelessWidget {
               TextosApp.unidades(articulo.unidades, _situacion(articulo.estado)),
               style: textos.bodySmall?.copyWith(color: ColoresApp.textoSecundario),
             ),
+            if (alCancelar != null && articulo.cancelablePorSeparado)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: BotonApp(
+                  texto: TextosApp.cancelarArticulo,
+                  tipo: TipoBoton.texto,
+                  alPresionar: () => alCancelar!(articulo),
+                ),
+              ),
           ],
         ],
       ),

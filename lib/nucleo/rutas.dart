@@ -7,6 +7,7 @@ import '../datos/repositorios/repositorio_autenticacion.dart';
 import '../datos/repositorios/repositorio_catalogo.dart';
 import '../datos/repositorios/repositorio_conexion.dart';
 import '../datos/repositorios/repositorio_eventos.dart';
+import '../datos/repositorios/repositorio_qr.dart';
 import '../datos/repositorios/repositorio_recuperacion.dart';
 import '../datos/repositorios/repositorio_registro.dart';
 import '../datos/repositorios/repositorio_sesion.dart';
@@ -14,6 +15,7 @@ import '../datos/servicios/servicio_autenticacion.dart';
 import '../datos/servicios/servicio_catalogo.dart';
 import '../datos/servicios/servicio_conexion.dart';
 import '../datos/servicios/servicio_eventos.dart';
+import '../datos/servicios/servicio_qr.dart';
 import '../datos/servicios/servicio_recuperacion.dart';
 import '../datos/servicios/servicio_registro.dart';
 import '../funcionalidades/autenticacion/arranque_vm.dart';
@@ -38,6 +40,11 @@ import '../funcionalidades/nuevo_evento/vistas/pagina_nuevo_evento.dart';
 import '../funcionalidades/nuevo_evento/vistas/pagina_resumen.dart';
 import '../funcionalidades/perfil/perfil_vm.dart';
 import '../funcionalidades/perfil/vistas/pagina_perfil.dart';
+import '../funcionalidades/qr/camara_qr.dart';
+import '../funcionalidades/qr/qr_vm.dart';
+import '../funcionalidades/qr/vistas/camara_dispositivo.dart';
+import '../funcionalidades/qr/vistas/pagina_qr.dart';
+import 'ajustes_sistema.dart';
 import 'almacen_tokens_cifrado.dart';
 import 'red/cliente_api.dart';
 
@@ -52,6 +59,9 @@ abstract final class Rutas {
   static const restablecerContrasena = '/restablecer-contrasena';
   static const misEventos = '/mis-eventos';
   static const perfil = '/perfil';
+
+  /// Escáner de entrega y devolución (RF-14).
+  static const qr = '/qr';
 
   /// Detalle de un evento (RF-43.3). Para navegar usa [detalleDe].
   static const detalleEvento = '/eventos/:id';
@@ -90,10 +100,14 @@ GoRouter crearEnrutador({
   RepositorioRecuperacion? recuperacion,
   RepositorioEventos? eventos,
   RepositorioDetalleEvento? detalle,
+  RepositorioCancelaciones? cancelaciones,
+  RepositorioDecisiones? decisiones,
   RepositorioCatalogo? catalogo,
   RepositorioRecursos? recursos,
   RepositorioNuevaSolicitud? solicitudes,
   SelectorFechaHora elegirFecha = elegirFechaHora,
+  RepositorioQr? qr,
+  CrearCamara crearCamara = CamaraDispositivo.new,
 }) {
   // Una sola para toda la app: así las peticiones que vencen a la vez comparten la renovación.
   final sesion = RepositorioSesion(ServicioAutenticacion(ClienteApi()), const AlmacenTokensCifrado());
@@ -137,7 +151,12 @@ GoRouter crearEnrutador({
         path: Rutas.detalleEvento,
         redirect: (context, state) => int.tryParse(state.pathParameters['id']!) == null ? Rutas.arranque : null,
         builder: (context, state) => ChangeNotifierProvider(
-          create: (_) => DetalleEventoVm(detalle ?? _repositorioEventos(sesion), int.parse(state.pathParameters['id']!)),
+          create: (_) => DetalleEventoVm(
+            detalle ?? _repositorioEventos(sesion),
+            int.parse(state.pathParameters['id']!),
+            cancelaciones: cancelaciones ?? _repositorioEventos(sesion),
+            decisiones: decisiones ?? _repositorioEventos(sesion),
+          ),
           child: const PaginaDetalleEvento(),
         ),
       ),
@@ -173,6 +192,17 @@ GoRouter crearEnrutador({
               builder: (context, state) => ChangeNotifierProvider(
                 create: (_) => MisEventosVm(eventos ?? _repositorioEventos(sesion)),
                 child: PaginaMisEventos(nombre: state.extra! as String),
+              ),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: Rutas.qr,
+              builder: (context, state) => ChangeNotifierProvider(
+                create: (_) => QrVm(
+                  qr ?? RepositorioQrApi(ServicioQr(ClienteApi()), sesion, const AlmacenTokensCifrado()),
+                ),
+                child: PaginaQr(crearCamara: crearCamara, abrirAjustes: abrirAjustesDelSistema),
               ),
             ),
           ]),

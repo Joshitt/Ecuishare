@@ -45,3 +45,8 @@ El contrato `003-CONTRATO-API-MOVIL.md` se eliminó del repositorio; esto se ver
 - `GET /auth/perfil` responde `{"usuario": {nombre, apellidos, email, telefono, nivel, ...}}`.
 - El 401 de credenciales usa el formato `{"error": {"codigo": "NO_AUTENTICADO", ...}}`; el 429 usa `{"message": "..."}` y el 401 sin token del perfil `{"message": ""}`. La app decide solo por el código HTTP.
 - El límite de 5 intentos es **compartido por IP**: intentos con correos distintos desde la misma IP suman.
+
+## 5. Cancelar un evento (historia #12, 07/12/2026)
+
+- El servidor rechaza **toda** cancelación si ya pasó la hora de recogida o si ya se entregó alguna unidad. RF-84.3
+  permitiría cancelar lo no entregado. Por ahora se deja así y la app oculta las opciones en esos casos.

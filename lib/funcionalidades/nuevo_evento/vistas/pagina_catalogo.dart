@@ -3,7 +3,6 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../../compartido/widgets/aviso_linea.dart';
 import '../../../compartido/widgets/boton_app.dart';
 import '../../../compartido/widgets/estado_vacio.dart';
 import '../../../nucleo/iconos.dart';
@@ -16,7 +15,7 @@ import 'buscador_catalogo.dart';
 import 'tarjeta_recurso.dart';
 
 /// Catálogo de recursos: el equipo y el material libres para el evento (RF-38, RF-68).
-/// Se cierra devolviendo `true` cuando la solicitud quedó enviada.
+/// Se cierra devolviendo `true` cuando la solicitud quedó enviada y `false` si se canceló.
 class PaginaCatalogo extends StatefulWidget {
   const PaginaCatalogo({super.key});
 
@@ -44,10 +43,12 @@ class _PaginaCatalogoState extends State<PaginaCatalogo> {
     final vm = context.read<SolicitudVm>();
     final enviada = await context.push<bool>(Rutas.resumen, extra: vm);
     if (!mounted) return;
-    if (enviada == true) {
-      context.pop(true);
-    } else if (vm.estadoEnvio == EstadoEnvio.rechazado) {
-      // Si el servidor rechazó, la disponibilidad pudo cambiar.
+    if (enviada != null) {
+      context.pop(enviada);
+    } else if (vm.estadoEnvio == EstadoEnvio.rechazado ||
+        vm.estadoReparto == EstadoReparto.rechazado ||
+        vm.hayFaltante) {
+      // Si el servidor rechazó o no alcanza, la disponibilidad cambió.
       await _cargar();
     }
   }
@@ -81,10 +82,6 @@ class _PaginaCatalogoState extends State<PaginaCatalogo> {
               EstadoCatalogo.listo => [
                   const BuscadorCatalogo(),
                   const SizedBox(height: Dimensiones.espacioM),
-                  if (vm.seleccionAjustada) ...const [
-                    AvisoLinea(mensaje: TextosApp.seleccionAjustada, tipo: TipoAviso.advertencia),
-                    SizedBox(height: Dimensiones.espacioM),
-                  ],
                   if (vm.recursos.isEmpty)
                     const EstadoVacio(icono: IconosApp.catalogo, titulo: TextosApp.sinRecursos)
                   else if (visibles.isEmpty)
