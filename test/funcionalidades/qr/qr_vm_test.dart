@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:app/datos/modelos/codigo_no_valido.dart';
-import 'package:app/datos/modelos/entrega_qr.dart';
 import 'package:app/datos/modelos/funcion_no_disponible.dart';
 import 'package:app/datos/modelos/qr_pendiente.dart';
 import 'package:app/datos/modelos/sesion_vencida.dart';
@@ -70,13 +69,16 @@ void main() {
     expect(repo.guardado, isNull);
   });
 
-  test('un QR de devolución todavía no se atiende', () async {
-    repo.respuesta = const EntregaQr(articulos: [], confirmacion: 'f', esDevolucion: true);
+  test('un QR de devolución vigente muestra lo que se devuelve, sin registrar nada', () async {
+    repo.respuesta = devolucion;
 
     await vm.leer(codigo);
 
-    expect(vm.estado, EstadoQr.escaneando);
-    expect(vm.aviso, TextosApp.devolucionNoDisponible);
+    expect(vm.estado, EstadoQr.revisando);
+    expect(vm.entrega, same(devolucion));
+    expect(vm.aviso, isNull);
+    expect(repo.guardado, isNull);
+    expect(repo.aceptaciones, isEmpty);
   });
 
   test('mientras valida ignora las demás lecturas de la cámara', () async {
@@ -158,6 +160,23 @@ void main() {
     expect(nueva.estado, EstadoQr.confirmada);
     expect(repo.aceptaciones.single.clave, 'app-clave-123');
     expect(repo.validados, isEmpty);
+  });
+
+  test('una devolución sin red se envía al abrir de nuevo la app, con su clave y sin olvidar que era devolución', () async {
+    repo.respuesta = devolucion;
+    await vm.leer(codigo);
+    repo.fallo = sinRed;
+    await vm.confirmar();
+    final clave = repo.guardado!.clave;
+    repo.fallo = null;
+    final nueva = QrVm(repo);
+
+    await nueva.cargar();
+
+    expect(nueva.estado, EstadoQr.confirmada);
+    expect(nueva.devolucionRegistrada, isTrue);
+    expect(repo.aceptaciones.map((a) => a.clave), [clave, clave]);
+    expect(repo.guardado, isNull);
   });
 
   test('si el código venció mientras estaba pendiente, se descarta y se pide escanear otro', () async {

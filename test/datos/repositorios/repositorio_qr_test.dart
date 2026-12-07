@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:app/datos/modelos/codigo_no_valido.dart';
+import 'package:app/datos/modelos/entrega_qr.dart';
 import 'package:app/datos/modelos/funcion_no_disponible.dart';
 import 'package:app/datos/modelos/qr_pendiente.dart';
 import 'package:app/datos/modelos/solicitud_rechazada.dart';
@@ -99,6 +100,25 @@ void main() {
     expect((await repositorio(() => _json(respuesta)).validar(_codigo)).esDevolucion, isTrue);
   });
 
+  test('una devolución trae cada renglón con su cantidad, condición y nota', () async {
+    // DevolucionDefinitivaService::vista: un renglón por ocupación y condición.
+    final respuesta = _validacion(tipo: 'devolucion');
+    (respuesta['data'] as Map<String, dynamic>)['articulos'] = [
+      {'ocupacion_id': 1, 'cantidad': 2, 'condicion': 'ok', 'nota': null, 'articulo_id': 2, 'nombre': 'Proyector'},
+      {'ocupacion_id': 1, 'cantidad': 1, 'condicion': 'danado', 'nota': 'Lente rayado', 'articulo_id': 2, 'nombre': 'Proyector'},
+      {'ocupacion_id': 5, 'cantidad': 4, 'condicion': 'no_devuelto', 'nota': 'Faltan', 'articulo_id': 6, 'nombre': 'Mesa'},
+    ];
+
+    final devolucion = await repositorio(() => _json(respuesta)).validar(_codigo);
+
+    expect(devolucion.confirmacion, 'f1rm4');
+    expect(devolucion.devueltos.map((a) => (a.nombre, a.cantidad, a.condicion, a.nota)), [
+      ('Proyector', 2, CondicionDevolucion.bien, null),
+      ('Proyector', 1, CondicionDevolucion.danado, 'Lente rayado'),
+      ('Mesa', 4, CondicionDevolucion.noDevuelto, 'Faltan'),
+    ]);
+  });
+
   test('aceptar manda la confirmación con la clave de idempotencia', () async {
     await repositorio(() => _json({'data': {'estado': 'confirmada'}}))
         .aceptar(_codigo, confirmacion: 'f1rm4', clave: 'app-clave-123');
@@ -142,6 +162,15 @@ void main() {
 
     await repo.borrarPendiente();
     expect(await repo.pendiente(), isNull);
+  });
+
+  test('el pendiente de una devolución recuerda que lo es', () async {
+    final repo = repositorio(() => http.Response('', 200));
+    await repo.guardarPendiente(
+      const QrPendiente(codigo: _codigo, confirmacion: 'f', clave: 'app-clave-123', esDevolucion: true),
+    );
+
+    expect((await repo.pendiente())!.esDevolucion, isTrue);
   });
 
   test('un pendiente ilegible se trata como si no hubiera', () async {

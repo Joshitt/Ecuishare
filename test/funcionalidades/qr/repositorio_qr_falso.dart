@@ -15,6 +15,16 @@ const entrega = EntregaQr(
   ],
 );
 
+const devolucion = EntregaQr(
+  confirmacion: 'f1rm4',
+  esDevolucion: true,
+  devueltos: [
+    ArticuloDevolucion(nombre: 'Proyector', cantidad: 2, condicion: CondicionDevolucion.bien),
+    ArticuloDevolucion(nombre: 'Bocina', cantidad: 1, condicion: CondicionDevolucion.danado, nota: 'Golpe en la tapa'),
+    ArticuloDevolucion(nombre: 'Mesa', cantidad: 3, condicion: CondicionDevolucion.noDevuelto, nota: 'Siguen en el aula'),
+  ],
+);
+
 class RepositorioQrFalso implements RepositorioQr {
   /// Lo que responde el servidor; con [fallo] se lanza eso.
   EntregaQr respuesta = entrega;

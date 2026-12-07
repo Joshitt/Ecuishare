@@ -223,14 +223,13 @@ abstract final class TextosApp {
   static const cerrarSesion = 'Cerrar sesión';
   static const confirmarCierreSesion = '¿Seguro que quieres cerrar sesión?';
 
-  // Escanear QR (RF-13, RF-14; Movil.txt)
+  // Escanear QR (RF-13, RF-14, RF-19; Movil.txt)
   static const accesoRapido = 'ACCESO RÁPIDO';
   static const escanearQr = 'Escanear QR';
   static const colocaElQr = 'Coloca el QR dentro del marco';
   static const apuntaAlQr = 'Apunta al QR de tus equipos';
   static const loReconoceremos = 'Lo reconoceremos automáticamente para mostrarte la información.';
   static const codigoNoValido = 'Este código no es válido';
-  static const devolucionNoDisponible = 'La devolución por QR todavía no está disponible en la app.';
   static const linterna = 'Linterna';
   static const sinPermisoCamara = 'Permite el uso de la cámara para escanear el código.';
   static const abrirAjustes = 'Abrir ajustes';
@@ -244,6 +243,14 @@ abstract final class TextosApp {
   static const escanearOtro = 'Escanear otro código';
   static const recepcionRegistrada = 'Recepción registrada';
   static const yaEnPrestamo = 'Lo que recibiste ya está en préstamo.';
+  static const revisaLoQueDevuelves = 'Revisa lo que devuelves';
+  static const condicionBien = 'Bien';
+  static const condicionDanado = 'Dañado';
+  static const condicionNoDevuelto = 'No devuelto';
+  static String notaDevolucion(String nota) => 'Nota: $nota';
+  static const confirmarDevolucion = 'Confirmar devolución';
+  static const devolucionRegistrada = 'Devolución registrada';
+  static const yaNoEnPrestamo = 'Lo que devolviste ya no está en préstamo.';
   static const pendienteDeEnviar = 'Quedó pendiente';
   static const confirmacionPendiente =
       'No se pudo enviar tu confirmación. La guardamos y se reintentará sin registrarse dos veces.';

@@ -118,6 +118,43 @@ void main() {
     expect(find.text(TextosApp.colocaElQr), findsOneWidget);
   });
 
+  testWidgets('al escanear una devolución muestra lo que se devuelve, con su condición y nota', (tester) async {
+    repo.respuesta = devolucion;
+    await dibujar(tester);
+
+    await leer(tester);
+
+    expect(find.text(TextosApp.revisaLoQueDevuelves), findsOneWidget);
+    expect(find.text('Proyector'), findsOneWidget);
+    expect(find.text(TextosApp.cantidadUnidades(2)), findsOneWidget);
+    expect(find.text(TextosApp.condicionBien), findsOneWidget);
+    expect(find.text('Bocina'), findsOneWidget);
+    expect(find.text(TextosApp.condicionDanado), findsOneWidget);
+    expect(find.text(TextosApp.notaDevolucion('Golpe en la tapa')), findsOneWidget);
+    expect(find.text('Mesa'), findsOneWidget);
+    expect(find.text(TextosApp.condicionNoDevuelto), findsOneWidget);
+    expect(find.text(TextosApp.notaDevolucion('Siguen en el aula')), findsOneWidget);
+    expect(find.text(TextosApp.confirmarDevolucion), findsOneWidget);
+    expect(find.text(TextosApp.confirmarRecepcion), findsNothing);
+  });
+
+  testWidgets('al confirmar una devolución avisa que quedó registrada, aun si hubo que reintentar', (tester) async {
+    repo.respuesta = devolucion;
+    await dibujar(tester);
+    await leer(tester);
+    repo.fallo = Exception('sin red');
+    await tocar(tester, TextosApp.confirmarDevolucion);
+    expect(find.text(TextosApp.confirmacionPendiente), findsOneWidget);
+
+    repo.fallo = null;
+    await tocar(tester, TextosApp.reintentar);
+
+    expect(find.text(TextosApp.devolucionRegistrada), findsOneWidget);
+    expect(find.text(TextosApp.yaNoEnPrestamo), findsOneWidget);
+    expect(find.text(TextosApp.recepcionRegistrada), findsNothing);
+    expect(repo.aceptaciones.map((a) => a.clave).toSet(), hasLength(1));
+  });
+
   testWidgets('un código no válido avisa y la cámara sigue escaneando', (tester) async {
     repo.fallo = const CodigoNoValido();
     await dibujar(tester);

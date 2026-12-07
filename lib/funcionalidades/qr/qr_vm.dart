@@ -13,7 +13,7 @@ import '../../nucleo/textos.dart';
 enum EstadoQr { cargando, escaneando, validando, revisando, enviando, confirmada, pendiente, sesionVencida }
 
 /// Estado de la pestaña QR: escanear, revisar la lista y confirmar la recepción
-/// (RF-13, RF-14), con un pendiente cuando no hay red (RNF-14).
+/// (RF-13, RF-14) o la devolución (RF-19), con un pendiente cuando no hay red (RNF-14).
 class QrVm extends ChangeNotifier {
   QrVm(this._repositorio);
 
@@ -43,6 +43,9 @@ class QrVm extends ChangeNotifier {
   /// Con [EstadoQr.pendiente]: lo que falta es enviar una confirmación ya hecha.
   bool get faltaConfirmar => _pendiente?.esAceptacion ?? false;
 
+  /// Con [EstadoQr.confirmada]: lo registrado fue una devolución y no una recepción.
+  bool get devolucionRegistrada => _pendiente?.esDevolucion ?? false;
+
   /// Con [EstadoQr.pendiente]: el servidor contestó que no ofrece la función.
   bool get sinServicio => _sinServicio;
 
@@ -69,10 +72,15 @@ class QrVm extends ChangeNotifier {
     await _enviar(QrPendiente(codigo: codigo));
   }
 
-  /// RF-13.4: el solicitante confirma la lista que está viendo.
+  /// RF-13.4, RF-19: el solicitante confirma la lista que está viendo.
   Future<void> confirmar() async {
     if (_estado != EstadoQr.revisando) return;
-    final aceptacion = QrPendiente(codigo: _codigo!, confirmacion: _entrega!.confirmacion, clave: nuevaClaveIdempotencia());
+    final aceptacion = QrPendiente(
+      codigo: _codigo!,
+      confirmacion: _entrega!.confirmacion,
+      clave: nuevaClaveIdempotencia(),
+      esDevolucion: _entrega!.esDevolucion,
+    );
     _cambiar(EstadoQr.enviando);
     // Se guarda antes de enviar: si la app se cierra a medias, se repite con la misma clave.
     await _guardar(aceptacion);
@@ -114,7 +122,6 @@ class QrVm extends ChangeNotifier {
 
   Future<void> _validar(String codigo) async {
     final entrega = await _repositorio.validar(codigo);
-    if (entrega.esDevolucion) return _descartar(codigo, TextosApp.devolucionNoDisponible);
     await _repositorio.borrarPendiente();
     _entrega = entrega;
     _cambiar(EstadoQr.revisando);

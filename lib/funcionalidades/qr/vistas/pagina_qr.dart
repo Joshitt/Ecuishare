@@ -16,7 +16,8 @@ import '../qr_vm.dart';
 import 'lista_entrega.dart';
 import 'visor_qr.dart';
 
-/// Pestaña QR: recibir el equipo escaneando el código que muestra la web del área (RF-14).
+/// Pestaña QR: recibir y devolver el equipo escaneando el código que muestra la web
+/// del área (RF-14, RF-19).
 class PaginaQr extends StatefulWidget {
   const PaginaQr({super.key, required this.crearCamara, required this.abrirAjustes});
 
@@ -101,7 +102,7 @@ class _PaginaQrState extends State<PaginaQr> {
               // Al reintentar una confirmación guardada ya no hay lista que mostrar.
               EstadoQr.revisando || EstadoQr.enviando when vm.entrega != null => [
                 ListaEntrega(
-                  articulos: vm.entrega!.articulos,
+                  entrega: vm.entrega!,
                   enviando: vm.estado == EstadoQr.enviando,
                   alConfirmar: vm.confirmar,
                   alEscanearOtro: vm.escanearOtro,
@@ -110,8 +111,8 @@ class _PaginaQrState extends State<PaginaQr> {
               EstadoQr.confirmada => [
                 EstadoVacio(
                   icono: IconosApp.exito,
-                  titulo: TextosApp.recepcionRegistrada,
-                  mensaje: TextosApp.yaEnPrestamo,
+                  titulo: vm.devolucionRegistrada ? TextosApp.devolucionRegistrada : TextosApp.recepcionRegistrada,
+                  mensaje: vm.devolucionRegistrada ? TextosApp.yaNoEnPrestamo : TextosApp.yaEnPrestamo,
                   accion: BotonApp(texto: TextosApp.escanearOtro, alPresionar: vm.escanearOtro),
                 ),
               ],
