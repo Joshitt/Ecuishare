@@ -38,8 +38,8 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 | 9 cobertura parcial | hecha (220 app, 504 backend con la falla conocida) | `feat(eventos)` 9 | `RF-67` |
 | 10 prioridad | hecha (229 app, 519 backend con la falla conocida) | `feat(eventos)` 10 | `RF-92` y `RF-64` |
 | 12 cancelar | hecha (254 app, 520 backend con la falla conocida) | `feat(eventos)` 12 | `RF-84` |
-| 13 sustituto / desplazados | en curso | | |
-| 14 entrega por QR | pendiente (sin plan) | | |
+| 13 sustituto / desplazados | hecha en parte: continuar o cancelar (266 app, 526 backend con la falla conocida); sustituto RF-93 bloqueado | `feat(eventos)` 13 | `RF-47` |
+| 14 recibir por QR | en curso | | |
 | 15 devolución por QR | pendiente (sin plan) | | |
 
 ## Cambios en el repositorio web
@@ -71,6 +71,7 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 | 10 | `PrioridadSolicitableService.php`, `DesplazamientoDefinitivoService.php` (nuevos), `CatalogoDefinitivoService.php` | `por_prioridad` en catálogo y registro |
 | 10 | `PrioridadDefinitivaService.php`, `DecisionParteDefinitivaService.php` | `ceder` público y conserva el estado; se puede aprobar lo que le queda al desplazado |
 | 12 | `SolicitudesController.php`, `CancelarSolicitudDefinitiva.php` | el detalle informa desde cuándo es tardía |
+| 13 | `DecisionSolicitanteService.php`, `ContinuarSolicitudRequest.php` (nuevos), `SolicitudesController.php`, `routes/api.php`, `CancelarSolicitudDefinitiva.php`, `PreparacionDefinitivaService.php` | `por_decidir` y `POST /solicitudes/{id}/continuar` |
 
 ## Decisiones
 
@@ -102,6 +103,9 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
   compañero. Con candidatos, catálogo y reparto simulan y revierten (sin medir con volumen).
 - 12: las opciones de cancelar se ocultan tras la recogida, con entregas, en arbitraje o si el servidor no manda
   `cancelacion` (hay que desplegar el backend). Anotado en `docs/012` (y en `ReadmesMovil`).
+- 13: **bloqueado el sustituto (RF-93)**: cada área tiene una sola parte por evento y una parte ya aprobada no admite
+  unidades nuevas retenidas; el compañero debe decidir cómo se aprueba lo agregado. Por decidir: hoy cancelar tarde
+  porque otro quitó unidades registra falta.
 
 ## Migraciones
 
@@ -133,6 +137,7 @@ Avisar en la solicitud de integración: el `CLAUDE.md` del backend reserva las m
 - 10: dos usuarios finales de niveles distintos; marca "por prioridad" en catálogo y espacios; el desplazado ve el
   motivo y recibe correo; el encargado aprueba lo que le quedó.
 - 12: cancelar total y parcial; aviso de falta dentro de la antelación mínima; teclado y botón atrás en la hoja.
+- 13: cancelar parte de un evento como Administrador y por desplazamiento; "Continuar" no vuelve a preguntar.
 
 ## Incidentes
 
@@ -157,3 +162,5 @@ Avisar en la solicitud de integración: el `CLAUDE.md` del backend reserva las m
 - `DominiosMultiplesModeloTresTest::test_movil_resuelve_un_alias...` falla solo en este equipo: la clave de
   `.local-definitiva/pruebas` es de solo números y el registro exige una letra. Con una clave válida pasa.
 - 07/12: se retoma desde la 8 hasta la 15 (sin la 11) en `feature/historias-8-en-adelante`, sin push.
+- 13: el sistema detuvo, por falta de memoria, la segunda corrida de la suite del backend. No se relanzó; el cierre
+  se apoya en la corrida del subagente sobre el mismo código.
