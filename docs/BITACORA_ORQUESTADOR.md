@@ -33,7 +33,7 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 | 6b detalle | hecha (138 app, 469 backend) | `feat(eventos)` 6b | `d6c42dc` |
 | 7a datos del evento | hecha (159 app, 471 backend) | `feat(eventos)` 7a | `43d0cc2` |
 | 7b recursos y confirmar | hecha (178 app, 473 backend) | `feat(eventos)` 7b | `RF-38` agrupa el catálogo |
-| 7c buscar y filtrar | pendiente | | |
+| 7c buscar y filtrar | detenida por el desarrollador; quedan 5 líneas de prueba sin commit en `CatalogoApiTest.php` (web), que fallan | | |
 | 8 área de procedencia | pendiente | | |
 | 9 cobertura parcial | pendiente | | |
 | 10 prioridad | pendiente | | |
@@ -59,6 +59,10 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 | 7b | `CatalogoController.php`, `CatalogoDefinitivoService.php`, `Articulo.php` | catálogo agrupado (`agrupado=1`) |
 | 7b | `SolicitudDefinitivaService.php` | renglón por `nombre`, repartido entre áreas |
 | 7b | `CatalogoApiTest.php`, `SolicitudesApiTest.php` | pruebas nuevas |
+| arreglos | `BandejaController.php` | "Ver solicitud" marca leída y lleva a Aprobaciones si está pendiente |
+| arreglos | `prestamos/entregas.blade.php` | recarga sola al abrir la ventana de entrega |
+| arreglos | `inventario/v3/index.blade.php`, `ArticuloController.php` | sin categorías no se crean artículos |
+| arreglos | cuentas por activar: `menus.php`, `routes/panel/area.php`, `CuentasPorActivar*`, `PanelAreaDefinitivoService.php`, `AutorregistroService.php` | solo el Administrador de Institución |
 
 ## Decisiones
 
@@ -71,6 +75,11 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 - 7b: si baja la disponibilidad se reduce lo elegido y se avisa (la 9 lo cambia); un reintento por red repite la
   `Idempotency-Key`; el espacio va como renglón y su nombre como `lugar`. Límites: respuesta perdida y pedido
   cambiado puede crear una segunda solicitud; un 429 se muestra como error de conexión.
+- Arreglos tras la prueba en teléfono (07/12): Mis eventos se actualiza al deslizar, al volver del detalle y al
+  regresar a la app (no se actualiza sola mientras se mira). Los campos de elegir sueltan el teclado.
+- Cambio de requisito que obligó a actualizar pruebas ajenas: el encargado ya no activa cuentas
+  (`CuentasPorActivar`, `AltaAcceso`, `DominiosVerificacion`, `EstadosDemo`) y "Ver solicitud" redirige
+  (`BandejaNotificacionesWebTest`). Avisarlo en la solicitud de integración.
 
 ## Migraciones
 
