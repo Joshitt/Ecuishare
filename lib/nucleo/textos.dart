@@ -141,6 +141,12 @@ abstract final class TextosApp {
   static const eventoCancelado = 'Tu evento quedó cancelado';
   static const unidadesCanceladas = 'Se cancelaron las unidades elegidas';
 
+  // Decidir cuando otro quita unidades (RF-47)
+  static const teQuitaronUnidades = 'Te quitaron unidades de este evento';
+  static String motivoDelCambio(String motivo) => 'Motivo: $motivo';
+  static const sinRespuestaSeMantiene = 'Si no respondes antes de que empiece, el evento se queda con lo demás.';
+  static const continuarConLoDemas = 'Continuar con lo demás';
+
   // Mis eventos vacío (Movil.txt)
   static const sinEventosTitulo = 'Tu agenda está por empezar';
   static const sinEventosPasados = 'Todavía no tienes eventos pasados';

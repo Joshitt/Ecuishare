@@ -16,6 +16,7 @@ import '../cancelacion_vm.dart';
 import '../detalle_evento_vm.dart';
 import 'etiqueta_estado.dart';
 import 'hoja_cancelacion.dart';
+import 'tarjeta_decision.dart';
 import 'tarjeta_parte.dart';
 
 /// Detalle de un evento propio: sus datos y todo lo que se pidió (RF-43.3).
@@ -55,6 +56,21 @@ class _PaginaDetalleEventoState extends State<PaginaDetalleEvento> {
     await _cargar();
   }
 
+  /// Sigue con lo que queda después de que otro quitó unidades (RF-47).
+  Future<void> _continuar() async {
+    final vm = context.read<DetalleEventoVm>();
+    await vm.continuar();
+    if (!mounted) return;
+    if (vm.estado == EstadoDetalle.sesionVencida) return context.go(Rutas.inicio);
+    final fallo = switch (vm.estadoContinuar) {
+      EstadoContinuar.rechazado => vm.avisoContinuar,
+      EstadoContinuar.error => TextosApp.errorConexion,
+      EstadoContinuar.noDisponible => TextosApp.funcionNoDisponible,
+      _ => null,
+    };
+    if (fallo != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(fallo)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<DetalleEventoVm>();
@@ -69,7 +85,12 @@ class _PaginaDetalleEventoState extends State<PaginaDetalleEvento> {
       ),
       body: SafeArea(
         child: switch (vm.estado) {
-          EstadoDetalle.listo => _Detalle(vm.detalle!, alCancelar: vm.puedeCancelar ? _cancelar : null),
+          EstadoDetalle.listo => _Detalle(
+              vm.detalle!,
+              alCancelar: vm.puedeCancelar ? _cancelar : null,
+              alContinuar: vm.puedeContinuar ? _continuar : null,
+              enviando: vm.estadoContinuar == EstadoContinuar.enviando,
+            ),
           EstadoDetalle.error => _Fallo(TextosApp.errorConexion, alReintentar: _cargar),
           EstadoDetalle.noDisponible => _Fallo(TextosApp.funcionNoDisponible, alReintentar: _cargar),
           // Con la sesión vencida se está saliendo hacia el inicio de sesión.
@@ -81,12 +102,16 @@ class _PaginaDetalleEventoState extends State<PaginaDetalleEvento> {
 }
 
 class _Detalle extends StatelessWidget {
-  const _Detalle(this.detalle, {required this.alCancelar});
+  const _Detalle(this.detalle, {required this.alCancelar, required this.alContinuar, required this.enviando});
 
   final DetalleEvento detalle;
 
   /// Nulo cuando el evento no admite cancelaciones.
   final void Function([ArticuloEvento? articulo])? alCancelar;
+
+  /// Nulo cuando no hay nada que decidir.
+  final VoidCallback? alContinuar;
+  final bool enviando;
 
   @override
   Widget build(BuildContext context) {
@@ -100,6 +125,15 @@ class _Detalle extends StatelessWidget {
         const SizedBox(height: Dimensiones.espacioS),
         Text(evento.nombre, style: textos.headlineMedium),
         const SizedBox(height: Dimensiones.espacioM),
+        if (alContinuar != null) ...[
+          TarjetaDecision(
+            detalle.porDecidir,
+            enviando: enviando,
+            alContinuar: alContinuar!,
+            alCancelar: alCancelar == null ? null : () => alCancelar!(),
+          ),
+          const SizedBox(height: Dimensiones.espacioM),
+        ],
         TarjetaApp(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -117,9 +151,10 @@ class _Detalle extends StatelessWidget {
         Text(TextosApp.loQuePediste, style: textos.titleLarge),
         for (final parte in detalle.partes) ...[
           const SizedBox(height: Dimensiones.espacioM),
-          TarjetaParte(parte, alCancelar: alCancelar),
+          TarjetaParte(parte, alCancelar: enviando ? null : alCancelar),
         ],
-        if (alCancelar != null) ...[
+        // Con una decisión pendiente, "Cancelar evento" ya está en su aviso.
+        if (alCancelar != null && alContinuar == null) ...[
           const SizedBox(height: Dimensiones.espacioL),
           BotonApp(texto: TextosApp.cancelarEvento, tipo: TipoBoton.peligro, alPresionar: () => alCancelar!()),
         ],

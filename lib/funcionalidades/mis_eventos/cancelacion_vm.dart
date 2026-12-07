@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/foundation.dart';
 
 import '../../datos/modelos/detalle_evento.dart';
@@ -7,6 +5,7 @@ import '../../datos/modelos/funcion_no_disponible.dart';
 import '../../datos/modelos/sesion_vencida.dart';
 import '../../datos/modelos/solicitud_rechazada.dart';
 import '../../datos/repositorios/repositorio_eventos.dart';
+import 'clave_idempotencia.dart';
 
 enum EstadoCancelacion { lista, enviando, enviada, rechazada, error, noDisponible, sesionVencida }
 
@@ -80,7 +79,6 @@ class CancelacionVm extends ChangeNotifier {
   void _renovarClave(Object contenido) {
     if (contenido == _contenidoEnviado) return;
     _contenidoEnviado = contenido;
-    final azar = Random.secure();
-    _clave = 'app-${List.generate(16, (_) => azar.nextInt(256).toRadixString(16).padLeft(2, '0')).join()}';
+    _clave = nuevaClaveIdempotencia();
   }
 }

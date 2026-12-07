@@ -26,6 +26,11 @@ abstract class RepositorioCancelaciones {
   });
 }
 
+abstract class RepositorioDecisiones {
+  /// Sigue con lo que queda después de [cambios] (RF-47). Con la misma [clave] no se registra dos veces.
+  Future<void> continuar(int id, {required List<int> cambios, required String clave});
+}
+
 abstract class RepositorioNuevaSolicitud {
   /// Envía un evento a aprobación (RF-59). Con la misma [clave] no se registra dos veces.
   Future<void> registrar(NuevaSolicitud solicitud, {required String clave});
@@ -36,7 +41,12 @@ abstract class RepositorioNuevaSolicitud {
 }
 
 class RepositorioEventosApi
-    implements RepositorioEventos, RepositorioDetalleEvento, RepositorioNuevaSolicitud, RepositorioCancelaciones {
+    implements
+        RepositorioEventos,
+        RepositorioDetalleEvento,
+        RepositorioNuevaSolicitud,
+        RepositorioCancelaciones,
+        RepositorioDecisiones {
   RepositorioEventosApi(this._servicio, this._sesion);
 
   final ServicioEventos _servicio;
@@ -80,8 +90,13 @@ class RepositorioEventosApi
     return DetalleEvento.fromJson(
       json['data'] as Map<String, dynamic>,
       cancelacion: json['cancelacion'] as Map<String, dynamic>?,
+      porDecidir: json['por_decidir'] as List?,
     );
   }
+
+  @override
+  Future<void> continuar(int id, {required List<int> cambios, required String clave}) =>
+      _sesion.conAcceso((token) => _servicio.continuar(token, id, {'cancelaciones': cambios}, clave: clave));
 
   @override
   Future<void> cancelar(

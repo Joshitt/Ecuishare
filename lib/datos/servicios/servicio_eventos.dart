@@ -45,6 +45,13 @@ class ServicioEventos {
     if (respuesta.statusCode != 201) _fallar(ruta, respuesta.statusCode, respuesta.body);
   }
 
+  /// `POST /solicitudes/{id}/continuar`: seguir con lo que queda del evento.
+  Future<void> continuar(String tokenAcceso, int id, Map<String, dynamic> cuerpo, {required String clave}) async {
+    final ruta = '/solicitudes/$id/continuar';
+    final respuesta = await _api.post(ruta, cuerpo: cuerpo, token: tokenAcceso, idempotencia: clave);
+    if (respuesta.statusCode != 200) _fallar(ruta, respuesta.statusCode, respuesta.body);
+  }
+
   /// `POST /solicitudes/reparto`: de qué área saldría cada renglón, sin registrar ni apartar.
   Future<Map<String, dynamic>> reparto(String tokenAcceso, Map<String, dynamic> cuerpo) async {
     final respuesta = await _api.post('/solicitudes/reparto', cuerpo: cuerpo, token: tokenAcceso);

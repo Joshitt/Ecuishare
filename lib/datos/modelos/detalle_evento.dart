@@ -57,6 +57,17 @@ class PlazoCancelacion {
   bool dejaFalta(DateTime ahora) => registraFalta && ahora.isAfter(tardiaDesde);
 }
 
+/// Unidades que otro canceló o el sistema desplazó y sobre las que falta decidir (RF-47).
+class CambioPorDecidir {
+  const CambioPorDecidir({required this.id, required this.motivo});
+
+  factory CambioPorDecidir.fromJson(Map<String, dynamic> json) =>
+      CambioPorDecidir(id: json['id'] as int, motivo: json['motivo'] as String);
+
+  final int id;
+  final String motivo;
+}
+
 /// Lo que se pidió a un área y lo que esta resolvió.
 class ParteEvento {
   const ParteEvento({required this.area, required this.estado, this.motivoRechazo, required this.articulos});
@@ -126,16 +137,23 @@ class DetalleEvento {
     required this.recogida,
     required this.partes,
     this.plazoCancelacion,
+    this.porDecidir = const [],
   });
 
-  /// [json] es `data` de `GET /solicitudes/{id}` y [cancelacion], el campo del mismo nombre.
-  factory DetalleEvento.fromJson(Map<String, dynamic> json, {Map<String, dynamic>? cancelacion}) => DetalleEvento(
+  /// [json] es `data` de `GET /solicitudes/{id}`; [cancelacion] y [porDecidir], los campos que lo acompañan.
+  factory DetalleEvento.fromJson(
+    Map<String, dynamic> json, {
+    Map<String, dynamic>? cancelacion,
+    List<dynamic>? porDecidir,
+  }) =>
+      DetalleEvento(
         evento: Evento.fromJson(json),
         objetivo: json['objetivo'] as String,
         justificacion: json['justificacion'] as String?,
         recogida: DateTime.parse(json['fecha_recogida'] as String).toLocal(),
         partes: (json['partes'] as List).cast<Map<String, dynamic>>().map(ParteEvento.fromJson).toList(),
         plazoCancelacion: cancelacion == null ? null : PlazoCancelacion.fromJson(cancelacion),
+        porDecidir: [...?porDecidir?.cast<Map<String, dynamic>>().map(CambioPorDecidir.fromJson)],
       );
 
   final Evento evento;
@@ -146,6 +164,9 @@ class DetalleEvento {
 
   /// Nulo si el servidor no lo informa; entonces la app no ofrece cancelar.
   final PlazoCancelacion? plazoCancelacion;
+
+  /// El servidor solo lo informa mientras se puede responder (antes de que empiece el evento).
+  final List<CambioPorDecidir> porDecidir;
 
   Iterable<ArticuloEvento> get _articulos => partes.expand((parte) => parte.articulos);
 
