@@ -37,8 +37,8 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 | 8 área de procedencia | hecha (207 app, 500 backend con la falla conocida) | `feat(eventos)` 8 | `RF-39` |
 | 9 cobertura parcial | hecha (220 app, 504 backend con la falla conocida) | `feat(eventos)` 9 | `RF-67` |
 | 10 prioridad | hecha (229 app, 519 backend con la falla conocida) | `feat(eventos)` 10 | `RF-92` y `RF-64` |
-| 12 cancelar | en curso | | |
-| 13 sustituto / desplazados | pendiente (sin plan) | | |
+| 12 cancelar | hecha (254 app, 520 backend con la falla conocida) | `feat(eventos)` 12 | `RF-84` |
+| 13 sustituto / desplazados | en curso | | |
 | 14 entrega por QR | pendiente (sin plan) | | |
 | 15 devolución por QR | pendiente (sin plan) | | |
 
@@ -70,6 +70,7 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 | 9 | `SolicitudDefinitivaService.php`, `PrioridadDefinitivaService.php` | `parcial` y `cantidad_aceptada` |
 | 10 | `PrioridadSolicitableService.php`, `DesplazamientoDefinitivoService.php` (nuevos), `CatalogoDefinitivoService.php` | `por_prioridad` en catálogo y registro |
 | 10 | `PrioridadDefinitivaService.php`, `DecisionParteDefinitivaService.php` | `ceder` público y conserva el estado; se puede aprobar lo que le queda al desplazado |
+| 12 | `SolicitudesController.php`, `CancelarSolicitudDefinitiva.php` | el detalle informa desde cuándo es tardía |
 
 ## Decisiones
 
@@ -99,6 +100,8 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 - 10: solo desplaza si el renglón trae `por_prioridad`; no a niveles iguales o superiores, ni entregado, en arbitraje,
   pasada la recogida o de un Encargado de Área. No guarda `desplazada_por_id` (D-05: no se restituye): avisar al
   compañero. Con candidatos, catálogo y reparto simulan y revierten (sin medir con volumen).
+- 12: las opciones de cancelar se ocultan tras la recogida, con entregas, en arbitraje o si el servidor no manda
+  `cancelacion` (hay que desplegar el backend). Anotado en `docs/012` (y en `ReadmesMovil`).
 
 ## Migraciones
 
@@ -129,6 +132,7 @@ Avisar en la solicitud de integración: el `CLAUDE.md` del backend reserva las m
 - 9: con dos cuentas, apartar unidades o el espacio entre elegir y confirmar; aprobar y entregar con faltante en la web.
 - 10: dos usuarios finales de niveles distintos; marca "por prioridad" en catálogo y espacios; el desplazado ve el
   motivo y recibe correo; el encargado aprueba lo que le quedó.
+- 12: cancelar total y parcial; aviso de falta dentro de la antelación mínima; teclado y botón atrás en la hoja.
 
 ## Incidentes
 
