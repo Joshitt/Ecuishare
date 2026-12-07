@@ -34,7 +34,7 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 | 7a datos del evento | hecha (159 app, 471 backend) | `feat(eventos)` 7a | `43d0cc2` |
 | 7b recursos y confirmar | hecha (178 app, 473 backend) | `feat(eventos)` 7b | `RF-38` agrupa el catálogo |
 | 7c buscar y filtrar | hecha (194 app, 497 backend con la falla conocida) | `feat(eventos)` 7c | `RF-38` inventarios del agrupado |
-| 8 área de procedencia | en curso | | |
+| 8 área de procedencia | detenida por el desarrollador; solo pruebas sin commit en `SolicitudesApiTest.php` (web) | | |
 | 9 cobertura parcial | pendiente | | |
 | 10 prioridad | pendiente | | |
 | 12 cancelar | pendiente | | |
@@ -130,7 +130,7 @@ Avisar en la solicitud de integración: el `CLAUDE.md` del backend reserva las m
 - 07/12: merge de `origin/pruebas` en `feature/historias-6-a-7b` (web), con permiso del desarrollador. Conflicto en
   `BandejaController.php`; la migración de categorías pasó a `2026_12_04_000033` para quedar antes de las 31 y 32. La
   base local tiene aplicada la 32 de reportes (respaldo `bd-local-antes-merge-pruebas.sql.gz`).
-- Desde la 7c se trabaja en `feature/historias-7c-a-12` en ambos repositorios. Alcance: 7c, 8, 9, 10 y 12 (la 11 sigue
+- Desde la 7c se trabaja en `feature/historia-7c` (antes `feature/historias-7c-a-12`) en ambos repositorios. Alcance: 7c, 8, 9, 10 y 12 (la 11 sigue
   pospuesta).
 - `DominiosMultiplesModeloTresTest::test_movil_resuelve_un_alias...` falla solo en este equipo: la clave de
   `.local-definitiva/pruebas` es de solo números y el registro exige una letra. Con una clave válida pasa.
