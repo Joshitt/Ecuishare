@@ -40,7 +40,7 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 | 12 cancelar | hecha (254 app, 520 backend con la falla conocida) | `feat(eventos)` 12 | `RF-84` |
 | 13 sustituto / desplazados | hecha en parte: continuar o cancelar (266 app, 526 backend con la falla conocida); sustituto RF-93 bloqueado | `feat(eventos)` 13 | `RF-47` |
 | 14 recibir por QR | hecha, sin compilar (304 app; backend solo pruebas filtradas) | `feat(qr)` 14 | `RF-13` |
-| 15 devolver por QR | en curso | | |
+| 15 devolver por QR | hecha, sin compilar (309 app; sin cambios en backend) | `feat(qr)` 15 | — |
 
 ## Cambios en el repositorio web
 
@@ -110,6 +110,8 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 - 14: "Abrir ajustes" con un canal nativo corto en vez de otro paquete. Pendiente de un QR reintentado: "Escanear otro
   código" lo descarta. Un Encargado que pida desde la app no puede validar su QR (regla del servidor). iOS ya exigía
   15.0, no 13 (revisar RNF-13). Falta de `Movil.txt`: campana superior, marco verde y animación.
+- 15: si el QR vence con la devolución pendiente, se descarta y hay que pedir otro. Prueba de la 14 sustituida
+  ("la devolución todavía no se atiende"), porque la historia cambia ese comportamiento.
 
 ## Migraciones
 
@@ -144,6 +146,9 @@ Avisar en la solicitud de integración: el `CLAUDE.md` del backend reserva las m
 - 12: cancelar total y parcial; aviso de falta dentro de la antelación mínima; teclado y botón atrás en la hoja.
 - 13: cancelar parte de un evento como Administrador y por desplazamiento; "Continuar" no vuelve a preguntar.
 - 14: **compilar Android e iOS** (no se compiló); QR real desde la web; linterna, permiso negado, modo avión.
+- 15: devolución con renglones bien, dañado y no devuelto; modo avión y reintento sin duplicar.
+- Al cerrar: la última suite completa del backend fue en la 13 (526, falla conocida); la 14 solo corrió pruebas
+  filtradas por falta de memoria.
 
 ## Incidentes
 
