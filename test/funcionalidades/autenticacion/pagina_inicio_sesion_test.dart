@@ -22,6 +22,9 @@ class _RepositorioFalso implements RepositorioAutenticacion {
   final Exception? fallo;
 
   @override
+  Future<void> cerrarSesion() async {}
+
+  @override
   Future<Sesion?> recuperarSesion() async => null;
 
   @override

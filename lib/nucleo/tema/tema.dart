@@ -113,10 +113,10 @@ abstract final class TemaApp {
         shape: bordeRedondeado,
       ),
 
-      // Barra inferior: Mis eventos · Recursos · QR.
+      // Barra inferior (Movil.txt).
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: ColoresApp.superficie,
-        indicatorColor: ColoresApp.fondoSuave,
+        indicatorColor: ColoresApp.secundario.withValues(alpha: 0.12),
         elevation: 1,
         iconTheme: WidgetStateProperty.resolveWith(
           (estados) => IconThemeData(
@@ -131,6 +131,7 @@ abstract final class TemaApp {
             color: estados.contains(WidgetState.selected)
                 ? ColoresApp.primario
                 : ColoresApp.textoSecundario,
+            fontWeight: estados.contains(WidgetState.selected) ? FontWeight.bold : null,
           ),
         ),
       ),
