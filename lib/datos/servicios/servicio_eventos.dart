@@ -31,6 +31,20 @@ class ServicioEventos {
     if (respuesta.statusCode != 201) _fallar('/solicitudes', respuesta.statusCode, respuesta.body);
   }
 
+  /// `POST /solicitudes/{id}/cancelaciones`: total, o de las unidades indicadas.
+  Future<void> cancelar(String tokenAcceso, int id, Map<String, dynamic> cuerpo, {required String clave}) async {
+    final ruta = '/solicitudes/$id/cancelaciones';
+    final respuesta = await _api.post(
+      ruta,
+      cuerpo: cuerpo,
+      token: tokenAcceso,
+      idempotencia: clave,
+      // Libera inventario y avisa a los encargados: tarda más que una consulta.
+      espera: const Duration(seconds: 20),
+    );
+    if (respuesta.statusCode != 201) _fallar(ruta, respuesta.statusCode, respuesta.body);
+  }
+
   /// `POST /solicitudes/reparto`: de qué área saldría cada renglón, sin registrar ni apartar.
   Future<Map<String, dynamic>> reparto(String tokenAcceso, Map<String, dynamic> cuerpo) async {
     final respuesta = await _api.post('/solicitudes/reparto', cuerpo: cuerpo, token: tokenAcceso);

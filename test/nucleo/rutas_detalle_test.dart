@@ -50,7 +50,82 @@ class _UnEvento implements RepositorioEventos, RepositorioDetalleEvento {
   }
 }
 
+/// El mismo evento, que se puede cancelar.
+class _Cancelable implements RepositorioEventos, RepositorioDetalleEvento, RepositorioCancelaciones {
+  var estado = EstadoEvento.confirmado;
+
+  Evento get evento => Evento(
+        id: 12,
+        nombre: 'Encuentro',
+        lugar: 'Sala 01',
+        inicio: _manana,
+        fin: _manana.add(const Duration(hours: 2)),
+        devolucion: _manana.add(const Duration(hours: 3)),
+        estado: estado,
+      );
+
+  @override
+  Future<List<Evento>> misEventos() async => [evento];
+
+  @override
+  Future<DetalleEvento> detalle(int id) async => DetalleEvento(
+        evento: evento,
+        objetivo: 'Compartir proyectos',
+        recogida: _manana,
+        partes: const [
+          ParteEvento(area: 'Espacios', estado: EstadoEvento.confirmado, articulos: [
+            ArticuloEvento(
+              ocupacionId: 1,
+              nombre: 'Sala 01',
+              esEspacio: true,
+              unidades: 1,
+              estado: EstadoUnidades.reservado,
+              entregadas: 0,
+            ),
+          ]),
+        ],
+        plazoCancelacion: PlazoCancelacion(tardiaDesde: _manana, registraFalta: false),
+      );
+
+  @override
+  Future<void> cancelar(
+    int id, {
+    required String motivo,
+    ({int ocupacionId, int cantidad})? unidades,
+    required String clave,
+  }) async =>
+      estado = EstadoEvento.cancelado;
+}
+
 void main() {
+  testWidgets('cancelar desde el detalle deja la lista actualizada al volver (RF-84)', (tester) async {
+    final eventos = _Cancelable();
+    await tester.pumpWidget(MaterialApp.router(
+      theme: TemaApp.claro,
+      routerConfig: crearEnrutador(
+        autenticacion: _RepositorioFalso(),
+        eventos: eventos,
+        detalle: eventos,
+        cancelaciones: eventos,
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Encuentro'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text(TextosApp.cancelarEvento), 100);
+    await tester.tap(find.text(TextosApp.cancelarEvento));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Se suspendió');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(TextosApp.botonConfirmarCancelacion));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(TextosApp.volver));
+    await tester.pumpAndSettle();
+
+    expect(find.text(TextosApp.proximos(0)), findsOneWidget);
+  });
+
   testWidgets('tocar un evento abre su detalle, y volver regresa a la lista', (tester) async {
     final eventos = _UnEvento();
     await tester.pumpWidget(MaterialApp.router(

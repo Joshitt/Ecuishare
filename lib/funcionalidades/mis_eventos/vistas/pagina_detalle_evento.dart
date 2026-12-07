@@ -12,8 +12,10 @@ import '../../../nucleo/rutas.dart';
 import '../../../nucleo/tema/colores.dart';
 import '../../../nucleo/tema/dimensiones.dart';
 import '../../../nucleo/textos.dart';
+import '../cancelacion_vm.dart';
 import '../detalle_evento_vm.dart';
 import 'etiqueta_estado.dart';
+import 'hoja_cancelacion.dart';
 import 'tarjeta_parte.dart';
 
 /// Detalle de un evento propio: sus datos y todo lo que se pidió (RF-43.3).
@@ -38,6 +40,21 @@ class _PaginaDetalleEventoState extends State<PaginaDetalleEvento> {
     if (mounted && vm.estado == EstadoDetalle.sesionVencida) context.go(Rutas.inicio);
   }
 
+  /// Cancela [articulo], o todo el evento si no se indica (RF-84).
+  Future<void> _cancelar([ArticuloEvento? articulo]) async {
+    final cancelacion = context.read<DetalleEventoVm>().cancelacion(articulo);
+    await mostrarHojaCancelacion(context, cancelacion);
+    if (!mounted) return;
+    if (cancelacion.estado == EstadoCancelacion.sesionVencida) return context.go(Rutas.inicio);
+    if (!cancelacion.intentada) return;
+    if (cancelacion.estado == EstadoCancelacion.enviada) {
+      final aviso = cancelacion.esTotal ? TextosApp.eventoCancelado : TextosApp.unidadesCanceladas;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(aviso)));
+    }
+    // También tras un fallo: el servidor pudo haber cambiado el evento.
+    await _cargar();
+  }
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<DetalleEventoVm>();
@@ -52,7 +69,7 @@ class _PaginaDetalleEventoState extends State<PaginaDetalleEvento> {
       ),
       body: SafeArea(
         child: switch (vm.estado) {
-          EstadoDetalle.listo => _Detalle(vm.detalle!),
+          EstadoDetalle.listo => _Detalle(vm.detalle!, alCancelar: vm.puedeCancelar ? _cancelar : null),
           EstadoDetalle.error => _Fallo(TextosApp.errorConexion, alReintentar: _cargar),
           EstadoDetalle.noDisponible => _Fallo(TextosApp.funcionNoDisponible, alReintentar: _cargar),
           // Con la sesión vencida se está saliendo hacia el inicio de sesión.
@@ -64,9 +81,12 @@ class _PaginaDetalleEventoState extends State<PaginaDetalleEvento> {
 }
 
 class _Detalle extends StatelessWidget {
-  const _Detalle(this.detalle);
+  const _Detalle(this.detalle, {required this.alCancelar});
 
   final DetalleEvento detalle;
+
+  /// Nulo cuando el evento no admite cancelaciones.
+  final void Function([ArticuloEvento? articulo])? alCancelar;
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +117,11 @@ class _Detalle extends StatelessWidget {
         Text(TextosApp.loQuePediste, style: textos.titleLarge),
         for (final parte in detalle.partes) ...[
           const SizedBox(height: Dimensiones.espacioM),
-          TarjetaParte(parte),
+          TarjetaParte(parte, alCancelar: alCancelar),
+        ],
+        if (alCancelar != null) ...[
+          const SizedBox(height: Dimensiones.espacioL),
+          BotonApp(texto: TextosApp.cancelarEvento, tipo: TipoBoton.peligro, alPresionar: () => alCancelar!()),
         ],
       ],
     );

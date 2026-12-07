@@ -127,6 +127,20 @@ abstract final class TextosApp {
   static const unidadesNoRecogido = 'No recogido';
   static const unidadesNoEntregado = 'No entregado';
 
+  // Cancelar un evento o artículos (RF-84)
+  static const cancelarEvento = 'Cancelar evento';
+  static const cancelarArticulo = 'Cancelar artículo';
+  static String cancelarDe(String articulo) => 'Cancelar $articulo';
+  static const unidadesACancelar = 'Unidades a cancelar';
+  static const cancelarUnaMas = 'Cancelar una más';
+  static const cancelarUnaMenos = 'Cancelar una menos';
+  static const motivoCancelacion = 'Motivo de la cancelación';
+  static const avisoCancelaTodo = 'Es lo único que queda: se cancelará todo el evento.';
+  static const avisoFalta = 'Falta poco para la recogida: si cancelas ahora quedará registrada una falta.';
+  static const botonConfirmarCancelacion = 'Confirmar cancelación';
+  static const eventoCancelado = 'Tu evento quedó cancelado';
+  static const unidadesCanceladas = 'Se cancelaron las unidades elegidas';
+
   // Mis eventos vacío (Movil.txt)
   static const sinEventosTitulo = 'Tu agenda está por empezar';
   static const sinEventosPasados = 'Todavía no tienes eventos pasados';

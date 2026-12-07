@@ -122,4 +122,68 @@ void main() {
 
     expect(() => DetalleEvento.fromJson(_solicitud([sinNombre])), throwsA(isA<FuncionNoDisponible>()));
   });
+
+  // RF-84: qué se puede cancelar y cuándo.
+  const plazo = {'tardia_desde': '2026-11-25T15:00:00Z', 'registra_falta': true};
+  final antes = DateTime.utc(2026, 11, 24);
+
+  DetalleEvento cancelable(
+    List<Map<String, dynamic>> ocupaciones, {
+    String estado = 'reservada',
+    String estadoParte = 'reservada',
+    Map<String, dynamic>? cancelacion = plazo,
+  }) {
+    final json = _solicitud(ocupaciones)..['estado'] = estado;
+    ((json['partes'] as List).single as Map<String, dynamic>)['estado'] = estadoParte;
+    return DetalleEvento.fromJson(json, cancelacion: cancelacion);
+  }
+
+  test('se cancela un evento pendiente o confirmado antes de la recogida', () {
+    for (final estado in ['pendiente_aprobacion', 'reservada']) {
+      final detalle = cancelable([_ocupacion(1, estado: 'reservada')], estado: estado);
+
+      expect(detalle.admiteCancelacion(antes), isTrue, reason: estado);
+      expect(detalle.admiteCancelacion(DateTime.utc(2026, 11, 26, 15)), isFalse, reason: 'ya es la recogida');
+    }
+  });
+
+  test('no se ofrece cancelar cuando el servidor la rechazaría o no informa el plazo', () {
+    final reservada = _ocupacion(1, estado: 'reservada');
+    final casos = {
+      'cerrado': cancelable([reservada], estado: 'cancelada'),
+      'en préstamo': cancelable([reservada], estado: 'en_prestamo'),
+      'en arbitraje': cancelable([reservada], estadoParte: 'en_arbitraje'),
+      'con unidades entregadas': cancelable([reservada, _ocupacion(2, estado: 'en_prestamo', entregada: 1)]),
+      'sin nada vigente': cancelable([_ocupacion(1, estado: 'liberada', motivo: 'cancelacion')]),
+      'sin plazo': cancelable([reservada], cancelacion: null),
+    };
+
+    for (final MapEntry(key: caso, value: detalle) in casos.entries) {
+      expect(detalle.admiteCancelacion(antes), isFalse, reason: caso);
+    }
+  });
+
+  test('por separado se cancela lo vigente, nunca el espacio', () {
+    final detalle = cancelable([
+      _ocupacion(1, esEspacio: true, estado: 'reservada'),
+      _ocupacion(2, cantidad: 2, estado: 'reservada'),
+      _ocupacion(3, estado: 'retenida'),
+      _ocupacion(4, estado: 'liberada', motivo: 'rechazo'),
+    ]);
+
+    final articulos = detalle.partes.single.articulos;
+    expect(articulos.where((a) => a.cancelablePorSeparado).map((a) => a.ocupacionId), [2, 3]);
+    expect(detalle.unidadesVigentes, 4);
+  });
+
+  test('deja falta solo pasado el límite del servidor y si la institución las registra', () {
+    final limite = DateTime.utc(2026, 11, 25, 15);
+    final conFaltas = cancelable([_ocupacion(1)]).plazoCancelacion!;
+    final sinFaltas =
+        cancelable([_ocupacion(1)], cancelacion: {...plazo, 'registra_falta': false}).plazoCancelacion!;
+
+    expect(conFaltas.dejaFalta(limite), isFalse);
+    expect(conFaltas.dejaFalta(limite.add(const Duration(seconds: 1))), isTrue);
+    expect(sinFaltas.dejaFalta(limite.add(const Duration(hours: 1))), isFalse);
+  });
 }

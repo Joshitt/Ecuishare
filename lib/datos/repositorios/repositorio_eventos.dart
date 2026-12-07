@@ -16,6 +16,16 @@ abstract class RepositorioDetalleEvento {
   Future<DetalleEvento> detalle(int id);
 }
 
+abstract class RepositorioCancelaciones {
+  /// Sin [unidades] cancela todo el evento (RF-84). Con la misma [clave] no se cancela dos veces.
+  Future<void> cancelar(
+    int id, {
+    required String motivo,
+    ({int ocupacionId, int cantidad})? unidades,
+    required String clave,
+  });
+}
+
 abstract class RepositorioNuevaSolicitud {
   /// Envía un evento a aprobación (RF-59). Con la misma [clave] no se registra dos veces.
   Future<void> registrar(NuevaSolicitud solicitud, {required String clave});
@@ -25,7 +35,8 @@ abstract class RepositorioNuevaSolicitud {
   Future<List<List<AreaAsignada>>> reparto(NuevaSolicitud solicitud);
 }
 
-class RepositorioEventosApi implements RepositorioEventos, RepositorioDetalleEvento, RepositorioNuevaSolicitud {
+class RepositorioEventosApi
+    implements RepositorioEventos, RepositorioDetalleEvento, RepositorioNuevaSolicitud, RepositorioCancelaciones {
   RepositorioEventosApi(this._servicio, this._sesion);
 
   final ServicioEventos _servicio;
@@ -66,6 +77,27 @@ class RepositorioEventosApi implements RepositorioEventos, RepositorioDetalleEve
   @override
   Future<DetalleEvento> detalle(int id) async {
     final json = await _sesion.conAcceso((token) => _servicio.solicitud(token, id));
-    return DetalleEvento.fromJson(json['data'] as Map<String, dynamic>);
+    return DetalleEvento.fromJson(
+      json['data'] as Map<String, dynamic>,
+      cancelacion: json['cancelacion'] as Map<String, dynamic>?,
+    );
+  }
+
+  @override
+  Future<void> cancelar(
+    int id, {
+    required String motivo,
+    ({int ocupacionId, int cantidad})? unidades,
+    required String clave,
+  }) {
+    final cuerpo = {
+      'es_total': unidades == null,
+      'motivo': motivo,
+      if (unidades != null)
+        'ocupaciones': [
+          {'ocupacion_id': unidades.ocupacionId, 'cantidad': unidades.cantidad},
+        ],
+    };
+    return _sesion.conAcceso((token) => _servicio.cancelar(token, id, cuerpo, clave: clave));
   }
 }

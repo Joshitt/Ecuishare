@@ -90,6 +90,7 @@ GoRouter crearEnrutador({
   RepositorioRecuperacion? recuperacion,
   RepositorioEventos? eventos,
   RepositorioDetalleEvento? detalle,
+  RepositorioCancelaciones? cancelaciones,
   RepositorioCatalogo? catalogo,
   RepositorioRecursos? recursos,
   RepositorioNuevaSolicitud? solicitudes,
@@ -137,7 +138,11 @@ GoRouter crearEnrutador({
         path: Rutas.detalleEvento,
         redirect: (context, state) => int.tryParse(state.pathParameters['id']!) == null ? Rutas.arranque : null,
         builder: (context, state) => ChangeNotifierProvider(
-          create: (_) => DetalleEventoVm(detalle ?? _repositorioEventos(sesion), int.parse(state.pathParameters['id']!)),
+          create: (_) => DetalleEventoVm(
+            detalle ?? _repositorioEventos(sesion),
+            int.parse(state.pathParameters['id']!),
+            cancelaciones: cancelaciones ?? _repositorioEventos(sesion),
+          ),
           child: const PaginaDetalleEvento(),
         ),
       ),
