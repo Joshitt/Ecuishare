@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
@@ -27,10 +29,15 @@ class _PaginaMisEventosState extends State<PaginaMisEventos> {
   /// El área resuelve desde la web: al volver a la app se piden los estados otra vez.
   late final AppLifecycleListener _alVolver;
 
+  /// Sin notificaciones push todavía: mientras se mira la lista se consulta cada tanto.
+  static const _cadaCuanto = Duration(seconds: 10);
+  late final Timer _consulta;
+
   @override
   void initState() {
     super.initState();
     _alVolver = AppLifecycleListener(onResume: _cargar);
+    _consulta = Timer.periodic(_cadaCuanto, (_) => _actualizarSiSeVe());
     // Tras el primer dibujo: la VistaModelo avisa cambios y no puede hacerlo mientras se construye.
     WidgetsBinding.instance.addPostFrameCallback((_) => _cargar());
   }
@@ -38,7 +45,16 @@ class _PaginaMisEventosState extends State<PaginaMisEventos> {
   @override
   void dispose() {
     _alVolver.dispose();
+    _consulta.cancel();
     super.dispose();
+  }
+
+  /// No gasta red ni batería con la app en segundo plano, en otra pestaña o tapada por otra pantalla.
+  void _actualizarSiSeVe() {
+    final enPrimerPlano = (WidgetsBinding.instance.lifecycleState ?? AppLifecycleState.resumed) == AppLifecycleState.resumed;
+    final aLaVista = TickerMode.valuesOf(context).enabled && (ModalRoute.of(context)?.isCurrent ?? true);
+    // Solo sobre una lista ya cargada: los fallos tienen su propio "Reintentar".
+    if (enPrimerPlano && aLaVista && context.read<MisEventosVm>().estado == EstadoMisEventos.listo) _cargar();
   }
 
   Future<void> _abrirDetalle(int id) async {

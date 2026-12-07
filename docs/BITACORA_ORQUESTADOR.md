@@ -63,6 +63,7 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
 | arreglos | `prestamos/entregas.blade.php` | recarga sola al abrir la ventana de entrega |
 | arreglos | `inventario/v3/index.blade.php`, `ArticuloController.php` | sin categorías no se crean artículos |
 | arreglos | cuentas por activar: `menus.php`, `routes/panel/area.php`, `CuentasPorActivar*`, `PanelAreaDefinitivoService.php`, `AutorregistroService.php` | solo el Administrador de Institución |
+| arreglos | `layouts/app.blade.php`, `routes/web.php`, `BandejaController.php` | la campana consulta sola cada 10 s |
 
 ## Decisiones
 
@@ -76,10 +77,12 @@ Para retomar si se corta la sesión: lee "Avance" y sigue con la primera histori
   `Idempotency-Key`; el espacio va como renglón y su nombre como `lugar`. Límites: respuesta perdida y pedido
   cambiado puede crear una segunda solicitud; un 429 se muestra como error de conexión.
 - Arreglos tras la prueba en teléfono (07/12): Mis eventos se actualiza al deslizar, al volver del detalle y al
-  regresar a la app (no se actualiza sola mientras se mira). Los campos de elegir sueltan el teclado.
+  regresar a la app (y sola cada 10 s mientras se mira). Los campos de elegir sueltan el teclado.
 - Cambio de requisito que obligó a actualizar pruebas ajenas: el encargado ya no activa cuentas
   (`CuentasPorActivar`, `AltaAcceso`, `DominiosVerificacion`, `EstadosDemo`) y "Ver solicitud" redirige
   (`BandejaNotificacionesWebTest`). Avisarlo en la solicitud de integración.
+- La web consulta avisos cada 10 s con la pestaña visible y se detiene a los 15 min sin actividad, para que la
+  sesión siga caducando. No es push: eso sigue pendiente (RF-83).
 
 ## Migraciones
 
@@ -118,3 +121,5 @@ Avisar en la solicitud de integración: el `CLAUDE.md` del backend reserva las m
   (clave de `.local-definitiva/migrador`), el mismo entorno que usa `demo.py`.
 - 07/12: el servicio que autoriza los comandos dejó de responder tras la 7b y el trabajo se detuvo hasta que el
   desarrollador escribió. Después se auditaron las llamadas de ese subagente: sin hallazgos.
+- 07/12: a pedido del desarrollador se borraron de la base local los 5 eventos de `10jos@alfa.ecuishare-demo.test`
+  (respaldo `bd-local-antes-borrar-eventos-10jos.sql.gz`).

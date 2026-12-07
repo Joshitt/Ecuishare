@@ -266,4 +266,39 @@ void main() {
 
     expect(_enTarjeta('Feria', TextosApp.estadoConfirmado.toUpperCase()), findsOneWidget);
   });
+
+  testWidgets('mientras se mira, los estados se actualizan solos', (tester) async {
+    final repositorio = _RepositorioFalso(
+      () async => [_evento('Feria', DateTime(2026, 12, 1), estado: EstadoEvento.pendiente)],
+    );
+    await _abrir(tester, repositorio);
+
+    repositorio.alPedir = () async => [_evento('Feria', DateTime(2026, 12, 1))];
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
+
+    expect(_enTarjeta('Feria', TextosApp.estadoConfirmado.toUpperCase()), findsOneWidget);
+  });
+
+  testWidgets('con la app en segundo plano no se consulta al servidor', (tester) async {
+    var consultas = 0;
+    await _abrir(
+      tester,
+      _RepositorioFalso(() async {
+        consultas++;
+        return [_evento('Feria', DateTime(2026, 12, 1))];
+      }),
+    );
+    for (final estado in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
+      tester.binding.handleAppLifecycleStateChanged(estado);
+    }
+
+    await tester.pump(const Duration(seconds: 30));
+
+    expect(consultas, 1);
+    for (final estado in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      tester.binding.handleAppLifecycleStateChanged(estado);
+    }
+    await tester.pumpAndSettle();
+  });
 }
