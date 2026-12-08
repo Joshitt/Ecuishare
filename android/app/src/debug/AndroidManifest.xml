@@ -4,4 +4,6 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- HTTP sin cifrar solo fuera de release (RNF-03): backend local por adb reverse. -->
+    <application android:usesCleartextTraffic="true"/>
 </manifest>
