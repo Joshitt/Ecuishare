@@ -14,6 +14,7 @@ import '../../../nucleo/tema/dimensiones.dart';
 import '../../../nucleo/textos.dart';
 import '../mis_eventos_vm.dart';
 import 'tarjeta_evento.dart';
+import 'tarjeta_sin_eventos.dart';
 
 /// Mis eventos: los próximos y los pasados del solicitante (RF-43 modificado).
 class PaginaMisEventos extends StatefulWidget {
@@ -95,15 +96,17 @@ class _PaginaMisEventosState extends State<PaginaMisEventos> {
               Row(
                 children: [
                   Expanded(child: Text(TextosApp.misEventos, style: textos.headlineLarge)),
-                  IconButton.filled(
-                    tooltip: TextosApp.anadirEvento,
-                    style: IconButton.styleFrom(
-                      fixedSize: const Size.square(Dimensiones.alturaBoton),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensiones.radioL)),
+                  // Sin eventos, el único que crea es el botón de la tarjeta.
+                  if (vm.proximos.isNotEmpty || vm.pasados.isNotEmpty)
+                    IconButton.filled(
+                      tooltip: TextosApp.anadirEvento,
+                      style: IconButton.styleFrom(
+                        fixedSize: const Size.square(Dimensiones.alturaBoton),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensiones.radioL)),
+                      ),
+                      icon: const FaIcon(IconosApp.agregar, size: Dimensiones.iconoM),
+                      onPressed: _anadirEvento,
                     ),
-                    icon: const FaIcon(IconosApp.agregar, size: Dimensiones.iconoM),
-                    onPressed: _anadirEvento,
-                  ),
                 ],
               ),
               Text(
@@ -112,8 +115,9 @@ class _PaginaMisEventosState extends State<PaginaMisEventos> {
               ),
               const SizedBox(height: Dimensiones.espacioM),
               switch (vm.estado) {
-                EstadoMisEventos.listo when vm.proximos.isEmpty && vm.pasados.isEmpty => const _SinProximos(),
-                EstadoMisEventos.listo => _Pestanas(alAbrir: _abrirDetalle),
+                EstadoMisEventos.listo when vm.proximos.isEmpty && vm.pasados.isEmpty =>
+                  TarjetaSinEventos(alAnadir: _anadirEvento),
+                EstadoMisEventos.listo => _Pestanas(alAbrir: _abrirDetalle, alAnadir: _anadirEvento),
                 EstadoMisEventos.error => _Fallo(TextosApp.errorConexion, alReintentar: _cargar),
                 EstadoMisEventos.noDisponible => _Fallo(TextosApp.funcionNoDisponible, alReintentar: _cargar),
                 // Con la sesión vencida se está saliendo hacia el inicio de sesión.
@@ -129,9 +133,10 @@ class _PaginaMisEventosState extends State<PaginaMisEventos> {
 }
 
 class _Pestanas extends StatelessWidget {
-  const _Pestanas({required this.alAbrir});
+  const _Pestanas({required this.alAbrir, required this.alAnadir});
 
   final ValueChanged<int> alAbrir;
+  final VoidCallback alAnadir;
 
   @override
   Widget build(BuildContext context) {
@@ -158,7 +163,7 @@ class _Pestanas extends StatelessWidget {
                   final eventos = enProximos ? vm.proximos : vm.pasados;
                   if (eventos.isEmpty) {
                     return enProximos
-                        ? const _SinProximos()
+                        ? TarjetaSinEventos(alAnadir: alAnadir)
                         : const EstadoVacio(icono: IconosApp.misEventos, titulo: TextosApp.sinEventosPasados);
                   }
                   return Column(
@@ -183,14 +188,6 @@ class _Pestanas extends StatelessWidget {
       ),
     );
   }
-}
-
-class _SinProximos extends StatelessWidget {
-  const _SinProximos();
-
-  @override
-  Widget build(BuildContext context) =>
-      const EstadoVacio(icono: IconosApp.misEventos, titulo: TextosApp.sinEventosTitulo);
 }
 
 class _Fallo extends StatelessWidget {

@@ -153,6 +153,13 @@ void main() {
     expect(find.byType(TabBar), findsNothing);
   });
 
+  testWidgets('sin eventos la tarjeta ofrece "Añadir evento" y no hay "+" junto al título', (tester) async {
+    await _abrir(tester, _RepositorioFalso(() async => []));
+
+    expect(find.widgetWithText(FilledButton, TextosApp.anadirEvento), findsOneWidget);
+    expect(find.byTooltip(TextosApp.anadirEvento), findsNothing);
+  });
+
   testWidgets('con eventos solo pasados, Próximos queda en cero y vacío', (tester) async {
     await _abrir(tester, _RepositorioFalso(() async => [_evento('Viejo', DateTime(2026, 11, 1))]));
 
