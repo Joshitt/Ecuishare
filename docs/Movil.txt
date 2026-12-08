@@ -376,24 +376,16 @@ Las notificaciones se agrupan por día, de la más reciente a la más antigua.
 
 ===============================
 
+# Pantalla: Inicio de sesión
 
-# Flujo de acceso en dos pasos
+**Cuándo aparece:** es la primera pantalla de Ecuishare cuando el usuario no tiene una sesión iniciada. No muestra AppBar ni barra de navegación inferior.
 
-**Resumen:** al abrir la app sin sesión, el usuario pasa por dos pantallas. Primero indica el código de su institución (paso 1). Después inicia sesión con su correo y contraseña (paso 2). Ninguna de las dos lleva AppBar ni barra de navegación inferior.
-
-1. **Paso 1: Código de institución.** Asocia el dispositivo con la entidad. No identifica a la persona.
-2. **Paso 2: Inicio de sesión.** El correo y la contraseña son los identificadores únicos de cada usuario.
-
-**Estructura común:** `Scaffold` con fondo `fondo` (#F7F9FB) y un bloque con scroll, para que el teclado no tape el botón. El contenido va alineado a la izquierda, con margen lateral de ~20 px.
-
----
-
-# Paso 1: Código de institución
+**Estructura general:** `Scaffold` con fondo `fondo` (#F7F9FB) y un bloque con scroll, para que el teclado no tape el botón. El contenido va alineado a la izquierda, con margen lateral de ~20 px.
 
 ## Marca (parte superior)
 
-- **Logotipo de texto:** "Ecuishare" en bold, ~28 px, color `primario` (#132B4B).
-- **Lema:** "EVENTOS & RECURSOS" en mayúsculas, tamaño muy pequeño, semibold, con espaciado entre letras, color `textoSecundario` (#5A6573), debajo del logotipo.
+- **Logotipo de texto:** "Ecuishare" en bold, ~28 px, color `primario` (#132B4B), alineado a la izquierda.
+- **Lema:** "EVENTOS & RECURSOS" en mayúsculas, tamaño muy pequeño, semibold, con espaciado entre letras, color `textoSecundario` (#5A6573), justo debajo del logotipo.
 
 ## Tarjeta de bienvenida
 
@@ -402,78 +394,20 @@ Las notificaciones se agrupan por día, de la más reciente a la más antigua.
 
 ## Encabezado del formulario
 
-- **Sobretítulo:** "PRIMER PASO" en mayúsculas, tamaño pequeño, semibold, con espaciado entre letras, color `secundario`.
-- **Título:** "Encuentra tu institución" en tamaño grande (~32 px), bold, color `texto` (#1C1C1C).
-- **Subtítulo:** "Ingresa el código que te dio tu institución para continuar." en color `textoSecundario`.
-
-## Campo de código
-
-- **Etiqueta:** "Código de institución" sobre el campo, semibold, tamaño pequeño, color `texto`.
-- **Campo:**
-  - Ancho completo, altura ~56 px, esquinas ~16 px, fondo `superficie` (#FFFFFF), borde fino `borde` (#D5DCE3).
-  - Ícono de edificio a la izquierda, en `textoSecundario`.
-  - Placeholder "Ej. ABC-1234" en `textoSecundario`.
-  - El texto escrito se muestra en mayúsculas, semibold, con espaciado entre letras.
-  - Teclado alfanumérico, sin autocorrección ni sugerencias.
-  - Al enfocarse, el borde pasa a `secundario` y se engrosa a 2 px.
-- **Texto de ayuda:** "Te lo proporciona tu institución." en tamaño pequeño, color `textoSecundario`.
-
-## Botón principal
-
-- **Texto:** "Continuar", con flecha a la derecha.
-- **Estilo:** botón relleno de ancho completo, altura ~52 px, esquinas ~16 px, fondo `primario`, texto e ícono en `sobreColor` (blanco), semibold.
-- **Deshabilitado** mientras el campo está vacío: fondo `fondoSuave` (#EDF1F4) y texto en `textoSecundario`.
-
-## Pie
-
-- "¿No tienes un código?" en `textoSecundario`, seguido del enlace "Pídelo a tu institución" en `secundario`, semibold. Los dos van en una línea, centrados, tamaño pequeño.
-
-## Estados
-
-- **Cargando:** el botón muestra un indicador circular en `sobreColor` y el campo queda bloqueado.
-- **Error:**
-  - Borde del campo en `error` (#B23A34) y mensaje debajo, en `error`, con un ícono de alerta.
-  - Mensajes: "Este código de institución no es válido" o "Este código de institución ya no está activo".
-  - El mensaje desaparece cuando el usuario vuelve a escribir.
-- **Éxito:** el borde pasa a `exito` (#2E7D52) un instante y se abre el paso 2.
-
-## Reglas de comportamiento
-
-1. El botón "Continuar" se activa solo cuando el campo tiene la longitud que exige el formato del código.
-2. Se permite pegar el código. Los espacios al inicio y al final se descartan, y las minúsculas se convierten a mayúsculas.
-3. Al validarse el código, la app guarda la institución en el dispositivo. En los siguientes inicios, esta pantalla se omite y se abre directamente el paso 2.
-4. Después de varios intentos fallidos seguidos, se bloquea el envío unos segundos con el mensaje "Demasiados intentos. Inténtalo de nuevo en un momento."
-
----
-
-# Paso 2: Inicio de sesión
-
-## Marca y bienvenida
-
-- Igual que en el paso 1: logotipo "Ecuishare", lema "EVENTOS & RECURSOS" y la tarjeta "Todo lo que necesitas, en un mismo lugar.".
-
-## Institución asociada
-
-- **Chip de institución:**
-  - Píldora alineada a la izquierda, con fondo `fondoSuave` (#EDF1F4).
-  - Ícono de edificio en `secundario` y el nombre de la institución en semibold, tamaño pequeño, color `texto`.
-  - A la derecha, el enlace "Cambiar" en `secundario`, semibold, tamaño pequeño.
-- **Acción de "Cambiar":** borra la institución guardada y vuelve al paso 1.
-
-## Encabezado del formulario
-
-- **Título:** "Hola de nuevo" en tamaño grande (~32 px), bold, color `texto`.
+- **Título:** "Hola de nuevo" en tamaño grande (~32 px), bold, color `texto` (#1C1C1C), alineado a la izquierda.
 - **Subtítulo:** "Inicia sesión para acceder a tus eventos y encontrar los recursos que necesitas." en dos líneas, color `textoSecundario`.
 
 ## Campos del formulario
 
-Los dos campos comparten el mismo estilo que en el paso 1: etiqueta encima en semibold, campo de ~56 px de alto, esquinas ~16 px, fondo `superficie`, borde fino `borde`, ícono a la izquierda en `textoSecundario`. Al enfocarse, el borde pasa a `secundario` y se engrosa a 2 px. Separación de ~16 px entre campos.
+Los dos campos comparten el mismo estilo: etiqueta encima en semibold, tamaño pequeño, color `texto`. Campo de ancho completo, altura ~56 px, esquinas ~16 px, fondo `superficie` (#FFFFFF), borde fino `borde` (#D5DCE3), ícono a la izquierda en `textoSecundario` y placeholder en `textoSecundario`. Al enfocarse, el borde pasa a `secundario` y se engrosa a 2 px. Separación de ~16 px entre campos.
 
 1. **Correo electrónico**
+   - Etiqueta: "Correo electrónico".
    - Ícono: sobre.
    - Placeholder: "tu@correo.com".
    - Teclado de correo, sin mayúsculas automáticas.
 2. **Contraseña**
+   - Etiqueta: "Contraseña".
    - Ícono: candado.
    - Placeholder: "Introduce tu contraseña".
    - Texto oculto por defecto. A la derecha lleva un ícono de ojo, en `textoSecundario`, que muestra u oculta la contraseña.
@@ -485,33 +419,32 @@ Los dos campos comparten el mismo estilo que en el paso 1: etiqueta encima en se
 ## Botón principal
 
 - **Texto:** "Iniciar sesión".
-- **Estilo:** botón relleno de ancho completo, altura ~52 px, esquinas ~16 px, fondo `primario`, texto en `sobreColor`, semibold.
-- **Deshabilitado** mientras falte el correo o la contraseña: fondo `fondoSuave` y texto en `textoSecundario`.
+- **Estilo:** botón relleno de ancho completo, altura ~52 px, esquinas ~16 px, fondo `primario`, texto en `sobreColor` (blanco), semibold.
+- **Deshabilitado** mientras falte el correo o la contraseña: fondo `fondoSuave` (#EDF1F4) y texto en `textoSecundario`.
 
 ## Pie
 
 - "¿Aún no tienes cuenta?" en `textoSecundario`, seguido del enlace "Crear cuenta" en `secundario`, semibold. Los dos van en una línea, centrados, tamaño pequeño.
-- "Crear cuenta" abre el registro, que queda asociado a la institución del chip.
+- "Crear cuenta" abre la pantalla de registro.
 
 ## Estados
 
-- **Cargando:** el botón muestra un indicador circular en `sobreColor` y los campos quedan bloqueados.
+- **Cargando:** al tocar "Iniciar sesión", el botón muestra un indicador circular en `sobreColor` en lugar del texto, y los campos quedan bloqueados.
 - **Error en las credenciales:**
-  - Mensaje bajo el campo de contraseña, en `error`: "Correo o contraseña incorrectos".
+  - Mensaje bajo el campo de contraseña, en `error` (#B23A34), con un ícono de alerta: "Correo o contraseña incorrectos".
   - Los bordes de correo y contraseña pasan a `error`.
   - No se indica cuál de los dos falló.
-- **Error de institución:** si la cuenta no pertenece a la institución asociada, se muestra "Esta cuenta no pertenece a tu institución" con el enlace "Cambiar institución".
+- **Error de formato:** si el correo no tiene formato válido, se muestra "Escribe un correo válido" bajo el campo de correo, en `error`.
+- **Los mensajes de error desaparecen** cuando el usuario vuelve a escribir en el campo correspondiente.
 - **Éxito:** se abre la pantalla Mis eventos.
 
 ## Reglas de comportamiento
 
 1. El botón "Iniciar sesión" se activa solo cuando el correo tiene formato válido y la contraseña no está vacía.
-2. La cuenta del usuario debe pertenecer a la institución asociada en el paso 1.
-3. Si el usuario ya tiene una sesión iniciada, ninguna de las dos pantallas se muestra y la app abre directamente Mis eventos.
-4. Desde el paso 2, el botón de atrás del sistema vuelve al paso 1 solo si el usuario toca "Cambiar".
-5. El teclado no debe tapar los campos ni el botón: al abrirse, la pantalla se desplaza hasta mostrarlos.
-6. Después de varios intentos fallidos seguidos, se bloquea el envío unos segundos con el mensaje "Demasiados intentos. Inténtalo de nuevo en un momento."
-
+2. Si el usuario ya tiene una sesión iniciada, esta pantalla no se muestra y la app abre directamente Mis eventos.
+3. El teclado no debe tapar los campos ni el botón: al abrirse, la pantalla se desplaza hasta mostrarlos.
+4. Se permite pegar el correo. Los espacios al inicio y al final se descartan.
+5. Después de varios intentos fallidos seguidos, se bloquea el envío unos segundos con el mensaje "Demasiados intentos. Inténtalo de nuevo en un momento."
 
 ================================
 

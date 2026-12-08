@@ -8,6 +8,12 @@ abstract final class Dimensiones {
   static const espacioL = 24.0;
   static const espacioXl = 32.0;
 
+  /// Margen lateral de las pantallas de acceso (Movil.txt).
+  static const margenAcceso = 20.0;
+
+  /// Lo que debe quedar visible bajo un campo del inicio de sesión: enlace y botón.
+  static const visibleBajoCampo = 140.0;
+
   // Bordes redondeados
   static const radioS = 8.0;
   static const radioM = 12.0;
@@ -18,6 +24,7 @@ abstract final class Dimensiones {
   static const alturaBoton = 48.0;
   static const alturaBotonAmplio = 52.0;
   static const grosorBorde = 1.0;
+  static const alturaCampo = 56.0;
 
   /// Recuadro con el día y el mes de un evento.
   static const bloqueFecha = 56.0;

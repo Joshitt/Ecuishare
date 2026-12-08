@@ -179,4 +179,18 @@ void main() {
     await segundo;
     expect(vm.cargando, isFalse);
   });
+
+  test('mientras carga no se puede volver a enviar', () async {
+    final repositorio = _RepositorioPendiente();
+    final vm = InicioSesionVm(repositorio);
+    vm.cambiarCorreo('usuario@alfa.ecuishare-demo.test');
+    vm.cambiarContrasena('12345678');
+
+    final envio = vm.enviar();
+    expect(vm.puedeEnviar, isFalse);
+
+    repositorio.respuesta.completeError(const CredencialesIncorrectas());
+    await envio;
+    expect(vm.puedeEnviar, isTrue);
+  });
 }

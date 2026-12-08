@@ -20,8 +20,14 @@ abstract final class TextosApp {
 
   // Inicio de sesión (RF-04: un solo mensaje, sin revelar qué dato falló)
   static const correo = 'Correo';
+  static const correoElectronico = 'Correo electrónico';
+  static const sugerenciaContrasenaInicio = 'Introduce tu contraseña';
   static const contrasena = 'Contraseña';
   static const iniciarSesion = 'Iniciar sesión';
+  static const bienvenida = 'Todo lo que necesitas, en un mismo lugar.';
+  static const holaDeNuevo = 'Hola de nuevo';
+  static const noTienesCuenta = '¿Aún no tienes cuenta?';
+  static const subtituloInicio = 'Inicia sesión para acceder a tus eventos y encontrar los recursos que necesitas.';
   static const credencialesIncorrectas = 'Correo o contraseña incorrectos';
   static const demasiadosIntentos = 'Demasiados intentos. Inténtalo de nuevo en un momento.';
   static const errorConexion = 'No se pudo conectar. Revisa tu conexión e inténtalo de nuevo';

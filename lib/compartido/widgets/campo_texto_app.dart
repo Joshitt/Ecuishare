@@ -25,6 +25,9 @@ class CampoTextoApp extends StatefulWidget {
     this.maximo,
     this.sugerencia,
     this.capitalizacion = TextCapitalization.none,
+    this.margenInferiorVisible,
+    this.etiquetaArriba = false,
+    this.marcarError = false,
   });
 
   final String etiqueta;
@@ -51,6 +54,15 @@ class CampoTextoApp extends StatefulWidget {
   final String? sugerencia;
   final TextCapitalization capitalizacion;
 
+  /// Espacio bajo el campo que el teclado no debe tapar cuando tiene el foco.
+  final double? margenInferiorVisible;
+
+  /// Estilo del inicio de sesión (Movil.txt): etiqueta sobre un campo alto y más redondeado.
+  final bool etiquetaArriba;
+
+  /// Borde de error sin mensaje, cuando el aviso está bajo otro campo (RF-04).
+  final bool marcarError;
+
   @override
   State<CampoTextoApp> createState() => _CampoTextoAppState();
 }
@@ -58,8 +70,14 @@ class CampoTextoApp extends StatefulWidget {
 class _CampoTextoAppState extends State<CampoTextoApp> {
   late bool _oculto = widget.esContrasena;
 
+  /// El borde del tema con las esquinas del estilo [CampoTextoApp.etiquetaArriba].
+  InputBorder? _redondeado(InputBorder? borde) => widget.etiquetaArriba && borde is OutlineInputBorder
+      ? borde.copyWith(borderRadius: BorderRadius.circular(Dimensiones.radioL))
+      : null;
+
   @override
   Widget build(BuildContext context) {
+    final bordes = Theme.of(context).inputDecorationTheme;
     final campo = TextFormField(
       controller: widget.controlador,
       obscureText: _oculto,
@@ -70,8 +88,15 @@ class _CampoTextoAppState extends State<CampoTextoApp> {
       textCapitalization: widget.capitalizacion,
       inputFormatters: [if (widget.maximo != null) LengthLimitingTextInputFormatter(widget.maximo)],
       enabled: widget.habilitado,
+      scrollPadding: const EdgeInsets.all(20).copyWith(bottom: widget.margenInferiorVisible),
       decoration: InputDecoration(
-        labelText: widget.etiqueta,
+        labelText: widget.etiquetaArriba ? null : widget.etiqueta,
+        constraints: widget.etiquetaArriba ? const BoxConstraints(minHeight: Dimensiones.alturaCampo) : null,
+        border: _redondeado(bordes.border),
+        enabledBorder: _redondeado(widget.marcarError ? bordes.errorBorder : bordes.enabledBorder),
+        focusedBorder: _redondeado(widget.marcarError ? bordes.focusedErrorBorder : bordes.focusedBorder),
+        errorBorder: _redondeado(bordes.errorBorder),
+        focusedErrorBorder: _redondeado(bordes.focusedErrorBorder),
         hintText: widget.sugerencia,
         helperText: widget.ayuda,
         error: widget.error == null ? null : _Error(widget.error!),
@@ -92,13 +117,23 @@ class _CampoTextoAppState extends State<CampoTextoApp> {
             : null,
       ),
     );
-    return Focus(
+    final conSalida = Focus(
       canRequestFocus: false,
       skipTraversal: true,
       onFocusChange: (conFoco) {
         if (!conFoco) widget.alSalir?.call();
       },
       child: campo,
+    );
+    if (!widget.etiquetaArriba) return conSalida;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Dimensiones.espacioS,
+      children: [
+        // El lector de pantalla la anuncia junto con el campo, no suelta.
+        ExcludeSemantics(child: Text(widget.etiqueta, style: Theme.of(context).textTheme.titleSmall)),
+        Semantics(label: widget.etiqueta, child: conSalida),
+      ],
     );
   }
 }
