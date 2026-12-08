@@ -9,6 +9,7 @@ import '../datos/repositorios/repositorio_avisos.dart';
 import '../datos/repositorios/repositorio_catalogo.dart';
 import '../datos/repositorios/repositorio_conexion.dart';
 import '../datos/repositorios/repositorio_eventos.dart';
+import '../datos/repositorios/repositorio_fotos.dart';
 import '../datos/repositorios/repositorio_perfil.dart';
 import '../datos/repositorios/repositorio_qr.dart';
 import '../datos/repositorios/repositorio_recuperacion.dart';
@@ -19,6 +20,7 @@ import '../datos/servicios/servicio_avisos.dart';
 import '../datos/servicios/servicio_catalogo.dart';
 import '../datos/servicios/servicio_conexion.dart';
 import '../datos/servicios/servicio_eventos.dart';
+import '../datos/servicios/servicio_fotos.dart';
 import '../datos/servicios/servicio_perfil.dart';
 import '../datos/servicios/servicio_qr.dart';
 import '../datos/servicios/servicio_recuperacion.dart';
@@ -131,6 +133,7 @@ GoRouter crearEnrutador({
   RepositorioCancelaciones? cancelaciones,
   RepositorioDecisiones? decisiones,
   RepositorioCatalogo? catalogo,
+  RepositorioFotos? fotos,
   RepositorioRecursos? recursos,
   RepositorioNuevaSolicitud? solicitudes,
   SelectorFechaHora elegirFecha = elegirFechaHora,
@@ -223,7 +226,12 @@ GoRouter crearEnrutador({
         path: Rutas.nuevoEvento,
         builder: (context, state) => MultiProvider(
           providers: [
-            ChangeNotifierProvider(create: (_) => NuevoEventoVm(catalogo ?? _repositorioCatalogo(sesion))),
+            ChangeNotifierProvider(
+              create: (_) => NuevoEventoVm(
+                catalogo ?? _repositorioCatalogo(sesion),
+                fotos: fotos ?? RepositorioFotosApi(ServicioFotos(ClienteApi()), sesion),
+              ),
+            ),
             ChangeNotifierProvider(
               create: (context) => SolicitudVm(
                 context.read<NuevoEventoVm>(),

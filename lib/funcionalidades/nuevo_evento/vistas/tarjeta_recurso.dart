@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../../compartido/widgets/foto_articulo.dart';
 import '../../../compartido/widgets/tarjeta_app.dart';
 import '../../../datos/modelos/recurso.dart';
 import '../../../nucleo/iconos.dart';
@@ -12,11 +15,18 @@ import 'marca_prioridad.dart';
 /// Un recurso del catálogo: por cantidad se indica cuántos; por unidad, una casilla.
 /// Al tocarla se muestran completas sus características.
 class TarjetaRecurso extends StatefulWidget {
-  const TarjetaRecurso(this.recurso, {super.key, required this.cantidad, required this.alCambiar});
+  const TarjetaRecurso(
+    this.recurso, {
+    super.key,
+    required this.cantidad,
+    required this.alCambiar,
+    required this.cargarFoto,
+  });
 
   final Recurso recurso;
   final int cantidad;
   final ValueChanged<int> alCambiar;
+  final Future<Uint8List?> Function(String url) cargarFoto;
 
   @override
   State<TarjetaRecurso> createState() => _TarjetaRecursoState();
@@ -35,15 +45,10 @@ class _TarjetaRecursoState extends State<TarjetaRecurso> {
       alTocar: () => setState(() => _completa = !_completa),
       child: Row(
         children: [
-          Container(
-            width: Dimensiones.bloqueIcono,
-            height: Dimensiones.bloqueIcono,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: ColoresApp.fondoSuave,
-              borderRadius: BorderRadius.circular(Dimensiones.radioM),
-            ),
-            child: FaIcon(esMaterial ? IconosApp.material : IconosApp.equipo, color: ColoresApp.secundario),
+          FotoArticulo(
+            url: recurso.fotoUrl,
+            icono: esMaterial ? IconosApp.material : IconosApp.equipo,
+            cargar: widget.cargarFoto,
           ),
           const SizedBox(width: Dimensiones.espacioM),
           Expanded(

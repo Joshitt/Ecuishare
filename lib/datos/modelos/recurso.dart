@@ -28,6 +28,7 @@ class Recurso {
     this.numerosInventario = const [],
     this.caracteristicas = '',
     this.areas = const [],
+    this.fotoUrl,
   });
 
   /// [json] es un elemento de `data` de `GET /articulos?agrupado=1`.
@@ -43,6 +44,7 @@ class Recurso {
         numeroInventario: json['numero_inventario'] as String? ?? '',
         numerosInventario: List.unmodifiable((json['numeros_inventario'] as List? ?? const []).cast<String>()),
         caracteristicas: json['caracteristicas'] as String? ?? '',
+        fotoUrl: json['foto_url'] as String?,
         areas: List.unmodifiable((json['areas'] as List).cast<Map<String, dynamic>>().map(AreaRecurso.fromJson)),
       );
 
@@ -70,6 +72,9 @@ class Recurso {
   final String caracteristicas;
   final List<AreaRecurso> areas;
 
+  /// Dirección de su foto en la API; `null` si no tiene.
+  final String? fotoUrl;
+
   /// El mismo recurso cuando ya no le queda ninguna unidad que pedir.
   Recurso sinLibres() => Recurso(
         id: id,
@@ -83,6 +88,7 @@ class Recurso {
         numerosInventario: numerosInventario,
         caracteristicas: caracteristicas,
         areas: areas,
+        fotoUrl: fotoUrl,
       );
 
   /// Identifica al recurso entre una consulta del catálogo y otra.
