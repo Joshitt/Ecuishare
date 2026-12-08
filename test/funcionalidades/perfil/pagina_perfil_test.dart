@@ -140,17 +140,28 @@ void main() {
     expect(find.text('0'), findsOneWidget); // solo el de la tarjeta
   });
 
-  testWidgets('las opciones sin pantalla todavía avisan que no están disponibles', (tester) async {
-    await _abrir(tester, _vm());
+  testWidgets('cada opción abre su pantalla', (tester) async {
+    final enrutador = GoRouter(initialLocation: '/perfil', routes: [
+      GoRoute(
+        path: '/perfil',
+        builder: (context, state) => ChangeNotifierProvider(create: (_) => _vm(), child: const PaginaPerfil()),
+      ),
+      for (final ruta in [Rutas.informacionPersonal, Rutas.seguridad, Rutas.ayuda])
+        GoRoute(path: ruta, builder: (context, state) => Scaffold(body: Text(ruta))),
+    ]);
+    await tester.pumpWidget(MaterialApp.router(theme: TemaApp.claro, routerConfig: enrutador));
+    await tester.pumpAndSettle();
 
-    for (final opcion in [
-      TextosApp.informacionPersonal,
-      TextosApp.seguridad,
-      TextosApp.ayudaSoporte,
+    for (final (opcion, ruta) in [
+      (TextosApp.informacionPersonal, Rutas.informacionPersonal),
+      (TextosApp.seguridad, Rutas.seguridad),
+      (TextosApp.ayudaSoporte, Rutas.ayuda),
     ]) {
       await tester.tap(find.text(opcion));
       await tester.pumpAndSettle();
-      expect(find.text(TextosApp.funcionNoDisponible), findsOneWidget, reason: opcion);
+      expect(find.text(ruta), findsOneWidget, reason: opcion);
+      enrutador.pop();
+      await tester.pumpAndSettle();
     }
   });
 

@@ -43,10 +43,10 @@ class _PaginaPerfilState extends State<PaginaPerfil> {
     if (mounted && vm.sesionVencida) context.go(Rutas.inicio);
   }
 
-  Future<void> _abrirBandeja() async {
-    await context.push(Rutas.notificaciones);
+  Future<void> _abrir(String ruta) async {
+    await context.push(ruta);
     // Pudo leer avisos: se actualizan la campana y los conteos de aquí.
-    if (!mounted) return;
+    if (!mounted || ruta != Rutas.notificaciones) return;
     unawaited(context.read<ContadorAvisosVm>().cargar());
     await _cargar();
   }
@@ -77,7 +77,7 @@ class _PaginaPerfilState extends State<PaginaPerfil> {
               AvisoLinea(mensaje: vm.mensajeFallo!),
               BotonApp(texto: TextosApp.reintentar, tipo: TipoBoton.texto, alPresionar: _cargar),
             ],
-            ListaOpciones(avisosNuevos: vm.avisosSinLeer, alAbrirNotificaciones: _abrirBandeja),
+            ListaOpciones(avisosNuevos: vm.avisosSinLeer, alAbrir: _abrir),
             BotonApp(
               texto: TextosApp.cerrarSesion,
               icono: IconosApp.cerrarSesion,

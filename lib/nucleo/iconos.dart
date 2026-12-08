@@ -17,6 +17,7 @@ abstract final class IconosApp {
   static const notificaciones = FontAwesomeIcons.bell;
   static const perfil = FontAwesomeIcons.user;
   static const ayuda = FontAwesomeIcons.circleQuestion;
+  static const copiar = FontAwesomeIcons.copy;
   static const telefono = FontAwesomeIcons.phone;
   static const cerrarSesion = FontAwesomeIcons.arrowRightFromBracket;
 

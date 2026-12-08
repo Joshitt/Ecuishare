@@ -1,17 +1,19 @@
 /// Datos de la cuenta que se muestran en Perfil (RF-07).
 class Perfil {
-  const Perfil({required this.nombre, required this.apellidos, required this.correo});
+  const Perfil({required this.nombre, required this.apellidos, required this.correo, this.telefono = ''});
 
   /// [json] es el objeto `usuario` de `GET /auth/perfil`.
   factory Perfil.fromJson(Map<String, dynamic> json) => Perfil(
         nombre: json['nombre'] as String,
         apellidos: json['apellidos'] as String? ?? '',
         correo: json['email'] as String,
+        telefono: json['telefono'] as String? ?? '',
       );
 
   final String nombre;
   final String apellidos;
   final String correo;
+  final String telefono;
 
   String get nombreCompleto => '$nombre $apellidos'.trim();
 

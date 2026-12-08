@@ -47,6 +47,21 @@ class ClienteApi {
         .timeout(espera);
   }
 
+  /// PUT a `<servidor>/api/v1<ruta>` con [cuerpo] como JSON.
+  Future<http.Response> put(
+    String ruta, {
+    required Map<String, dynamic> cuerpo,
+    String? token,
+    Duration espera = const Duration(seconds: 5),
+  }) {
+    final cabeceras = {
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+      if (token != null) 'Authorization': 'Bearer $token',
+    };
+    return _cliente.put(_url(ruta), headers: cabeceras, body: jsonEncode(cuerpo)).timeout(espera);
+  }
+
   /// PATCH sin cuerpo a `<servidor>/api/v1<ruta>`.
   Future<http.Response> patch(String ruta, {String? token, Duration espera = const Duration(seconds: 5)}) {
     final cabeceras = {
