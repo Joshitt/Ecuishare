@@ -325,4 +325,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('registro'), findsOneWidget);
   });
+
+  testWidgets('el nombre se ve como el logotipo de la web: grande, grueso, junto y marino', (tester) async {
+    await tester.pumpWidget(_pantalla());
+
+    final estilo = tester.widget<Text>(find.text(TextosApp.nombreApp)).style!;
+    final titulo = tester.widget<Text>(find.text(TextosApp.holaDeNuevo)).style!;
+    expect(estilo.fontSize, greaterThan(titulo.fontSize!)); // manda sobre el título
+    expect(estilo.fontWeight, FontWeight.w700);
+    expect(estilo.letterSpacing, lessThan(0));
+    expect(estilo.color, ColoresApp.primario);
+  });
+
+  testWidgets('junto al nombre está el icono de la marca, blanco sobre un cuadro marino', (tester) async {
+    await tester.pumpWidget(_pantalla());
+
+    final icono = find.byWidgetPredicate((w) => w is FaIcon && w.icon == IconosApp.marca.data);
+    expect(tester.widget<FaIcon>(icono).color, ColoresApp.sobreColor);
+    final cuadro = tester.widget<Container>(find.ancestor(of: icono, matching: find.byType(Container)).first);
+    expect((cuadro.decoration! as BoxDecoration).color, ColoresApp.primario);
+
+    final nombre = find.text(TextosApp.nombreApp);
+    expect(tester.getTopRight(icono).dx, lessThan(tester.getTopLeft(nombre).dx)); // a su izquierda
+    expect(tester.getCenter(icono).dy, moreOrLessEquals(tester.getCenter(nombre).dy, epsilon: 2));
+  });
 }

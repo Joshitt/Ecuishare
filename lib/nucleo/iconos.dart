@@ -6,6 +6,9 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 /// Para cambiar un icono en toda la app, cambia solo esta línea.
 /// En las pantallas: `FaIcon(IconosApp.catalogo)`.
 abstract final class IconosApp {
+  // Marca: el mismo que la web, junto al logotipo y como icono de la app
+  static const marca = FontAwesomeIcons.shareNodes;
+
   // Navegación principal
   static const menu = FontAwesomeIcons.bars;
   static const misEventos = FontAwesomeIcons.calendarDays;

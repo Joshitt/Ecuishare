@@ -39,6 +39,9 @@ abstract final class Dimensiones {
   static const puntoIndicador = 8.0;
   static const botonLinterna = 44.0;
 
+  /// Cuadro con el icono de la marca, junto al logotipo.
+  static const cuadroMarca = 48.0;
+
   // Iconos
   static const iconoS = 16.0;
   static const iconoM = 20.0;
