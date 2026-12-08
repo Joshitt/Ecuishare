@@ -2,10 +2,12 @@ import 'package:app/datos/modelos/aviso.dart';
 import 'package:app/datos/modelos/detalle_evento.dart';
 import 'package:app/datos/modelos/evento.dart';
 import 'package:app/datos/modelos/funcion_no_disponible.dart';
+import 'package:app/datos/modelos/perfil.dart';
 import 'package:app/datos/modelos/sesion.dart';
 import 'package:app/datos/repositorios/repositorio_autenticacion.dart';
 import 'package:app/datos/repositorios/repositorio_avisos.dart';
 import 'package:app/datos/repositorios/repositorio_eventos.dart';
+import 'package:app/datos/repositorios/repositorio_perfil.dart';
 import 'package:app/funcionalidades/avisos/vistas/pagina_notificaciones.dart';
 import 'package:app/funcionalidades/mis_eventos/vistas/pagina_detalle_evento.dart';
 import 'package:app/nucleo/rutas.dart';
@@ -60,6 +62,11 @@ class _Avisos implements RepositorioAvisos {
 
   @override
   Future<void> marcarTodos() async {}
+}
+
+class _Cuenta implements RepositorioPerfil {
+  @override
+  Future<Perfil> miPerfil() async => const Perfil(nombre: 'Lucía', apellidos: 'Ramírez', correo: 'lucia@correo.com');
 }
 
 const _punto = Key('punto-avisos');
@@ -135,5 +142,37 @@ void main() {
 
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byKey(_punto), findsNothing);
+  });
+
+  testWidgets('Perfil lleva una sola barra, muestra los avisos sin leer y abre la bandeja', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      // Ancha: la fuente de las pruebas ocupa mucho más que Roboto.
+      ..physicalSize = const Size(600, 1000);
+    addTearDown(tester.view.reset);
+    final avisos = _Avisos(4);
+    await tester.pumpWidget(MaterialApp.router(
+      theme: TemaApp.claro,
+      routerConfig: crearEnrutador(
+        autenticacion: _Autenticacion(),
+        eventos: _SinEventos(),
+        avisos: avisos,
+        perfil: _Cuenta(),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await _tocar(tester, find.widgetWithText(NavigationDestination, TextosApp.perfil));
+
+    expect(find.byType(AppBar), findsOneWidget);
+    expect(find.text('4'), findsNWidgets(2)); // la tarjeta y la insignia
+
+    await _tocar(tester, find.widgetWithText(InkWell, TextosApp.notificaciones));
+    expect(find.byType(PaginaNotificaciones), findsOneWidget);
+
+    avisos.sinLeer = 0;
+    await _tocar(tester, find.byTooltip(TextosApp.volver));
+
+    expect(find.byKey(_punto), findsNothing);
+    expect(find.text('4'), findsNothing);
   });
 }

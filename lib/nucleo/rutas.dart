@@ -9,6 +9,7 @@ import '../datos/repositorios/repositorio_avisos.dart';
 import '../datos/repositorios/repositorio_catalogo.dart';
 import '../datos/repositorios/repositorio_conexion.dart';
 import '../datos/repositorios/repositorio_eventos.dart';
+import '../datos/repositorios/repositorio_perfil.dart';
 import '../datos/repositorios/repositorio_qr.dart';
 import '../datos/repositorios/repositorio_recuperacion.dart';
 import '../datos/repositorios/repositorio_registro.dart';
@@ -18,6 +19,7 @@ import '../datos/servicios/servicio_avisos.dart';
 import '../datos/servicios/servicio_catalogo.dart';
 import '../datos/servicios/servicio_conexion.dart';
 import '../datos/servicios/servicio_eventos.dart';
+import '../datos/servicios/servicio_perfil.dart';
 import '../datos/servicios/servicio_qr.dart';
 import '../datos/servicios/servicio_recuperacion.dart';
 import '../datos/servicios/servicio_registro.dart';
@@ -107,6 +109,7 @@ GoRouter crearEnrutador({
   RepositorioRegistro? registro,
   RepositorioRecuperacion? recuperacion,
   RepositorioEventos? eventos,
+  RepositorioPerfil? perfil,
   RepositorioDetalleEvento? detalle,
   RepositorioCancelaciones? cancelaciones,
   RepositorioDecisiones? decisiones,
@@ -230,7 +233,13 @@ GoRouter crearEnrutador({
             GoRoute(
               path: Rutas.perfil,
               builder: (context, state) => ChangeNotifierProvider(
-                create: (_) => PerfilVm(repositorio()),
+                create: (_) => PerfilVm(
+                  repositorio(),
+                  perfil: perfil ?? RepositorioPerfilApi(ServicioPerfil(ClienteApi()), sesion),
+                  eventos: eventos ?? _repositorioEventos(sesion),
+                  // El mismo conteo que enciende la campana.
+                  contarAvisos: () async => (await repositorioAvisos.avisos()).sinLeer,
+                ),
                 child: const PaginaPerfil(),
               ),
             ),
