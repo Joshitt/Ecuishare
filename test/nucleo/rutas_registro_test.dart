@@ -1,3 +1,4 @@
+import 'package:app/compartido/widgets/campo_texto_app.dart';
 import 'package:app/datos/modelos/datos_registro.dart';
 import 'package:app/datos/modelos/sesion.dart';
 import 'package:app/datos/repositorios/repositorio_autenticacion.dart';
@@ -42,7 +43,7 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
     const correo = 'ana@alfa.ecuishare-demo.test';
-    await tester.enterText(find.widgetWithText(TextFormField, TextosApp.correo), correo);
+    await tester.enterText(find.widgetWithText(CampoTextoApp, TextosApp.correoElectronico), correo);
 
     // Las dos formas de volver: la flecha y el enlace del pie.
     for (final volver in [find.byTooltip(TextosApp.volver), find.widgetWithText(TextButton, TextosApp.iniciarSesion)]) {

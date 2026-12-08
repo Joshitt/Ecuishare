@@ -30,11 +30,26 @@ class InicioSesionVm extends ChangeNotifier {
   /// Mensaje para mostrar en la pantalla; `null` si no hay error.
   String? get mensajeError => _mensajeError;
 
+  /// RF-04: el rechazo marca los dos campos, sin decir cuál falló.
+  bool get credencialesRechazadas => _mensajeError == TextosApp.credencialesIncorrectas;
+
+  String? _errorCorreo;
+
+  /// Aviso de formato bajo el correo; `null` si no hay.
+  String? get errorCorreo => _errorCorreo;
+
+  /// Se avisa al salir del campo, no mientras se escribe. Vacío no se señala.
+  void salirDelCorreo() {
+    if (_correo.isEmpty || _formatoCorreo.hasMatch(_correo)) return;
+    _errorCorreo = TextosApp.errorCorreo;
+    notifyListeners();
+  }
+
   /// `null` hasta que el inicio de sesión tenga éxito; la vista navega al verla.
   Sesion? get sesion => _sesion;
 
   /// El botón "Iniciar sesión" se habilita solo con correo válido y contraseña escrita.
-  bool get puedeEnviar => !_bloqueado && _formatoCorreo.hasMatch(_correo) && _contrasena.isNotEmpty;
+  bool get puedeEnviar => !_cargando && !_bloqueado && _formatoCorreo.hasMatch(_correo) && _contrasena.isNotEmpty;
 
   // El servidor limita a 5 intentos por minuto; si no indica la espera, se usa un minuto.
   static const _esperaPorOmision = Duration(seconds: 60);
@@ -60,12 +75,20 @@ class InicioSesionVm extends ChangeNotifier {
 
   void cambiarCorreo(String valor) {
     _correo = valor.trim();
+    _errorCorreo = null;
+    _borrarAviso();
     notifyListeners();
   }
 
   void cambiarContrasena(String valor) {
     _contrasena = valor;
+    _borrarAviso();
     notifyListeners();
+  }
+
+  // Mientras dura el bloqueo, el aviso explica por qué el botón está apagado.
+  void _borrarAviso() {
+    if (!_bloqueado) _mensajeError = null;
   }
 
   Future<void> enviar() async {
