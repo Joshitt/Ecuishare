@@ -45,8 +45,14 @@ import '../funcionalidades/nuevo_evento/vistas/elegir_fecha_hora.dart';
 import '../funcionalidades/nuevo_evento/vistas/pagina_catalogo.dart';
 import '../funcionalidades/nuevo_evento/vistas/pagina_nuevo_evento.dart';
 import '../funcionalidades/nuevo_evento/vistas/pagina_resumen.dart';
+import '../funcionalidades/perfil/ayuda_vm.dart';
+import '../funcionalidades/perfil/informacion_personal_vm.dart';
 import '../funcionalidades/perfil/perfil_vm.dart';
+import '../funcionalidades/perfil/seguridad_vm.dart';
+import '../funcionalidades/perfil/vistas/pagina_ayuda.dart';
+import '../funcionalidades/perfil/vistas/pagina_informacion_personal.dart';
 import '../funcionalidades/perfil/vistas/pagina_perfil.dart';
+import '../funcionalidades/perfil/vistas/pagina_seguridad.dart';
 import '../funcionalidades/qr/camara_qr.dart';
 import '../funcionalidades/qr/qr_vm.dart';
 import '../funcionalidades/qr/vistas/camara_dispositivo.dart';
@@ -66,6 +72,11 @@ abstract final class Rutas {
   static const restablecerContrasena = '/restablecer-contrasena';
   static const misEventos = '/mis-eventos';
   static const perfil = '/perfil';
+
+  /// Opciones del perfil, apiladas sobre las pantallas principales.
+  static const informacionPersonal = '/perfil/informacion';
+  static const seguridad = '/perfil/seguridad';
+  static const ayuda = '/perfil/ayuda';
 
   /// Bandeja de avisos, apilada sobre las pantallas principales (RF-82).
   static const notificaciones = '/notificaciones';
@@ -102,6 +113,9 @@ GoRoute _rutaDeSolicitud(String ruta, Widget pagina) => GoRoute(
       builder: (context, state) => ChangeNotifierProvider.value(value: state.extra! as SolicitudVm, child: pagina),
     );
 
+RepositorioPerfilApi _repositorioPerfil(RepositorioSesion sesion) =>
+    RepositorioPerfilApi(ServicioPerfil(ClienteApi()), sesion);
+
 /// Mapa de navegación de la app (go_router).
 /// Los parámetros permiten a las pruebas usar repositorios falsos.
 GoRouter crearEnrutador({
@@ -110,6 +124,9 @@ GoRouter crearEnrutador({
   RepositorioRecuperacion? recuperacion,
   RepositorioEventos? eventos,
   RepositorioPerfil? perfil,
+  RepositorioDatosPersonales? datosPersonales,
+  RepositorioContrasena? contrasena,
+  RepositorioAyuda? ayuda,
   RepositorioDetalleEvento? detalle,
   RepositorioCancelaciones? cancelaciones,
   RepositorioDecisiones? decisiones,
@@ -180,6 +197,27 @@ GoRouter crearEnrutador({
           child: const PaginaNotificaciones(),
         ),
       ),
+      GoRoute(
+        path: Rutas.informacionPersonal,
+        builder: (context, state) => ChangeNotifierProvider(
+          create: (_) => InformacionPersonalVm(datosPersonales ?? _repositorioPerfil(sesion)),
+          child: const PaginaInformacionPersonal(),
+        ),
+      ),
+      GoRoute(
+        path: Rutas.seguridad,
+        builder: (context, state) => ChangeNotifierProvider(
+          create: (_) => SeguridadVm(contrasena ?? _repositorioPerfil(sesion)),
+          child: const PaginaSeguridad(),
+        ),
+      ),
+      GoRoute(
+        path: Rutas.ayuda,
+        builder: (context, state) => ChangeNotifierProvider(
+          create: (_) => AyudaVm(ayuda ?? _repositorioPerfil(sesion)),
+          child: const PaginaAyuda(),
+        ),
+      ),
       // El catálogo se apila sobre el formulario: al volver, lo escrito sigue ahí.
       GoRoute(
         path: Rutas.nuevoEvento,
@@ -235,7 +273,7 @@ GoRouter crearEnrutador({
               builder: (context, state) => ChangeNotifierProvider(
                 create: (_) => PerfilVm(
                   repositorio(),
-                  perfil: perfil ?? RepositorioPerfilApi(ServicioPerfil(ClienteApi()), sesion),
+                  perfil: perfil ?? _repositorioPerfil(sesion),
                   eventos: eventos ?? _repositorioEventos(sesion),
                   // El mismo conteo que enciende la campana.
                   contarAvisos: () async => (await repositorioAvisos.avisos()).sinLeer,

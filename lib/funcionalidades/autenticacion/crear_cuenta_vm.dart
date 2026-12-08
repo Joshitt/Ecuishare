@@ -5,6 +5,7 @@ import '../../datos/modelos/datos_registro.dart';
 import '../../datos/modelos/demasiados_intentos.dart';
 import '../../datos/modelos/dominio_no_autorizado.dart';
 import '../../datos/modelos/institucion_sin_servicio.dart';
+import '../../datos/modelos/regla_contrasena.dart';
 import '../../datos/repositorios/repositorio_registro.dart';
 import '../../nucleo/textos.dart';
 
@@ -18,9 +19,8 @@ class CrearCuentaVm extends ChangeNotifier {
   final RepositorioRegistro _repositorio;
 
   static final formatoCorreo = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-  static const maximoContrasena = 20;
+  static const maximoContrasena = ReglaContrasena.maximo;
   // De 8 a 20 caracteres, con una letra y un número.
-  static final _formatoContrasena = RegExp(r'^(?=.*\p{L})(?=.*\d).{8,20}$', unicode: true);
 
   String _nombre = '';
   String _apellidos = '';
@@ -55,7 +55,7 @@ class CrearCuentaVm extends ChangeNotifier {
         CampoRegistro.nombre => _nombre.isNotEmpty,
         CampoRegistro.apellidos => _apellidos.isNotEmpty,
         CampoRegistro.correo => formatoCorreo.hasMatch(_correo),
-        CampoRegistro.contrasena => _formatoContrasena.hasMatch(_contrasena),
+        CampoRegistro.contrasena => ReglaContrasena.cumple(_contrasena),
         CampoRegistro.confirmacion => _confirmacion == _contrasena,
       };
 
