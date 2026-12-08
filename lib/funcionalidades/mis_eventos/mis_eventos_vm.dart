@@ -14,14 +14,6 @@ class MisEventosVm extends ChangeNotifier {
   final RepositorioEventos _repositorio;
   final DateTime Function() _reloj;
 
-  static const _cerrados = {
-    EstadoEvento.devuelto,
-    EstadoEvento.cancelado,
-    EstadoEvento.rechazado,
-    EstadoEvento.expirado,
-    EstadoEvento.noRecogido,
-  };
-
   EstadoMisEventos _estado = EstadoMisEventos.cargando;
   List<Evento> _proximos = const [];
   List<Evento> _pasados = const [];
@@ -53,7 +45,7 @@ class MisEventosVm extends ChangeNotifier {
 
   void _separar(List<Evento> eventos) {
     final ahora = _reloj();
-    bool paso(Evento e) => _cerrados.contains(e.estado) || e.devolucion.isBefore(ahora);
+    bool paso(Evento e) => e.yaPaso(ahora);
 
     _proximos = List.unmodifiable(eventos.where((e) => !paso(e)).toList()..sort((a, b) => a.inicio.compareTo(b.inicio)));
     _pasados = List.unmodifiable(eventos.where(paso).toList()..sort((a, b) => b.inicio.compareTo(a.inicio)));

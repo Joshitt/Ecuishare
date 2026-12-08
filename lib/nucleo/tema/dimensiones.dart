@@ -42,6 +42,13 @@ abstract final class Dimensiones {
   /// Cuadro con el icono de la marca, junto al logotipo.
   static const cuadroMarca = 48.0;
 
+  // Perfil
+  static const avatar = 64.0;
+  static const radioMenu = 20.0;
+  static const alturaOpcion = 56.0;
+  static const cuadroOpcion = 36.0;
+  static const insignia = 20.0;
+
   // Iconos
   static const iconoS = 16.0;
   static const iconoM = 20.0;

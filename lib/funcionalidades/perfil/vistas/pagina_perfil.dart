@@ -2,16 +2,43 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../compartido/widgets/aviso_linea.dart';
 import '../../../compartido/widgets/boton_app.dart';
 import '../../../nucleo/iconos.dart';
 import '../../../nucleo/rutas.dart';
 import '../../../nucleo/tema/dimensiones.dart';
 import '../../../nucleo/textos.dart';
 import '../perfil_vm.dart';
+import 'lista_opciones.dart';
+import 'tarjeta_cuenta.dart';
 
-/// Perfil. Por ahora solo "Cerrar sesión"; el resto llega en las historias #19 a #21.
-class PaginaPerfil extends StatelessWidget {
+/// Perfil: la cuenta, el menú de opciones y "Cerrar sesión" (Movil.txt, "Perfil").
+class PaginaPerfil extends StatefulWidget {
   const PaginaPerfil({super.key});
+
+  @override
+  State<PaginaPerfil> createState() => _PaginaPerfilState();
+}
+
+class _PaginaPerfilState extends State<PaginaPerfil> {
+  bool _aLaVista = false;
+
+  /// Las pestañas conservan su estado: los conteos se piden cada vez que Perfil vuelve a verse.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final aLaVista = TickerMode.valuesOf(context).enabled;
+    // Tras el dibujo: la VistaModelo avisa cambios y no puede hacerlo mientras se construye.
+    if (aLaVista && !_aLaVista) WidgetsBinding.instance.addPostFrameCallback((_) => _cargar());
+    _aLaVista = aLaVista;
+  }
+
+  Future<void> _cargar() async {
+    if (!mounted) return;
+    final vm = context.read<PerfilVm>();
+    await vm.cargar();
+    if (mounted && vm.sesionVencida) context.go(Rutas.inicio);
+  }
 
   Future<void> _cerrarSesion(BuildContext context) async {
     final confirmado = await showDialog<bool>(context: context, builder: (_) => const _Confirmacion());
@@ -23,22 +50,55 @@ class PaginaPerfil extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final vm = context.watch<PerfilVm>();
+    final cuenta = vm.perfil;
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(Dimensiones.espacioL),
-          child: Align(
-            alignment: Alignment.bottomCenter,
-            child: BotonApp(
+      appBar: AppBar(title: const Text(TextosApp.nombreApp)),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(Dimensiones.espacioL),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Dimensiones.espacioL,
+          children: [
+            const _Encabezado(),
+            if (cuenta != null)
+              TarjetaCuenta(perfil: cuenta, eventosProximos: vm.eventosProximos, avisosNuevos: vm.avisosSinLeer)
+            else if (vm.mensajeFallo != null) ...[
+              AvisoLinea(mensaje: vm.mensajeFallo!),
+              BotonApp(texto: TextosApp.reintentar, tipo: TipoBoton.texto, alPresionar: _cargar),
+            ],
+            ListaOpciones(avisosNuevos: vm.avisosSinLeer),
+            BotonApp(
               texto: TextosApp.cerrarSesion,
               icono: IconosApp.cerrarSesion,
               tipo: TipoBoton.peligro,
-              cargando: context.watch<PerfilVm>().cargando,
+              cargando: vm.cargando,
               alPresionar: () => _cerrarSesion(context),
             ),
-          ),
+          ],
         ),
       ),
+    );
+  }
+}
+
+class _Encabezado extends StatelessWidget {
+  const _Encabezado();
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = Theme.of(context).textTheme;
+    final colores = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          TextosApp.tuCuenta,
+          style: textos.labelMedium?.copyWith(color: colores.secondary, fontWeight: FontWeight.w600, letterSpacing: 1.5),
+        ),
+        Text(TextosApp.perfil, style: textos.headlineLarge),
+        Text(TextosApp.subtituloPerfil, style: textos.bodyMedium?.copyWith(color: colores.onSurfaceVariant)),
+      ],
     );
   }
 }

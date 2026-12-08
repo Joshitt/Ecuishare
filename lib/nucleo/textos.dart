@@ -226,6 +226,15 @@ abstract final class TextosApp {
 
   // Perfil (RF-08)
   static const perfil = 'Perfil';
+  static const tuCuenta = 'TU CUENTA';
+  static const subtituloPerfil = 'Gestiona tu información y preferencias.';
+  static const eventosProximos = 'eventos próximos';
+  static const avisosNuevos = 'avisos nuevos';
+  static const sinDato = '–';
+  static const informacionPersonal = 'Información personal';
+  static const notificaciones = 'Notificaciones';
+  static const seguridad = 'Seguridad y contraseña';
+  static const ayudaSoporte = 'Ayuda y soporte';
   static const cerrarSesion = 'Cerrar sesión';
   static const confirmarCierreSesion = '¿Seguro que quieres cerrar sesión?';
 
