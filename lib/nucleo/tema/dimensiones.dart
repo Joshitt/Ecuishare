@@ -49,10 +49,16 @@ abstract final class Dimensiones {
   static const iconoIlustracion = 64.0;
   static const iconoXl = 36.0;
 
+  /// Recuadro del icono de un aviso (Movil.txt).
+  static const iconoAviso = 40.0;
+
   // Ilustración de Mis eventos vacío (Movil.txt)
   static const ilustracionTarjeta = 88.0;
   static const radioIlustracion = 20.0;
   static const radioInsignia = 14.0;
+
+  /// A cuánto del final de una lista se piden más elementos.
+  static const margenParaCargarMas = 300.0;
 
   /// Ancho máximo del contenido en tabletas.
   static const anchoMaximo = 600.0;

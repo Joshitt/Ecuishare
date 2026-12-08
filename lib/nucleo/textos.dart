@@ -70,6 +70,31 @@ abstract final class TextosApp {
 
   // Navegación inferior
   static const misEventos = 'Mis eventos';
+  static const notificaciones = 'Notificaciones';
+
+  // Notificaciones (RF-82, Movil.txt)
+  static const sinAvisosTitulo = 'Todo al día';
+  static const sinAvisosMensaje = 'Aquí verás los avisos de tus eventos.';
+  static const marcarLeidas = 'Marcar como leídas';
+  static const sobretituloNotificaciones = 'NO TE PIERDAS NADA';
+  static String nuevas(int cantidad) => cantidad == 1 ? '1 nueva' : '$cantidad nuevas';
+  static String diaDeAviso(DateTime fecha, DateTime ahora) {
+    final dias = DateTime.utc(ahora.year, ahora.month, ahora.day)
+        .difference(DateTime.utc(fecha.year, fecha.month, fecha.day))
+        .inDays;
+    return switch (dias) {
+      <= 0 => 'Hoy',
+      1 => 'Ayer',
+      _ => '${fecha.day} ${mesCorto(fecha)}',
+    };
+  }
+
+  static String cuandoLlego(DateTime fecha, DateTime ahora) {
+    final hace = ahora.difference(fecha);
+    if (hace.inMinutes < 60) return 'Hace ${hace.isNegative ? 0 : hace.inMinutes} min';
+    if (hace.inHours < 24) return 'Hace ${hace.inHours} h';
+    return '${fecha.day} ${mesCorto(fecha)} · ${_hora(fecha)} h';
+  }
   static const recursos = 'Recursos';
   static const qr = 'QR';
 
