@@ -6,6 +6,7 @@ class Espacio {
     this.area = '',
     this.categoriaId = 0,
     this.porPrioridad = false,
+    this.fotoUrl,
   });
 
   /// [json] es un elemento de `data` de `GET /articulos`.
@@ -15,6 +16,7 @@ class Espacio {
         area: json['area'] as String? ?? '',
         categoriaId: json['categoria_id'] as int? ?? 0,
         porPrioridad: json['libres'] == 0,
+        fotoUrl: json['foto_url'] as String?,
       );
 
   final int id;
@@ -28,4 +30,7 @@ class Espacio {
 
   /// No está libre: lo tiene alguien de nivel inferior (RN-12).
   final bool porPrioridad;
+
+  /// Dirección de su foto en la API; `null` si no tiene.
+  final String? fotoUrl;
 }

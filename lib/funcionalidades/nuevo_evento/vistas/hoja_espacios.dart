@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../compartido/widgets/boton_app.dart';
 import '../../../compartido/widgets/estado_vacio.dart';
+import '../../../compartido/widgets/foto_articulo.dart';
 import '../../../datos/modelos/espacio.dart';
 import '../../../nucleo/iconos.dart';
 import '../../../nucleo/rutas.dart';
@@ -43,7 +43,7 @@ class HojaEspacios extends StatelessWidget {
             children: [
               for (final espacio in vm.espacios)
                 ListTile(
-                  leading: const FaIcon(IconosApp.lugar),
+                  leading: FotoArticulo(url: espacio.fotoUrl, icono: IconosApp.lugar, cargar: vm.foto),
                   title: Text(espacio.nombre),
                   subtitle: _detalle(espacio),
                   onTap: () => Navigator.pop(context, espacio),

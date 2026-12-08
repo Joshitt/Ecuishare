@@ -5,15 +5,20 @@ import '../../datos/modelos/funcion_no_disponible.dart';
 import '../../datos/modelos/intervalo_rechazado.dart';
 import '../../datos/modelos/sesion_vencida.dart';
 import '../../datos/repositorios/repositorio_catalogo.dart';
+import '../../datos/repositorios/repositorio_fotos.dart';
 
 enum EstadoEspacios { cargando, listo, error, noDisponible, intervaloRechazado, sesionVencida }
 
 /// Datos del evento que se está creando (RF-37).
 class NuevoEventoVm extends ChangeNotifier {
-  NuevoEventoVm(this._catalogo, {this._reloj = DateTime.now});
+  NuevoEventoVm(this._catalogo, {this._reloj = DateTime.now, this._fotos});
 
   final RepositorioCatalogo _catalogo;
   final DateTime Function() _reloj;
+  final RepositorioFotos? _fotos;
+
+  /// La foto de un artículo del catálogo (SC-006).
+  Future<Uint8List?> foto(String url) async => _fotos?.foto(url);
 
   String _nombre = '';
   String _objetivo = '';

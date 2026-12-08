@@ -92,6 +92,7 @@ class _PaginaCatalogoState extends State<PaginaCatalogo> {
                       key: ValueKey(recurso.clave),
                       cantidad: vm.cantidadDe(recurso),
                       alCambiar: (cantidad) => vm.cambiarCantidad(recurso, cantidad),
+                      cargarFoto: vm.evento.foto,
                     ),
                     const SizedBox(height: Dimensiones.espacioS),
                   ],
