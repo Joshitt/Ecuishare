@@ -2,19 +2,24 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../compartido/contador_avisos_vm.dart';
 import '../compartido/widgets/marco_navegacion.dart';
 import '../datos/repositorios/repositorio_autenticacion.dart';
+import '../datos/repositorios/repositorio_avisos.dart';
 import '../datos/repositorios/repositorio_catalogo.dart';
 import '../datos/repositorios/repositorio_conexion.dart';
 import '../datos/repositorios/repositorio_eventos.dart';
+import '../datos/repositorios/repositorio_perfil.dart';
 import '../datos/repositorios/repositorio_qr.dart';
 import '../datos/repositorios/repositorio_recuperacion.dart';
 import '../datos/repositorios/repositorio_registro.dart';
 import '../datos/repositorios/repositorio_sesion.dart';
 import '../datos/servicios/servicio_autenticacion.dart';
+import '../datos/servicios/servicio_avisos.dart';
 import '../datos/servicios/servicio_catalogo.dart';
 import '../datos/servicios/servicio_conexion.dart';
 import '../datos/servicios/servicio_eventos.dart';
+import '../datos/servicios/servicio_perfil.dart';
 import '../datos/servicios/servicio_qr.dart';
 import '../datos/servicios/servicio_recuperacion.dart';
 import '../datos/servicios/servicio_registro.dart';
@@ -26,6 +31,8 @@ import '../funcionalidades/autenticacion/vistas/pagina_arranque.dart';
 import '../funcionalidades/autenticacion/vistas/pagina_crear_cuenta.dart';
 import '../funcionalidades/autenticacion/vistas/pagina_inicio_sesion.dart';
 import '../funcionalidades/autenticacion/vistas/pagina_restablecer_contrasena.dart';
+import '../funcionalidades/avisos/avisos_vm.dart';
+import '../funcionalidades/avisos/vistas/pagina_notificaciones.dart';
 import '../funcionalidades/diagnostico/diagnostico_vm.dart';
 import '../funcionalidades/diagnostico/vistas/pagina_vitrina.dart';
 import '../funcionalidades/mis_eventos/detalle_evento_vm.dart';
@@ -59,6 +66,9 @@ abstract final class Rutas {
   static const restablecerContrasena = '/restablecer-contrasena';
   static const misEventos = '/mis-eventos';
   static const perfil = '/perfil';
+
+  /// Bandeja de avisos, apilada sobre las pantallas principales (RF-82).
+  static const notificaciones = '/notificaciones';
 
   /// Escáner de entrega y devolución (RF-14).
   static const qr = '/qr';
@@ -99,6 +109,7 @@ GoRouter crearEnrutador({
   RepositorioRegistro? registro,
   RepositorioRecuperacion? recuperacion,
   RepositorioEventos? eventos,
+  RepositorioPerfil? perfil,
   RepositorioDetalleEvento? detalle,
   RepositorioCancelaciones? cancelaciones,
   RepositorioDecisiones? decisiones,
@@ -108,10 +119,12 @@ GoRouter crearEnrutador({
   SelectorFechaHora elegirFecha = elegirFechaHora,
   RepositorioQr? qr,
   CrearCamara crearCamara = CamaraDispositivo.new,
+  RepositorioAvisos? avisos,
 }) {
   // Una sola para toda la app: así las peticiones que vencen a la vez comparten la renovación.
   final sesion = RepositorioSesion(ServicioAutenticacion(ClienteApi()), const AlmacenTokensCifrado());
   RepositorioAutenticacion repositorio() => autenticacion ?? _repositorioAutenticacion();
+  final repositorioAvisos = avisos ?? RepositorioAvisosApi(ServicioAvisos(ClienteApi()), sesion);
 
   return GoRouter(
     initialLocation: Rutas.arranque,
@@ -160,6 +173,13 @@ GoRouter crearEnrutador({
           child: const PaginaDetalleEvento(),
         ),
       ),
+      GoRoute(
+        path: Rutas.notificaciones,
+        builder: (context, state) => ChangeNotifierProvider(
+          create: (_) => AvisosVm(repositorioAvisos),
+          child: const PaginaNotificaciones(),
+        ),
+      ),
       // El catálogo se apila sobre el formulario: al volver, lo escrito sigue ahí.
       GoRoute(
         path: Rutas.nuevoEvento,
@@ -181,7 +201,10 @@ GoRouter crearEnrutador({
       _rutaDeSolicitud(Rutas.resumen, const PaginaResumen()),
       // Pantallas con sesión: comparten la barra inferior y cada pestaña conserva su estado.
       StatefulShellRoute.indexedStack(
-        builder: (context, state, pestanas) => MarcoNavegacion(pestanas: pestanas),
+        builder: (context, state, pestanas) => ChangeNotifierProvider(
+          create: (_) => ContadorAvisosVm(repositorioAvisos),
+          child: MarcoNavegacion(pestanas: pestanas),
+        ),
         branches: [
           StatefulShellBranch(routes: [
             GoRoute(
@@ -210,7 +233,13 @@ GoRouter crearEnrutador({
             GoRoute(
               path: Rutas.perfil,
               builder: (context, state) => ChangeNotifierProvider(
-                create: (_) => PerfilVm(repositorio()),
+                create: (_) => PerfilVm(
+                  repositorio(),
+                  perfil: perfil ?? RepositorioPerfilApi(ServicioPerfil(ClienteApi()), sesion),
+                  eventos: eventos ?? _repositorioEventos(sesion),
+                  // El mismo conteo que enciende la campana.
+                  contarAvisos: () async => (await repositorioAvisos.avisos()).sinLeer,
+                ),
                 child: const PaginaPerfil(),
               ),
             ),

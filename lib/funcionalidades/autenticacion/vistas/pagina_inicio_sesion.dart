@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -129,7 +130,29 @@ class _Encabezado extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(TextosApp.nombreApp, style: textos.headlineMedium?.copyWith(color: colores.primary)),
+        Row(
+          spacing: Dimensiones.espacioS,
+          children: [
+            Container(
+              width: Dimensiones.cuadroMarca,
+              height: Dimensiones.cuadroMarca,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: colores.primary,
+                borderRadius: BorderRadius.circular(Dimensiones.radioM),
+              ),
+              child: FaIcon(IconosApp.marca, size: Dimensiones.iconoL, color: colores.onPrimary),
+            ),
+            // Con letra del sistema muy grande, el nombre se encoge en vez de desbordar.
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(TextosApp.nombreApp, style: textos.displaySmall),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: Dimensiones.espacioXs),
         Text(
           TextosApp.lema,
           style: textos.labelMedium?.copyWith(

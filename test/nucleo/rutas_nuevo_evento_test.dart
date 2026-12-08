@@ -66,7 +66,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tocar(find.byTooltip(TextosApp.anadirEvento));
+    await tocar(find.widgetWithText(FilledButton, TextosApp.anadirEvento));
     expect(find.byType(NavigationBar), findsNothing);
 
     await tester.enterText(find.widgetWithText(TextField, TextosApp.nombreEvento), 'Encuentro');

@@ -12,6 +12,8 @@ abstract final class Tipografia {
   static const familia = 'Roboto';
 
   static const textos = TextTheme(
+    // Logotipo de texto, como el de la web (`font-bold tracking-tight text-marino`)
+    displaySmall: TextStyle(fontSize: 40, fontWeight: FontWeight.w700, letterSpacing: -1, color: ColoresApp.primario),
     // Título grande de las pantallas principales
     headlineLarge: TextStyle(fontSize: 32, fontWeight: FontWeight.w700, color: ColoresApp.texto),
     // Nombre del evento destacado

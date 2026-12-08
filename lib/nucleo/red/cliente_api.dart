@@ -46,4 +46,13 @@ class ClienteApi {
         .post(_url(ruta), headers: cabeceras, body: cuerpo == null ? null : jsonEncode(cuerpo))
         .timeout(espera);
   }
+
+  /// PATCH sin cuerpo a `<servidor>/api/v1<ruta>`.
+  Future<http.Response> patch(String ruta, {String? token, Duration espera = const Duration(seconds: 5)}) {
+    final cabeceras = {
+      'Accept': 'application/json',
+      if (token != null) 'Authorization': 'Bearer $token',
+    };
+    return _cliente.patch(_url(ruta), headers: cabeceras).timeout(espera);
+  }
 }

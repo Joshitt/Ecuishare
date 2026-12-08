@@ -92,7 +92,7 @@ Future<void> _hastaElegir(WidgetTester tester, _Eventos eventos) async {
 
   Future<void> tocar(Finder donde) => _tocar(tester, donde);
 
-  await tocar(find.byTooltip(TextosApp.anadirEvento));
+  await tocar(find.widgetWithText(FilledButton, TextosApp.anadirEvento));
   await tester.enterText(find.widgetWithText(TextField, TextosApp.nombreEvento), 'Encuentro');
   await tester.enterText(find.widgetWithText(TextField, TextosApp.objetivo), 'Compartir proyectos');
   await tester.enterText(find.widgetWithText(TextField, TextosApp.justificacion), 'Fin de semestre');
@@ -136,7 +136,7 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.text(TextosApp.solicitudEnviada), findsNothing);
     expect(await eventos.misEventos(), isEmpty);
-    await _tocar(tester, find.byTooltip(TextosApp.anadirEvento));
+    await _tocar(tester, find.widgetWithText(FilledButton, TextosApp.anadirEvento));
     expect(find.text('Encuentro'), findsNothing);
   });
 }

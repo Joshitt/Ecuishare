@@ -45,6 +45,17 @@ class Evento {
     );
   }
 
+  static const _cerrados = {
+    EstadoEvento.devuelto,
+    EstadoEvento.cancelado,
+    EstadoEvento.rechazado,
+    EstadoEvento.expirado,
+    EstadoEvento.noRecogido,
+  };
+
+  /// "Pasados" en [ahora]: cerrados o con la fecha de devolución vencida (RF-43 modificado).
+  bool yaPaso(DateTime ahora) => _cerrados.contains(estado) || devolucion.isBefore(ahora);
+
   final int id;
   final String nombre;
   final String lugar;
